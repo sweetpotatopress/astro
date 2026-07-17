@@ -2777,6 +2777,7 @@
 11126081	Tolhuin	Tolhuin		-54.51083	-67.1955	P	PPLA2	AR		23	94011			3000	120	121	America/Argentina/Ushuaia	2019-01-02
 11126157	Villa General Guemes	Villa General Guemes		-24.7553	-59.4894	P	PPL	AR		09	34035			4000	91	109	America/Argentina/Cordoba	2016-04-21
 11147723	Ingeniero Pablo Nogués	Ingeniero Pablo Nogues	Ingeniero Pablo Nogues,Ingeniero Pablo Nogués	-34.47775	-58.70652	P	PPL	AR		01	06515			38470		25	America/Argentina/Buenos_Aires	2019-08-07
+11148199	Monte Grande Monte Grande	Monte Grande	Monte Grande	-34.36000	-58.23000	P	PPL	AR		01	06568			17481		27	America/Argentina/Buenos_Aires	2023-12-12
 11148100	Villa Sarmiento	Villa Sarmiento	Villa Sarmiento	-34.63364	-58.57047	P	PPL	AR		01	06568			17481		27	America/Argentina/Buenos_Aires	2023-12-12
 11496722	Rincón de Los Sauces	Rincon de Los Sauces	RDS	-37.39844	-68.92874	P	PPLA2	AR		15	58091			0		608	America/Argentina/Salta	2017-03-24
 11748567	La Adela	La Adela		-38.98333	-64.08333	P	PPL	AR		11	42014			2000	130	114	America/Argentina/Salta	2017-10-26
@@ -207791,7 +207792,7 @@
 4180183	Arlington	Arlington	Arlington,Арлингтон	31.4399	-84.72492	P	PPL	US		GA	037			1406	91	97	America/New_York	2017-03-09
 4180316	Ashburn	Ashburn	Ashbern,Ashburn,Marion,Troupville Crossroads,ashbrn  jarjya,ashbrn  jwrjya,ashbwrn,esbarna,Ашберн,أشبورن,اشبرن، جارجیا,اشبرن، جورجیا,एश्बर्न	31.70601	-83.65322	P	PPLA2	US		GA	287			3820	130	133	America/New_York	2017-03-09
 4180386	Athens	Athens	AHN,Atens,Atensas,Athens,Athens i Georgia,Athens-Clarke County,Atina,Atuns,Cedar Shoals,aeseonseu,asenzu,athensa,athyna,atn  jwrjya,atynz  jwrjya,ethensaklarka ka'unti,ya dian,Атенс,Атина,Атънс,אתנס,آتئنز، جورجیا,آتن، جورجیا,أثينا,ایتھنز، جارجیا,अथेन्स,एथेन्सक्लार्क काउन्टी,アセンズ,雅典,애선스	33.96095	-83.37794	P	PPLA2	US		GA	059			127315	228	232	America/New_York	2022-08-24
-4180439	Atlanta	Atlanta	ATL,Atlant,Atlanta,Atlantae,Atlanto,Atlonta,Canebrake,Marthasdale,Marthasville,Standing Peachtree,Terminus,White Hall,Whitehall,aeteullaenta,arr‌lanra nagaram,atalanta,ateullaenta,ateullanta,atlanta,atoranta,atʼlantʼa,etalanta,etlanta,xætlænta,ya te lan da,Ατλάντα,Атлантæ,Атланта,Ատլանտա,אטלאנטא,אטלנטה,آتلانتا,أتلانتا,ئەتڵانتا,اٹلانٹا,اٹلانٹا، جارجیا,अटलांटा,अटलान्टा,एट्लान्टा,एत्लान्ता,আটলান্টা,એટલાન્ટા,அட்லான்டா,అట్లాంటా,ಅಟ್ಲಾಂಟಾ,അറ്റ്‌ലാന്റാ നഗരം,แอตแลนตา,ཨ་ཊི་ལཱན་ཊཱ།,အတ္တလန္တာမြို့,ატლანტა,አትላንታ,アトランタ,亚特兰大,亞特蘭大,아틀란타,아틀랜타,애틀랜타	33.749	-84.38798	P	PPLA	US		GA	121			510823	320	336	America/New_York	2025-04-14
+4180439	Atlanta	Atlanta	ATL	33.749	-84.38798	P	PPLA	US		GA	121			510823	320	336	America/New_York	2025-04-14
 4180512	Auburn	Auburn	Auburn,Loughridge	34.01372	-83.82768	P	PPL	US		GA	013			7524	320	321	America/New_York	2017-03-09
 4180531	Augusta	Augusta	AGS,Augusta,Augusta-Richmond County,Augusto,Aŭgusto,Ogasta,Ogusta,agasta,agasta ricamanda ka'unti,agwsta  jwrjya,ao gu si ta,awghsta,ogasuta,ogeoseuta,Огаста,Огъста,אוגוסטה,آگسٹا، جارجیا,آگوستا، جورجیا,أوغستا,अगस्टा,अगस्टा रिचमंड काउन्टी,অগাস্টা,オーガスタ,奥古斯塔,오거스타	33.47097	-81.97484	P	PPLA2	US		GA	245			43459	43	44	America/New_York	2021-08-02
 4180564	Austell	Austell	Austell,Causeys Chapel,Cincinnati Junction,Irvine,Ostel,astela,astl  jwrjya,awstyl,Остел,آستل، جورجیا,آسٹیل، جارجیا,أوستيل,अस्टेल	33.81261	-84.63438	P	PPL	US		GA	067			7107	283	285	America/New_York	2017-03-09
@@ -231294,4 +231295,4 @@
 1085510	Epworth	Epworth	Epworth	-17.89	31.1475	P	PPLX	ZW		10				206368		1508	Africa/Harare	2024-12-02
 1106542	Chitungwiza	Chitungwiza	Chitungviza,Chitungwiza,Chytungviza,Citungviza,chytwngwyza,Čitungviza,Читунгвиза,Читунгвіза,Чытунгвіза,چیتونگویزا	-18.01274	31.07555	P	PPL	ZW		10				371246		1435	Africa/Harare	2024-12-02
 13132735	Harare Western Suburbs	Harare Western Suburbs		-17.8415	30.87674	P	PPL	ZW		05				15556		1460	Africa/Harare	2024-12-02
-13132736	Mhangura Mine	Mhangura Mine		-16.89196	30.15902	P	PPL	ZW		05				2930		1142	Africa/Harare	2024-12-02
+13132736	Mhangura Mine	Mhangura Mine		-16.89196	30.15902	P	PPL	ZW		05				2930		1142	Africe/Harare	2024-12-02
