@@ -128,7 +128,6 @@ struct ui_sym {
 	const char *week[WEEK_MAX];
 	const char *hname[HNAME_MAX];
 	const char *oname[ONAME_MAX];
-	const char *sname[SNAME_MAX];
 };
 
 struct ui {

@@ -80,9 +80,6 @@ void ui_init(struct ui *ui)
 		
 		.oname = {
 		"transits", "synastry" },
-		
-		.sname = {
-		"1", "2", "3", "4", "5", "6", "7", "8", "9", "10" }
 	};
 	
 	int se[12] = { 
@@ -98,10 +95,10 @@ void ui_init(struct ui *ui)
 	memcpy(ui->hsys, hsys, sizeof hsys);
 	
 	int outer[2] = {
-	0, 1 };
+	TRANSIT, SYNASTRY };
 	memcpy(ui->outer, outer, sizeof outer);
 	
-	ui->cc = 1;
+	ui->cc = 0;
 	
 	ui->main_win = newwin(LINES, COLS, 0, 0);
 	ui->main_panel = new_panel(ui->main_win);
