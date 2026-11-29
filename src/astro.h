@@ -29,7 +29,7 @@
 		exit(EXIT_FAILURE); \
 		} while (0)
 		
-#define ARR_COUNT(arr) sizeof(arr)/sizeof(arr[0])
+#define ARR_COUNT(arr) (int)(sizeof(arr)/sizeof(arr[0]))
 		
 // planet data
 #define LONG 0
@@ -168,9 +168,6 @@ struct ui;
 
 #define SAVE 1
 #define LOAD 0
-
-#define HOUSE 0
-#define OUTER 1
 
 void *ecalloc(size_t n, size_t size);
 void *erealloc(void *p, size_t size);
