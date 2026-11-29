@@ -104,49 +104,6 @@ void set_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 		realtime_chart(cdata, pxx, ui, planet, zodiac);
 }
 
-void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
-{
-	int ret = item_menu("outer wheel", ui->sym.oname, ui->outer, ARR_COUNT(ui->outer));
-	if (ret == TRANSIT)
-	{
-		transit(cdata, pxx, ui, planet, zodiac);
-		ecst_init(planet, cdata[ui->cc]->se);
-		planet_init(planet, ui->cc, pxx);
-		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-		doupdate();
-	}
-	else if (ret == SYNASTRY)
-	{
-		char ns[SNAME_MAX][MAXBUF];
-		int syn[10] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
-		char *sname[SNAME_MAX] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
-		const char *mn[SNAME_MAX];
-		
-		for (int i = 0; i < SNAME_MAX; ++i)
-		{
-			memcpy(ns[i], sname[i], strlen(sname[i])+1);
-			mn[i] = ns[i];
-		}
-	
-		for (int i = 0; i < ARR_COUNT(syn); ++i)
-		{
-			if (strlen(cdata[i]->chart_name) > 1)
-			{
-				memcpy(ns[i], cdata[i]->chart_name, strlen(cdata[i]->chart_name)+1);
-				mn[i] = ns[i];
-			}
-		}
-		int key = item_menu("synastry", mn, syn, ARR_COUNT(syn));
-		
-		synastry(cdata, pxx, ui, planet, zodiac, key);
-		getch();
-		planet_init(planet, ui->cc, pxx);
-		ecst_init(planet, cdata[ui->cc]->se);
-		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-		doupdate();
-	}
-}
-
 int main(int argc, char *argv[])
 {
 	int opt;
