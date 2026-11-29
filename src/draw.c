@@ -236,16 +236,13 @@ static void draw_zo_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int r
 	}
 }
 
-int house_menu(struct ui *ui)
+int house_menu(struct ui *ui, char *head, int type, int count)
 {
-	int count = 11;
 	int ret = 87;
 	
-	char *head = "house system";
-		
 	int header = 4;
 	int width = 20;
-	int height = 11 + header;
+	int height = count + header;
 	
 	int sy = (LINES - height) / 2;
 	int sx = (COLS - width);
@@ -254,9 +251,12 @@ int house_menu(struct ui *ui)
 	WINDOW *subwin = derwin(win, height - header, width - 2, 3, 1);
 	ITEM **item = ecalloc(count+1, sizeof(ITEM *));
 	
-	for (int i = 0; i < count; i++)
-		item[i] = new_item(ui->sym.hname[i], NULL);
-	item[count] = NULL;
+	if (type == HOUSE)
+	{
+		for (int i = 0; i < count; i++)
+			item[i] = new_item(ui->sym.hname[i], NULL);
+		item[count] = NULL;
+	}
 	
 	MENU *menu = new_menu(item);
 	
@@ -294,7 +294,8 @@ int house_menu(struct ui *ui)
 				menu_driver(menu, REQ_UP_ITEM);
 				break;
 			case 'l': case KEY_RIGHT: case '\n': case ' ':
-				ret = ui->hsys[item_index(cur)];
+				if (type == HOUSE)
+					ret = ui->hsys[item_index(cur)];
 				menu_done = 1;
 				break;
 			case 'q': case 27:
