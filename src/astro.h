@@ -201,7 +201,7 @@ void degree_color(WINDOW *win, struct ui *ui, int y, int x, int count, double *p
 void string_color(WINDOW *win, int y, int x, char *str, int color);
 void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet);
 void draw_chart(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet);
-int item_menu(struct ui *ui, char *head, int type, int count);
+int item_menu(char *head, const char **name, int *num, int count);
 // anim.c
 void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui);
 void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
