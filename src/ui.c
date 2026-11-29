@@ -76,7 +76,13 @@ void ui_init(struct ui *ui)
 		.hname = {
 		"whole", "equal", "porphyry", "placidus",
 		"campanus", "koch", "regiomontanus", "alcabitus",
-		"carter", "polich", "aries" }
+		"carter", "polich", "aries" },
+		
+		.oname = {
+		"transits", "synastry" },
+		
+		.sname = {
+		"1", "2", "3", "4", "5", "6", "7", "8", "9", "10" }
 	};
 	
 	int se[12] = { 
@@ -90,6 +96,10 @@ void ui_init(struct ui *ui)
 	'C', 'K', 'R', 'B',
 	'F', 'T', 'N' };
 	memcpy(ui->hsys, hsys, sizeof hsys);
+	
+	int outer[2] = {
+	0, 1 };
+	memcpy(ui->outer, outer, sizeof outer);
 	
 	ui->cc = 1;
 	

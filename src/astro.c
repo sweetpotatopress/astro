@@ -288,7 +288,7 @@ int main(int argc, char *argv[])
 				doupdate();
 				break;
 			case 'h':
-				cdata[ui->cc]->hsys = item_menu(ui, "house system", HOUSE, ARR_COUNT(ui->hsys));
+				cdata[ui->cc]->hsys = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys));
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				doupdate();
 				break;

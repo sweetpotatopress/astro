@@ -114,6 +114,8 @@ struct zxx {
 #define MONTH_MAX 13
 #define WEEK_MAX 7
 #define HNAME_MAX 12
+#define ONAME_MAX 2
+#define SNAME_MAX 10
 
 struct ui_sym {
 	const char *pl_sym[PL_SYM_MAX];
@@ -125,6 +127,8 @@ struct ui_sym {
 	const char *month[MONTH_MAX];
 	const char *week[WEEK_MAX];
 	const char *hname[HNAME_MAX];
+	const char *oname[ONAME_MAX];
+	const char *sname[SNAME_MAX];
 };
 
 struct ui {
@@ -169,6 +173,7 @@ struct ui {
 	int ar; // angle radius
 	int sign_elem[12];
 	int hsys[11];
+	int outer[2];
 	struct ui_sym sym;
 	WINDOW *pad;
 	
