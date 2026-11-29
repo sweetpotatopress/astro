@@ -28,9 +28,10 @@ enter		animate chart
 
 tab			live update animation
 0...9		chart number
-alt+0...9	synastry w/ chart
-t			transits
 s			solar return
+
+t			transits
+			synastry
 
 h			choose house system
 
