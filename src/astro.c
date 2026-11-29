@@ -192,19 +192,6 @@ int main(int argc, char *argv[])
 		if (isdigit(ch))
 			set_chart(cdata, pxx, ui, planet, zodiac, ch);
 			
-		if (ch >= ALT0 && ch <= ALT9)
-		{
-			int key = ch - ALT0;
-			if (key == 0)
-				key = 10;
-			synastry(cdata, pxx, ui, planet, zodiac, key);
-			getch();
-			planet_init(planet, ui->cc, pxx);
-			ecst_init(planet, cdata[ui->cc]->se);
-			new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-			doupdate();
-		}
-		
 		if (table_trigger(ui, ch) == 1)
 		{
 			new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
