@@ -236,7 +236,7 @@ static void draw_zo_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int r
 	}
 }
 
-int house_menu(struct ui *ui, char *head, int type, int count)
+int item_menu(struct ui *ui, char *head, int type, int count)
 {
 	int ret = 87;
 	

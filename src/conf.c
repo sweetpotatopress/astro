@@ -314,7 +314,7 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 				
 				else if (current_field(form) == field[C_HSYS])
 				{
-					ui->conf_hsys = house_menu(ui, "house system", HOUSE, ARR_COUNT(ui->hsys));
+					ui->conf_hsys = item_menu(ui, "house system", HOUSE, ARR_COUNT(ui->hsys));
 					print_house(field, cdata, ui);
 				}
 				break;
