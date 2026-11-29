@@ -186,17 +186,14 @@ static void cusp_init(struct cdata *cdata, struct pxx *pxx)
 		ERR_EXIT("ERR: swe_houses_ex failure");
 		
 	// calculates ic/mc and fills struct members
-	double asc = ascmc[0];
-	double dsc = (ascmc[0] + 180);
-	norm360(&dsc);
-	double ic = (ascmc[1] + 180);
-	norm360(&ic);
-	double mc = ascmc[1];
+	pxx->dasc[LONG] = ascmc[0];
+	pxx->dmc[LONG] = ascmc[1];
 	
-	pxx->dasc[LONG] = asc;
-	pxx->ddsc[LONG] = dsc;
-	pxx->dic[LONG] = ic;
-	pxx->dmc[LONG] = mc;
+	pxx->ddsc[LONG] = (ascmc[0] + 180);
+	norm360(&pxx->ddsc[LONG]);
+	
+	pxx->dic[LONG] = (ascmc[1] + 180);
+	norm360(&pxx->dic[LONG]);
 }
 
 void pxx_init(struct cdata *cdata, struct pxx *pxx, double **planet)
