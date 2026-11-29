@@ -269,7 +269,6 @@ int item_menu(char *head, const char **name, int *num, int count)
 	set_menu_sub(menu, subwin);
 	
 	mvwprintw(win, 1, 1, " %s", head);
-	mvwprintw(win, 1, width - 4, "{h}");
 	mvwhline(win, 2, 1, ACS_HLINE, width - 2);
 
 	post_menu(menu);
