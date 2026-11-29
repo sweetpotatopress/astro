@@ -200,21 +200,18 @@ void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	wheel_init(ui->main_win, ui, 3, 0, 0);
 	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	
-	planet_init(planet, key, pxx);
-	pxx_init(cdata[key], pxx[key], planet);
-	
-	double tmp = cdata[key]->sign_cusp[0];
-	cdata[key]->sign_cusp[0] = cdata[ui->cc]->sign_cusp[0];
-	
-	wheel_init(ui->main_win, ui, 0, 9, 0);
-	
 	ui->bcc = ui->cc;
 	ui->cc = SYNASTRY;
+	cdata[key]->t_cusp = cdata[ui->bcc]->cusp[0];
+
+	planet_init(planet, key, pxx);
+	pxx_init(cdata[key], pxx[key], planet);
+	wheel_init(ui->main_win, ui, 0, 9, 0);
+	
 	planet_pos(ui->main_win, cdata[key], pxx[key], ui, planet);
+	
 	cc_data(ui->main_win, cdata[key], ui);
 	ui->cc = ui->bcc;
-	
-	cdata[key]->sign_cusp[0] = tmp;
 	
 	wnoutrefresh(ui->main_win);
 	doupdate();
