@@ -51,7 +51,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	const double convergence_thresh = 0.1;
 	const double str_base = 4.0;
 
-	int pcount = 17;
+	int pcount = (cdata->hsys == 'N') ? 12 : 17;
 	double adjusted_pos[17] = {0};
 	
 	for (int i = 0; i < pcount; ++i)

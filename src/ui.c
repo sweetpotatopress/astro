@@ -87,7 +87,7 @@ void ui_init(struct ui *ui)
 	TRANSIT, SYNASTRY };
 	memcpy(ui->outer, outer, sizeof outer);
 	
-	ui->cc = 0;
+	ui->cc = 1;
 	
 	ui->main_win = newwin(LINES, COLS, 0, 0);
 	ui->main_panel = new_panel(ui->main_win);
