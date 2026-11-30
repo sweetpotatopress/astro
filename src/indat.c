@@ -20,7 +20,6 @@
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
-#include "chronos.h"
 
 static void setfield_localtime(FIELD *cdata_field[], struct cdata *cdata)
 {
@@ -152,10 +151,8 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *cdata_for
 			break;
 			
 		case TIMEZONE:
-			if (setenv("TZ", buffer, 1) != 0)
-				ERR_EXIT("ERR: TZ setenv fail field_to_member");
+			set_timezone(buffer);
 			memcpy(cdata->timezone, buffer, strlen(buffer) + 1);
-			tzset();
 			break;
 			
 		case LATITUDE:

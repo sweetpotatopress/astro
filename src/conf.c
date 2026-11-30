@@ -76,9 +76,7 @@ static void ftb(struct ui *ui, FIELD **field, char **buffer)
 	
 static void config_set(struct cdata *cdata, struct ui *ui, char **buffer)
 {
-	if (setenv("TZ", buffer[C_TIMEZONE], 1) != 0)
-		ERR_EXIT("ERR: setenv conf.c");
-	tzset();
+	set_timezone(buffer[C_TIMEZONE]);
 	memcpy(cdata->timezone, buffer[C_TIMEZONE], strlen(buffer[C_TIMEZONE]) + 1);
 	memcpy(ui->conf_timezone, buffer[C_TIMEZONE], strlen(buffer[C_TIMEZONE]) + 1);
 	

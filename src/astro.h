@@ -169,6 +169,20 @@ struct ui;
 #define SAVE 1
 #define LOAD 0
 
+#define NIGHT_SECT 0
+#define DAY_SECT 1
+
+#define STATION_R 1
+#define STATION_D 2
+
+#define NEXT_E 0
+#define PREV_E 1
+#define JUL_SEC 0.00001157407407
+
+// cpt
+#define IN 1
+#define OUT 0
+
 void *ecalloc(size_t n, size_t size);
 void *erealloc(void *p, size_t size);
 char *xstrdup(const char *s);
@@ -214,3 +228,19 @@ void planet_init(double *planet[], int cur_chart, struct pxx **pxx);
 void zxx_init(int *zodiac[]);
 void pxx_init(struct cdata *cdata, struct pxx *pxx, double **planet);
 void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
+// chronos.c
+struct tm;
+void enanosleep(unsigned int ms);
+int sect(struct pxx *pxx);
+void eclipse(double jd_ut, double *luna_eclipse, double *sol_eclipse);
+void retro_station(double jd_ut, double *planet[]);
+void solar_return(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
+void calculate_utc(struct cdata *cdata);
+void chart_timeset(struct cdata *cdata, int *day_offset);
+void lots(struct pxx *pxx);
+void weekday_check(struct cdata *cdata);
+void set_timezone(char *timezone);
+void set_localtime(struct cdata *cdata);
+int time_format(int th);
+void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x);
+void ftrim(FIELD *field, char *buf);

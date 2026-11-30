@@ -21,7 +21,6 @@
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
-#include "chronos.h"
 
 #define FORTUNE 0
 #define DAIMON 1
