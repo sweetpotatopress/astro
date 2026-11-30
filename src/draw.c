@@ -53,6 +53,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 
 	int pl_max = 12;
 	int an_max = 16;
+	int d_max = (ui->cc == SYNASTRY) ? 16 : 12;
 	
 	int pcount = (cdata->hsys == 'N') ? pl_max : an_max;
 	double adjusted_pos[16] = {0};
@@ -64,12 +65,12 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	{
 		double max_change = 0.0;
 		
-		for (int i = 0; i < pl_max; ++i)
+		for (int i = 0; i < d_max; ++i)
 		{
 			double current = adjusted_pos[i];
 			double degree_offset = 0.0;
 			
-			for (int j = 0; j < pl_max; ++j)
+			for (int j = 0; j < d_max; ++j)
 			{
 				if (i != j)
 				{

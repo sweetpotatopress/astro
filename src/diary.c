@@ -32,13 +32,6 @@
 
 static char *file_extension = ".md";
 
-static void d_timezone(char *timezone)
-{
-	if (setenv("TZ", timezone, 1) != 0)
-		ERR_EXIT("ERR: setenv diary.c");
-	tzset();
-}
-
 static void diary_path(char *full_path, int year, int mon, int mday)
 {
 	char filename[12] = {0};
@@ -81,9 +74,9 @@ static void save_diary(struct cdata *cdata, struct ui *ui, char *buf, int size)
 		return;
 		
 	struct cdata time = {0};
-	d_timezone(ui->conf_timezone);
+	set_timezone(ui->conf_timezone);
 	set_localtime(&time);
-	d_timezone(cdata->timezone);
+	set_timezone(cdata->timezone);
 	
 	char *tod = (time.hour > 11) ? "PM" : "AM";
 	int th = time_format(time.hour);
