@@ -183,17 +183,24 @@ struct ui;
 #define IN 1
 #define OUT 0
 
+// astro.c
 void *ecalloc(size_t n, size_t size);
 void *erealloc(void *p, size_t size);
 char *xstrdup(const char *s);
 char *xstrtok(char *s, const char *delim);
 void norm360(double *n);
+// conf.c
 void config_init(struct cdata *cdata, struct ui *ui);
 void config_menu(struct cdata *cdata, struct ui *ui);
+// indat.c
 void in_cdata(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
+// search.c 
 void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM *cdata_form, char *search);
+// zr.c
 void zodiacal_releasing(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
+// find.c
 void aspect_find(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
+// diary.c
 void diary(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 // io.c
 void path_check(char *path, const char *s);
