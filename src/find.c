@@ -173,14 +173,14 @@ double d, double u, int p0, int p1, int r0, int r1, int orb, int a, char **list)
 		if (sn1 == TRUE)
 			meantosouth(xx1);
 	
-		diff = xx0[LONG] - xx1[LONG];
+		diff = (xx0[LONG] - xx1[LONG]);
 		norm360(&diff);
 		diff_s = xx0[LONG_S] - xx1[LONG_S];
 		
 		if (cdata->year < r0 || cdata->year > r1)
 			return c;
 	
-		if (fabs(diff) <= (a + orb) + tolerance && fabs(diff) >= (a - orb) - tolerance)
+		if (diff <= (a + orb) + tolerance && diff >= (a - orb) - tolerance)
 		{
 			if (llabs((long long)(t - last)) > max_step && 
 			xx0[LONG] < u && xx0[LONG] > d && xx1[LONG] < u && xx1[LONG] > d)
