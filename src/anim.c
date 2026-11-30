@@ -26,9 +26,6 @@
 #define MONTH 2
 #define YEAR 1
 
-#define MIN_YEAR -14098
-#define MAX_YEAR 14098
-
 void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 {	
 	int sy, sx;

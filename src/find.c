@@ -336,23 +336,27 @@ void aspect_find(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **p
 	set_field_back(field[F_LR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
 	field_opts_off(field[F_LR], O_STATIC);
 	field_opts_off(field[F_LR], O_AUTOSKIP);
+	set_field_type(field[F_LR], TYPE_INTEGER, 0, MIN_YEAR, MAX_YEAR);
 	
 	field[F_HR] = new_field(1, fl, 14, 2, 0, 0);
 	set_field_back(field[F_HR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
 	field_opts_off(field[F_HR], O_STATIC);
 	field_opts_off(field[F_HR], O_AUTOSKIP);
+	set_field_type(field[F_HR], TYPE_INTEGER, 0, MIN_YEAR, MAX_YEAR);
 	
 	field[F_ASPECT] = new_field(1, fl, 17, 2, 0, 0);
 	set_field_back(field[F_ASPECT], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
 	field_opts_off(field[F_ASPECT], O_STATIC);
 	field_opts_off(field[F_ASPECT], O_AUTOSKIP);
 	set_field_buffer(field[F_ASPECT], 0, "0");
+	set_field_type(field[F_ASPECT], TYPE_INTEGER, 0, 0, 360);
 	
 	field[F_ORB] = new_field(1, fl, 20, 2, 0, 0);
 	set_field_back(field[F_ORB], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
 	field_opts_off(field[F_ORB], O_STATIC);
 	field_opts_off(field[F_ORB], O_AUTOSKIP);
 	set_field_buffer(field[F_ORB], 0, "1");
+	set_field_type(field[F_ORB], TYPE_INTEGER, 0, 0, 360);
 	
 	field[F_FIND] = new_field(1, 8, 23, sb, 0, 0);
 	set_field_buffer(field[F_FIND], 0, "[ find ]");

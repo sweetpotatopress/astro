@@ -21,6 +21,8 @@
 #define MAXBUF 1024
 #define MAXPATH 2048
 #define CHARTMAX 13
+#define MIN_YEAR -14098
+#define MAX_YEAR 14098
 
 #define ERR_EXIT(str) do { \
 		endwin(); \
