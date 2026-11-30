@@ -275,23 +275,21 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 				s = current_item(menu);
 				iret = item_index(s);
 				fill_cdata(cdata, tmp[iret]);
-				
-				new_chart(cdata, pxx, ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'k': case KEY_UP:
 				menu_driver(menu, REQ_UP_ITEM);
 				s = current_item(menu);
 				iret = item_index(s);
 				fill_cdata(cdata, tmp[iret]);
-				
-				new_chart(cdata, pxx, ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'q': case 27:
 				done = 1;
 				break;
 		}	
+		flushinp();
+		enanosleep(10);
+		new_chart(cdata, pxx, ui, planet, zodiac);
+		doupdate();
 	}
 	unpost_menu(menu);
 	free_menu(menu);
