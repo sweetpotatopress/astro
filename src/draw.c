@@ -51,8 +51,11 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	const double convergence_thresh = 0.1;
 	const double str_base = 4.0;
 
-	int pcount = (cdata->hsys == 'N') ? 12 : 17;
-	double adjusted_pos[17] = {0};
+	int pl_max = 12;
+	int an_max = 16;
+	
+	int pcount = (cdata->hsys == 'N') ? pl_max : an_max;
+	double adjusted_pos[16] = {0};
 	
 	for (int i = 0; i < pcount; ++i)
 		adjusted_pos[i] = planet[i][LONG];
@@ -61,12 +64,12 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	{
 		double max_change = 0.0;
 		
-		for (int i = 0; i < pcount; ++i)
+		for (int i = 0; i < pl_max; ++i)
 		{
 			double current = adjusted_pos[i];
 			double degree_offset = 0.0;
 			
-			for (int j = 0; j < pcount; ++j)
+			for (int j = 0; j < pl_max; ++j)
 			{
 				if (i != j)
 				{
@@ -103,7 +106,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	
 	for (int i = 0; i < pcount; ++i)
 	{
-		int radius = (i > 11 && i < 16) ? ui->ar : ui->pr;
+		int radius = (i >= pl_max) ? ui->ar : ui->pr;
 		if (ui->cc == SYNASTRY)
 			radius = ui->pr;
 			
@@ -121,8 +124,9 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		double sin_rad = sin(zo_pos_radian);
 		
 		int sym_len = (int)strlen(ui->sym.pl_sym[i]);
+		
 		int pl_x = (ui->cx - (int)(radius * cos_rad)) - sym_len / 2;
-		int x = (ui->cx - (int)(radius * cos_rad));
+		int deg_x = (ui->cx - (int)(radius * cos_rad));
 		int y = ui->cy + (int)(radius * sin_rad * 0.5);
 		
 		int x_in = (ui->cx - (int)((ui->ir-1) * cos_rad));
@@ -134,7 +138,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		planet[i][PL_X] = x_in;
 		planet[i][PL_Y] = y_in;
 		
-		degree_color(win, ui, y-1, x-2, i, planet);
+		degree_color(win, ui, y-1, deg_x-2, i, planet);
 		mvwaddstr(win, y, pl_x, ui->sym.pl_sym[i]);
 		
 		if (i <= SE_PLUTO && ui->cc != TRANSIT && ui->cc != SYNASTRY && !ui->aspect_trig)
