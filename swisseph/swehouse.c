@@ -458,9 +458,9 @@ static int sidereal_houses_ecl_t0(double tjde,
   struct sid_data *sip = &swed.sidd;
   int ito;
   if (toupper(hsys) == 'G')
-    ito = 36;
+    ito = H36;
   else
-    ito = 12;
+    ito = H12;
   /* steps 1, 2 and 5: auxiliary obliquity, distance dvpx of the auxiliary
    * vernal point from the vernal point at t, distance dvpxe of the auxiliary
    * vernal point from the vernal point of t0 */
@@ -474,8 +474,8 @@ static int sidereal_houses_ecl_t0(double tjde,
    * from those cleared elements and hand the caller values that look like
    * ordinary cusps rather than the "not computed" they are. */
   if (retc < 0)
-    ito = 12;
-  for (i = 1; i <= ito; i++)                     /* 6, 7 */
+    ito = H12;
+  for (i = H1; i <= ito; i++)                     /* 6, 7 */
     cusp[i] = swe_degnorm(cusp[i] - dvpxe - sip->ayan_t0);
   for (i = 0; i <= SE_NASCMC; i++) {
     if (i == 2)	/* armc */
@@ -483,7 +483,7 @@ static int sidereal_houses_ecl_t0(double tjde,
     ascmc[i] = swe_degnorm(ascmc[i] - dvpxe - sip->ayan_t0);
   }
   if (hsys == 'N') { /* 1 = 0° Aries */
-    for (i = 1; i <= ito; i++) {
+    for (i = H1; i <= ito; i++) {
       cusp[i] = (i - 1) * 30;
     }
   }
@@ -592,9 +592,9 @@ static int sidereal_houses_ssypl(double tjde,
   struct sid_data *sip = &swed.sidd;
   int ito;
   if (toupper(hsys) == 'G')
-    ito = 36;
+    ito = H36;
   else
-    ito = 12;
+    ito = H12;
   eps2000 = swi_epsiln(J2000, 0);
   /* steps 1, 2 and 5: auxiliary obliquity, distance dvpx of the auxiliary
    * vernal point from the mean vernal point at t, distance dvpxe of the
@@ -609,7 +609,7 @@ static int sidereal_houses_ssypl(double tjde,
    * from those cleared elements and hand the caller values that look like
    * ordinary cusps rather than the "not computed" they are. */
   if (retc < 0)
-    ito = 12;
+    ito = H12;
   /* ayanamsa between t0 and J2000, measured on solar system plane: */
   /* position of zero point of t0 */
   x0[0] = 1; 
@@ -757,7 +757,7 @@ static void sidereal_frame_speeds(int ssypl, double tjde, int32 iflag, int hsys,
   ddvpxe = swe_difdeg2n(dvpxe[1], dvpxe[0]) / (t2 - t1);
   fac = 1 - ddvpx / ARMCS;
   if (cusp_speed != NULL && hsys != 'N')
-    for (i = 1; i <= ito; i++)
+    for (i = H1; i <= ito; i++)
       cusp_speed[i] = cusp_speed[i] * fac - ddvpxe;
   if (ascmc_speed != NULL)
     for (i = 0; i < SE_NASCMC; i++)
@@ -799,7 +799,7 @@ static int sidereal_houses_trad(double tjde,
      * function never read what the caller had in the speed arrays; every
      * other path overwrites them before they are read. */
     if (cusp_speed != NULL)
-      for (i = 0; i <= ((ihs == 'G') ? 36 : 12); i++)
+      for (i = 0; i <= ((ihs == 'G') ? H36 : H12); i++)
 	cusp_speed[i] = 0;
     if (ascmc_speed != NULL)
       for (i = 0; i < SE_NASCMC; i++)
@@ -811,9 +811,9 @@ static int sidereal_houses_trad(double tjde,
 //fprintf(stderr, "ay=%f\n", ay);
 //fprintf(stderr, "nutl=%f\n", nutl);
   if (ihs == 'G')
-    ito = 36;
+    ito = H36;
   else
-    ito = 12;
+    ito = H12;
   if (ihs == 'W')  /* whole sign houses: treat as 'E' and fix later */
     ihs2 = 'E';
 //fprintf(stderr, "armc=%f\n", armc);
@@ -824,7 +824,7 @@ static int sidereal_houses_trad(double tjde,
    * from those cleared elements and hand the caller values that look like
    * ordinary cusps rather than the "not computed" they are. */
   if (retc < 0)
-    ito = 12;
+    ito = H12;
 //if (hsys == 'P') fprintf(stderr, "  h1=%f", cusp[1]);
   for (i = H1; i < ito; i++) {
     //cusp[i] = swe_degnorm(cusp[i] - ay - nutl);
@@ -845,7 +845,7 @@ static int sidereal_houses_trad(double tjde,
    * which is the defect this patch removes on the tropical path. 'N' is
    * already zero and is included so the two cannot drift apart. */
   if ((ihs == 'W' || ihs == 'N') && cusp_speed != NULL) {
-    for (i = 1; i <= ito; i++)
+    for (i = H1; i <= ito; i++)
       cusp_speed[i] = 0;
   }
   for (i = 0; i < SE_NASCMC; i++) {
@@ -878,7 +878,7 @@ static int sidereal_houses_trad(double tjde,
      * ayanamsa for every letter including W and N, and its speeds need the
      * rate for every letter too. */
     if (cusp_speed != NULL && ihs != 'W' && ihs != 'N')
-      for (i = 1; i <= ito; i++)
+      for (i = H1; i <= ito; i++)
 	cusp_speed[i] -= dayan;
     if (ascmc_speed != NULL)
       for (i = 0; i < SE_NASCMC; i++)
@@ -1772,16 +1772,16 @@ static int CalcH(
       if (hsp->do_hspeed) {
 	double dq = hsp->ac_speed - hsp->mc_speed;
 	if (acmc <= 30) {
-	  hsp->cusp_speed[11] = hsp->cusp_speed[12] = hsp->mc_speed + dq / 2;
+	  hsp->cusp_speed[H11] = hsp->cusp_speed[H12] = hsp->mc_speed + dq / 2;
 	} else {
-	  hsp->cusp_speed[11] = hsp->mc_speed + dq / 4;
-	  hsp->cusp_speed[12] = hsp->mc_speed + dq * 3 / 4;
+	  hsp->cusp_speed[H11] = hsp->mc_speed + dq / 4;
+	  hsp->cusp_speed[H12] = hsp->mc_speed + dq * 3 / 4;
 	}
 	if (q1 <= 30) {
-	  hsp->cusp_speed[2] = hsp->cusp_speed[3] = hsp->ac_speed - dq / 2;
+	  hsp->cusp_speed[H2] = hsp->cusp_speed[H3] = hsp->ac_speed - dq / 2;
 	} else {
-	  hsp->cusp_speed[2] = hsp->ac_speed - dq / 4;
-	  hsp->cusp_speed[3] = hsp->ac_speed - dq * 3 / 4;
+	  hsp->cusp_speed[H2] = hsp->ac_speed - dq / 4;
+	  hsp->cusp_speed[H3] = hsp->ac_speed - dq * 3 / 4;
 	}
       }
     }
@@ -1885,15 +1885,15 @@ porphyry:
 	/* q = acmc below 90 degrees, q = 180 - acmc above it */
 	if (acmc > 90) dq = -dq;
 	if (acmc > 90) {
-	  hsp->cusp_speed[11] = hsp->mc_speed + dxr3dq * dq;
-	  hsp->cusp_speed[12] = hsp->cusp_speed[11] + dxr4dq * dq;
-	  hsp->cusp_speed[2] = hsp->ac_speed + dxrdq * dq;
-	  hsp->cusp_speed[3] = hsp->cusp_speed[2] + dxdq * dq;
+	  hsp->cusp_speed[H11] = hsp->mc_speed + dxr3dq * dq;
+	  hsp->cusp_speed[H12] = hsp->cusp_speed[H11] + dxr4dq * dq;
+	  hsp->cusp_speed[H2] = hsp->ac_speed + dxrdq * dq;
+	  hsp->cusp_speed[H3] = hsp->cusp_speed[H2] + dxdq * dq;
 	} else {
-	  hsp->cusp_speed[11] = hsp->mc_speed + dxrdq * dq;
-	  hsp->cusp_speed[12] = hsp->cusp_speed[11] + dxdq * dq;
-	  hsp->cusp_speed[2] = hsp->ac_speed + dxr3dq * dq;
-	  hsp->cusp_speed[3] = hsp->cusp_speed[2] + dxr4dq * dq;
+	  hsp->cusp_speed[H11] = hsp->mc_speed + dxrdq * dq;
+	  hsp->cusp_speed[H12] = hsp->cusp_speed[H11] + dxdq * dq;
+	  hsp->cusp_speed[H2] = hsp->ac_speed + dxr3dq * dq;
+	  hsp->cusp_speed[H3] = hsp->cusp_speed[H2] + dxr4dq * dq;
 	}
       }
     }
@@ -2066,7 +2066,7 @@ porphyry:
      * it does not take ac_speed; the loop overwrites the value set before the
      * switch. */
     if (hsp->do_hspeed) {
-      for (i = 1; i <= 12; i++) {
+      for (i = H1; i <= H12; i++) {
 	double cl = cosd(hsp->cusp[i]), sl = sind(hsp->cusp[i]);
 	hsp->cusp_speed[i] = ARMCS * (cl * cl + cose * cose * sl * sl) / cose;
       }
@@ -2107,7 +2107,7 @@ porphyry:
      * so all twelve are taken from the formula and neither ac_speed nor
      * mc_speed survives from before the switch. */
     if (hsp->do_hspeed) {
-      for (i = 1; i <= 12; i++) {
+      for (i = H1; i <= H12; i++) {
 	double cl = cosd(hsp->cusp[i]), sl = sind(hsp->cusp[i]);
 	hsp->cusp_speed[i] = ARMCS * (cose * cose * cl * cl + sl * sl) / cose;
       }
