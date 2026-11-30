@@ -54,7 +54,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	int an_max = 16;
 	int d_max = (ui->cc == SYNASTRY) ? an_max : pl_max;
 	
-	int pcount = (cdata->hsys == 'N') ? pl_max : an_max;
+	int pcount = (cdata->hsys == 'N' || ui->cc == TRANSIT) ? pl_max : an_max;
 	double adjusted_pos[16] = {0};
 	
 	for (int i = 0; i < pcount; ++i)
