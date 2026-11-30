@@ -272,15 +272,9 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 		{
 			case 'j': case KEY_DOWN:
 				menu_driver(menu, REQ_DOWN_ITEM);
-				s = current_item(menu);
-				iret = item_index(s);
-				fill_cdata(cdata, tmp[iret]);
 				break;
 			case 'k': case KEY_UP:
 				menu_driver(menu, REQ_UP_ITEM);
-				s = current_item(menu);
-				iret = item_index(s);
-				fill_cdata(cdata, tmp[iret]);
 				break;
 			case 'q': case 27:
 				done = 1;
@@ -288,6 +282,10 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 		}	
 		flushinp();
 		enanosleep(10);
+		
+		s = current_item(menu);
+		iret = item_index(s);
+		fill_cdata(cdata, tmp[iret]);
 		new_chart(cdata, pxx, ui, planet, zodiac);
 		doupdate();
 	}
