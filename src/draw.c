@@ -51,8 +51,8 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	const double convergence_thresh = 0.1;
 	const double str_base = 4.0;
 
-	const int pcount = 12;
-	double adjusted_pos[12] = {0};
+	int pcount = 17;
+	double adjusted_pos[17] = {0};
 	
 	for (int i = 0; i < pcount; ++i)
 		adjusted_pos[i] = planet[i][LONG];
@@ -103,6 +103,10 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	
 	for (int i = 0; i < pcount; ++i)
 	{
+		int radius = (i > 11 && i < 16) ? ui->ar : ui->pr;
+		if (ui->cc == SYNASTRY)
+			radius = ui->pr;
+			
 		int zo_sign = pxx->dasc[LONG];
 		
 		if (cdata->hsys == 'W')
@@ -117,9 +121,9 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		double sin_rad = sin(zo_pos_radian);
 		
 		int sym_len = (int)strlen(ui->sym.pl_sym[i]);
-		int pl_x = (ui->cx - (int)(ui->pr * cos_rad)) - sym_len / 2;
-		int x = (ui->cx - (int)(ui->pr * cos_rad));
-		int y = ui->cy + (int)(ui->pr * sin_rad * 0.5);
+		int pl_x = (ui->cx - (int)(radius * cos_rad)) - sym_len / 2;
+		int x = (ui->cx - (int)(radius * cos_rad));
+		int y = ui->cy + (int)(radius * sin_rad * 0.5);
 		
 		int x_in = (ui->cx - (int)((ui->ir-1) * cos_rad));
 		int y_in = ui->cy + (int)((ui->ir-1) * sin_rad * 0.5);
@@ -144,25 +148,6 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 			
 		else if ((int)planet[i][STATION] == STATION_D)
 			string_color(win, y, pl_x-2, "sd", EARTH);
-	}
-}
-
-static void ascmc_pos(WINDOW *win, struct cdata *cdata, struct ui *ui, double *planet[])
-{
-	const char *ascmc_sym[] = {"as", "mc", "ds", "ic"};
-	
-	int j = 0;
-	int i = 12;
-	for (j = 0; i < 16; ++i, ++j)
-	{
-		double rad = (planet[i][LONG] - cdata->cusp[0]) * M_PI / 180.0;
-		
-		int x = ui->cx - (int)(ui->ar * cos(rad));
-		int y = ui->cy + (int)(ui->ar * sin(rad) * 0.5);
-		
-		mvwaddstr(win, y, x, ascmc_sym[j]);
-		
-		degree_color(win, ui, y-1, x-1, i, planet);
 	}
 }
 
@@ -430,9 +415,6 @@ void draw_chart(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	
 	if (!ui->aspect_trig)
 		draw_aspect(win, planet);
-	
-	if (fabs(cdata->dlat) > 1e-6 && cdata->hsys != 'N')
-		ascmc_pos(win, cdata, ui, planet);
 	
 	if (cdata->hsys != 'W' && cdata->hsys != 'N')
 		draw_hd(win, ui, hd);

@@ -95,7 +95,7 @@ struct zxx {
 	int ipis[MAXZXX];
 };
 
-#define PL_SYM_MAX 12
+#define PL_SYM_MAX 17
 #define ZO_SYM_MAX 12
 #define MOON_MAX 8
 #define TRANSIT 11
