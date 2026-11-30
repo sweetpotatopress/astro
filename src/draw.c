@@ -18,7 +18,6 @@
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
-#include "chronos.h"
 
 void zo_color(WINDOW *win, struct ui *ui, int y, int x, int sign)
 {
@@ -53,7 +52,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 
 	int pl_max = 12;
 	int an_max = 16;
-	int d_max = (ui->cc == SYNASTRY) ? 16 : 12;
+	int d_max = (ui->cc == SYNASTRY) ? pl_max : an_max;
 	
 	int pcount = (cdata->hsys == 'N') ? pl_max : an_max;
 	double adjusted_pos[16] = {0};

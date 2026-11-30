@@ -19,7 +19,6 @@
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
-#include "chronos.h"
 
 void *ecalloc(size_t n, size_t size)
 {

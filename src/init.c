@@ -17,7 +17,6 @@
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
-#include "chronos.h"
 
 void cdata_clear(struct cdata *cdata)
 {
@@ -250,9 +249,7 @@ void pxx_init(struct cdata *cdata, struct pxx *pxx, double **planet)
 
 void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	if (setenv("TZ", cdata->timezone, 1) != 0)
-		ERR_EXIT("ERR: new_chart setenv");
-	tzset();
+	set_timezone(cdata->timezone);
 	
 	house_idx(cdata, ui, cdata->hsys);
 	pxx_init(cdata, pxx, planet);

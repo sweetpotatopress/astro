@@ -24,7 +24,6 @@
 #include <menu.h>
 #include "swephexp.h"
 #include "astro.h"
-#include "chronos.h"
 #include "ui.h"
 
 static void path_env(char *env, const char *xdg,  const char *f)
@@ -651,9 +650,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 		cdata->sec = 0;
 	errno = 0;
 							
-	if (setenv("TZ", field[FTZ], 1) != 0)
-		ERR_EXIT("ERR: print_fb TZ setenv");
-	tzset();
+	set_timezone(field[FTZ]);
 	memcpy(cdata->timezone, field[FTZ], strlen(field[FTZ]) + 1);
 						
 	dret = strtod(field[FLAT], &endptr);

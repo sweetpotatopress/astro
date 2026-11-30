@@ -19,7 +19,6 @@
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
-#include "chronos.h"
 
 #define PLINE 2560
 #define OLINE (PLINE-1)

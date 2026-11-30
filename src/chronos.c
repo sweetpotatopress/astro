@@ -20,7 +20,6 @@
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
-#include "chronos.h"
 #include "lmt.h"
 
 void enanosleep(unsigned int ms)

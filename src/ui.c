@@ -17,7 +17,6 @@
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
-#include "chronos.h"
 
 #define SMALL 27
 #define LARGE 48

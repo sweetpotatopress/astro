@@ -13,10 +13,10 @@
 // along with this program. if not, see <https://www.gnu.org/licenses/>
 
 #include <ncurses.h>
+#include <time.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
-#include "chronos.h"
 
 #define F_SIGN 0
 #define F_PL0 1
