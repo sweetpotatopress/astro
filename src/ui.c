@@ -38,7 +38,7 @@ void ui_init(struct ui *ui)
 	ui->sym = (struct ui_sym) {
 		.pl_sym = { "(o)", "(()", "(-o<)",
 		"(~:o)", "(o->)", "(\\+)", "(h)", "(\\*/)", "(?)",
-		"(P)", "(u)", "(^)" },
+		"(P)", "(u)", "(^)", "as", "mc", "ds", "ic", "(x)" },
 		
 		.pl_name = { "su", "mo", "me", "ve", "ma", "ju",
 		"sa", "ur", "ne", "pl", "so", "no" },
