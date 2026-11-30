@@ -81,6 +81,7 @@ house and (simple) aspect calculation
 #define H10 H9+1
 #define H11 H10+1
 #define H12 H11+1
+#define H13 H12+1
 #define H18 17
 #define H19 18
 #define H29 28
@@ -990,7 +991,7 @@ int CALL_CONV swe_houses_armc_ex2(
      * there, which for a fresh automatic array is uninitialised stack.
      * They are cleared before ito is clamped, so that a failure returns
      * a defined value in every element it is documented to fill. */
-    for (i = 13; i <= ito; i++) {
+    for (i = H13; i <= ito; i++) {
       cusp[i] = 0;
       if (h.do_hspeed) cusp_speed[i] = 0;
     }
@@ -1041,7 +1042,7 @@ int CALL_CONV swe_houses_armc_ex2(
    * NaN position gives a NaN speed, which is what the caller saw before this
    * patch. */
   if (h.do_hspeed && ! h.do_interpol) {
-    for (i = 1; i <= ito; i++) {
+    for (i = H1; i <= ito; i++) {
       if (! (cusp_speed[i] > -1e300 && cusp_speed[i] < 1e300)
        || ! (cusp[i] > -1e300 && cusp[i] < 1e300)) {
 	h.do_interpol = TRUE;
@@ -1084,7 +1085,7 @@ int CALL_CONV swe_houses_armc_ex2(
 #if 0 
 /* for test of swe_house_pos(). 
  * 1st house will be 0, second 30, etc. */
-for (i = H1; i <=11; i++) {
+for (i = H1; i <= H11; i++) {
   double x[6];
   x[0] = cusp[i]; x[1] = 0; x[2] = 1;
   cusp[i] = swe_house_pos(armc, geolat, eps, hsys, x, NULL) * 30;
