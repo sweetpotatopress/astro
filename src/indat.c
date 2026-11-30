@@ -234,7 +234,7 @@ void in_cdata(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 	
 	cdata_field[YEAR] = new_field(1, 6, starty, startx, 0, 0);
 	set_field_back(cdata_field[YEAR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[YEAR], TYPE_INTEGER, 0, -12998, 16799);
+	set_field_type(cdata_field[YEAR], TYPE_INTEGER, 0, MIN_YEAR, MAX_YEAR);
 	field_opts_off(cdata_field[YEAR], O_AUTOSKIP);
 	starty += 2;
 	
