@@ -225,6 +225,7 @@ void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	ui->cc = SYNASTRY;
 	cdata[key]->t_cusp = cdata[ui->bcc]->cusp[0];
 
+	set_timezone(cdata[key]->timezone);
 	planet_init(planet, key, pxx);
 	pxx_init(cdata[key], pxx[key], planet);
 	wheel_init(ui->main_win, ui, 0, 9, 0);
@@ -233,6 +234,7 @@ void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	
 	cc_data(ui->main_win, cdata[key], ui);
 	ui->cc = ui->bcc;
+	set_timezone(cdata[ui->cc]->timezone);
 	
 	wnoutrefresh(ui->main_win);
 	doupdate();

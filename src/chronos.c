@@ -31,6 +31,13 @@ void enanosleep(unsigned int ms)
 	nanosleep(&ts, NULL);
 }
 
+void set_timezone(char *timezone)
+{
+	if (setenv("TZ", timezone, 1) != 0)
+		ERR_EXIT("ERR: set_timezone()");
+	tzset();
+}
+
 void set_localtime(struct cdata *cdata)
 {	
 	time_t now = time(NULL);
