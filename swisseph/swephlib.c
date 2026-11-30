@@ -4451,7 +4451,7 @@ void CALL_CONV swe_set_astro_models(char *samod, int32 iflag)
     strncpy(s, samod, 20);
     s[20] = '\0';
     if (*s == '\0')
-      sprintf(s, "SE%s", SE_VERSION);
+      snprintf(s, 30, "SE%s", SE_VERSION);
     if ((sp = strchr(s + 5, '.')) != NULL)  // remove second '.' in "SE2.05.01"
       swi_strcpy(sp, sp+1);
     if ((sp = strchr(s + 5, 'b')) != NULL)  // remove 'b' in "SE2.05.02b04"
