@@ -104,9 +104,6 @@ void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 			mvwprintw(win, sy, sx, "%sUTC%c%02d:%02d", cdata->isdst == 1 ? "DST " : "",
 			usign < 0 ? '-' : '+', off_hour, rem_min);
 		
-		if (i > 0)
-			return;
-			
 		sy += 1;
 		if (cdata->timezone)
 			mvwprintw(win, sy, sx, "%.30s", cdata->timezone);
@@ -118,6 +115,9 @@ void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 		sy += 1;
 		if (fabs(cdata->dlon) > 1e-6)
 			mvwprintw(win, sy, sx, "%f", cdata->dlon);
+			
+		if (i > 0)
+			return;
 		
 		sy += 1;
 		mvwprintw(win, sy, sx, "%s", cdata->gflag ? "gregorian" : "julian");
