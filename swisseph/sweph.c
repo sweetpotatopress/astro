@@ -703,7 +703,7 @@ static int32 swecalc(double tjd, int ipl, int32 iplmoon, int32 iflag, double *x,
 	&& tjd > MOSHLUEPH_START && tjd < MOSHLUEPH_END) {
 	iflag = (iflag & ~SEFLG_JPLEPH) | SEFLG_MOSEPH;
 	if (serr != NULL && strlen(serr) + 30 < AS_MAXCH)
-	  strcat(serr, " \nusing Moshier Eph; ");
+	  xstrcat(serr, " \nusing Moshier Eph; ");
 	goto moshier_moon;
       }
       goto return_error; /* retc may be wrong with sidereal calculation */
@@ -1347,18 +1347,18 @@ void CALL_CONV swe_set_ephe_path(const char *path)
   if ((sp = getenv("SE_EPHE_PATH")) != NULL 
     && strlen(sp) != 0
     && strlen(sp) <= AS_MAXCH-1-13) {
-    strcpy(s, sp);
+    xstrcpy(s, sp);
   } else if (path == NULL || *path == '\0') {
-    strcpy(s, SE_EPHE_PATH);
+    xstrcpy(s, SE_EPHE_PATH);
   } else if (strlen(path) <= AS_MAXCH-1-13) {
-    strcpy(s, path);
+    xstrcpy(s, path);
   } else {
-    strcpy(s, SE_EPHE_PATH);
+    xstrcpy(s, SE_EPHE_PATH);
   }
   i = (int) strlen(s);
   if (*(s + i - 1) != *DIR_GLUE && *s != '\0')
-    strcat(s, DIR_GLUE);
-  strcpy(swed.ephepath, s);  
+    xstrcat(s, DIR_GLUE);
+  xstrcpy(swed.ephepath, s);  
 //swe_set_interpolate_nut(TRUE);
   /* try to open lunar ephemeris, in order to get DE number and set
    * tidal acceleration of the Moon */
@@ -1370,7 +1370,7 @@ void CALL_CONV swe_set_ephe_path(const char *path)
   } 
   swi_close_keep_topo_etc();
   swed.ephe_path_is_set = TRUE;
-  strcpy(swed.ephepath, s);
+  xstrcpy(swed.ephepath, s);
   if (denum > 0) {
     swed.fidat[SEI_FILE_MOON].sweph_denum = denum;
     swi_set_tid_acc(0, 0, denum, NULL);
@@ -2182,23 +2182,24 @@ static int jplplan(double tjd, int ipli, int32 iflag, AS_BOOL do_save,
  * s needs at least 60 bytes (added 2026-11-19) */
 static char *jd_and_date(double tjd, char *s)
 {
+	int size = strlen(s);
   int iyear, imon, iday;
   int32 ih, im, isec, isgn;
   int gregflag = SE_GREG_CAL;
   double hour, dsecfr;
   if (fabs(tjd * 10 - floor(tjd * 10 + 0.5)) < 1e-6)
-    sprintf(s, "JD %.1f = ", tjd);
+    snprintf(s, size, "JD %.1f = ", tjd);
   else
-    sprintf(s, "JD %.6f = ", tjd);
+    snprintf(s, size, "JD %.6f = ", tjd);
   if (tjd < 2299160.5)
     gregflag = SE_JUL_CAL;
   swe_revjul(tjd, gregflag, &iyear, &imon, &iday, &hour);
-  sprintf(s + strlen(s), "%02d.%02d.%04d", iday, imon, iyear);
+  snprintf(s + strlen(s), size, "%02d.%02d.%04d", iday, imon, iyear);
   if (gregflag == SE_JUL_CAL)
-    strcat(s, "j");
+    xstrcat(s, "j");
   if (hour != 0) {
     swe_split_deg(hour, SE_SPLIT_DEG_ROUND_SEC, &ih, &im, &isec, &dsecfr, &isgn);
-    sprintf(s + strlen(s), " %d:%02d:%02d TT", ih, im, isec);
+    snprintf(s + strlen(s), size, " %d:%02d:%02d TT", ih, im, isec);
   }
   return s;
 }
@@ -2358,8 +2359,8 @@ again:
           fclose(fptest);
           fclose(fdp->fptr);
           tnom1_prev = swed.fidat[ifno].tfstart + 1;
-          strcpy(fname, fname2);
-          strcpy(s, fname);
+          xstrcpy(fname, fname2);
+          xstrcpy(s, fname);
           fdp->fptr = swi_fopen(ifno, s, swed.ephepath, serr);
           if (fdp->fptr == NULL)
             return(NOT_AVAILABLE);
@@ -2372,7 +2373,7 @@ again:
     // tjd too close to file end => use next file (not necessary)
     if (0 && tjd > swed.fidat[ifno].tfend - 1) {
         swi_gen_filename(tjd + 1000, ipli, fname); 
-        strcpy(s, fname);
+        xstrcpy(s, fname);
         fdp->fptr = swi_fopen(ifno, s, swed.ephepath, serr);
     retc = read_const(ifno, serr);
     }
@@ -2441,7 +2442,7 @@ again:
 	snprintf(s + strlen(s), AS_MAXCH*2, "%s < lower limit %s;", 
 		  jd_and_date(tjd, sd1), jd_and_date(fdp->tfstart, sd2)); 
       } else {
-	sprintf(s + strlen(s), "%s > upper limit %s;", 
+	snprintf(s + strlen(s), AS_MAXCH*2, "%s > upper limit %s;", 
 		  jd_and_date(tjd, sd1), jd_and_date(fdp->tfend, sd2)); 
       }
       if (strlen(serr) + strlen(s) < AS_MAXCH)
@@ -4585,9 +4586,9 @@ static int get_new_segment(double tjd, int ipli, int ifno, char *serr)
     if (serr != NULL) {
       if (i > SE_AST_OFFSET) {
         i -= SE_AST_OFFSET;
-        sprintf(serr, "ephemeris of asteroid %d not available for this date (1)", i);
+        snprintf(serr, AS_MAXCH, "ephemeris of asteroid %d not available for this date (1)", i);
       } else {
-        sprintf(serr, "ephemeris of object %d not available for this date (2)", i);
+        snprintf(serr, AS_MAXCH, "ephemeris of object %d not available for this date (2)", i);
       }
     }
     return(NOT_AVAILABLE);
@@ -6341,7 +6342,7 @@ static int32 plaus_iflag(int32 iflag, int32 ipl, double tjd, char *serr)
    * a warning is returned in serr. */
   if (!(epheflag & SEFLG_JPLEPH)) {
     if ((iflag & (SEFLG_JPLHOR | SEFLG_JPLHOR_APPROX)) && serr != NULL)
-      strcpy(serr, "JPL Horizons mode (SEFLG_JPLHOR, SEFLG_JPLHOR_APPROX) only with the JPL file; ignored");
+      xstrcpy(serr, "JPL Horizons mode (SEFLG_JPLHOR, SEFLG_JPLHOR_APPROX) only with the JPL file; ignored");
     iflag = iflag & ~(SEFLG_JPLHOR | SEFLG_JPLHOR_APPROX);
   }
   /* planets that have no JPL Horizons mode */
