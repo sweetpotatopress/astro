@@ -188,7 +188,7 @@ void ui_resize(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pla
 
 int item_menu(char *head, const char **name, int *num, int count)
 {
-	int ret = 87;
+	int ret = CANCEL;
 	
 	int header = 4;
 	int width = 20;

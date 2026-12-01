@@ -108,6 +108,8 @@ struct zxx {
 #define HNAME_MAX 12
 #define ONAME_MAX 3
 
+#define CANCEL -1
+
 struct ui_sym {
 	const char *pl_sym[PL_SYM_MAX];
 	const char *pl_name[PL_SYM_MAX];

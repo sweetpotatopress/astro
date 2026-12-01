@@ -271,7 +271,10 @@ int main(int argc, char *argv[])
 				doupdate();
 				break;
 			case 'h':
-				cdata[ui->cc]->hsys = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys));
+				if((ch = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys))) != CANCEL)
+					cdata[ui->cc]->hsys = ch;
+				else
+					ch = 'h';
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				doupdate();
 				break;
