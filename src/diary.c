@@ -331,7 +331,7 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 
 	fp = fopen(path, "r");
 	if (!fp)
-		ERR_EXIT("read_diary fopen");
+		ERR_EXIT("ERR: read_diary fopen");
 	ssize_t n;
 	mvwprintw(ui->pad, 0, 0, "%.*s", PCOL, path);
 

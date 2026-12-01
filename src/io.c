@@ -94,7 +94,7 @@ void path_check(char *path, const char *s)
 	else if (strcmp("city-db", s) == 0)
 		snprintf(path, MAXPATH, "%s/%s", ASTRO_DATA_DIR, "city-db");
 	else
-		ERR_EXIT("path_check string error");
+		ERR_EXIT("ERR: path_check string error");
 }
 
 void datadir_check(void)
@@ -180,7 +180,7 @@ size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc)
 	char buf[MAXBUF] = {0};
 	DIR *dir = opendir(filepath);
 	if (!dir)
-		ERR_EXIT("name_to_item opendir failure");
+		ERR_EXIT("ERR: name_to_item opendir failure");
 	
 	int count = 0;
 	while ((entry = readdir(dir)) != NULL)
@@ -193,7 +193,7 @@ size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc)
 			desc[count] = ecalloc(1,MAXBUF);
 		
 			if (stat(buf, &st) == -1)
-				ERR_EXIT("no stat 4 u");
+				ERR_EXIT("ERR: no stat 4 u");
 			snprintf(desc[count], sizeof(buf), "%s", entry->d_name);
 			if (S_ISDIR(st.st_mode))
 				snprintf(name[count], sizeof(buf), "[%s]", entry->d_name);
@@ -340,7 +340,7 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 				snprintf(ui->fb_newpath, MAXPATH, "%s/%s/", path, mdir);
 				
 				if (mkdir(ui->fb_newpath, 0755) == -1)
-					ERR_EXIT("menu mkdir fail");
+					ERR_EXIT("ERR: menu mkdir fail");
 				
 				snprintf(ui->fb_cur_dir, MAXBUF, "%s/", mdir);
 				
@@ -536,7 +536,7 @@ void add_hgj(char *buffer, char *path)
 {
 	FILE *fp = fopen(path, "r+b");
 	if (fp == NULL)
-		ERR_EXIT("load_chart_data path fopen");
+		ERR_EXIT("ERR: load_chart_data path fopen");
 		
 	if (fgets(buffer, MAXBUF, fp) != NULL)
 	{
@@ -589,7 +589,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 
 	FILE *fp = fopen(path, "r");
 	if (fp == NULL)
-		ERR_EXIT("load_chart_data path fopen");
+		ERR_EXIT("ERR: load_chart_data path fopen");
 		
 	if (fgets(buffer, MAXBUF, fp) != NULL)
 	{
@@ -712,7 +712,7 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 	
 				int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
 				if (n >= MAXPATH)
-					ERR_EXIT("load_chart_data newpath too long");
+					ERR_EXIT("ERR: load_chart_data newpath too long");
 
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{

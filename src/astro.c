@@ -24,14 +24,14 @@ void *ecalloc(size_t n, size_t size)
 {
 	void *p;
 	if (!(p = calloc(n, size)))
-		ERR_EXIT("\ncalloc: out of memory\n");
+		ERR_EXIT("ERR: calloc: out of memory");
 	return p;
 }
 
 void *erealloc(void *p, size_t size)
 {
 	if (!(p = realloc(p, size)))
-		ERR_EXIT("\nrealloc: out of memory\n");
+		ERR_EXIT("ERR: realloc: out of memory");
 	return p;
 }
 
