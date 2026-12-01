@@ -351,7 +351,7 @@ void zodiacal_releasing(struct cdata *cdata, struct pxx *pxx, struct ui *ui, dou
 
 	struct node *root = create_root(cdata, pxx, ui, sign_switch);
 	if (!root)
-		ERR_EXIT("zr: failed to create root");
+		ERR_EXIT("ERR: zr: failed to create root");
 		
 	struct node *parents[LAYER_MAX] = {0};
 	int selected[LAYER_MAX] = {0};
@@ -442,7 +442,7 @@ void zodiacal_releasing(struct cdata *cdata, struct pxx *pxx, struct ui *ui, dou
 
 				root = create_root(cdata, pxx, ui, sign_switch);
 				if (!root)
-					ERR_EXIT("zr: failed to create root");
+					ERR_EXIT("ERR: zr: failed to create root");
 
 				parents[0] = root;
 				current_layer = ZYEAR;

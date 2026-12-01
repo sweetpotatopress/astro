@@ -189,7 +189,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	
 	FILE *fp = fopen(db_path, "r");
 	if (fp == NULL)
-		ERR_EXIT("city_search fopen");
+		ERR_EXIT("ERR: city_search fopen");
 	
 	char *field[SMAX] = {0};
 	for (int i = 0; i < SMAX; ++i)
