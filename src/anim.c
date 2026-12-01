@@ -171,11 +171,6 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	ui->transit_win = newwin(LINES, COLS, 0, 0);
 	ui->transit_panel = new_panel(ui->transit_win);
 	
-	ui->bcc = ui->cc;
-	
-	wheel_init(ui->main_win, ui, 3, 0, 0);
-	new_chart(cdata[ui->bcc], pxx[ui->bcc], ui, planet, zodiac);
-	
 	ui->cc = TRANSIT;
 	cdata[ui->cc]->t_cusp = cdata[ui->bcc]->sign_cusp[0];
 	planet_init(planet, ui->cc, pxx);
@@ -183,22 +178,19 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	
 	doupdate();
 	animate_chart(cdata, pxx, ui, planet, zodiac);
-				
-	ui->cc = ui->bcc;
-	wheel_init(ui->main_win, ui, 0, 0, 0);
-	
+
 	del_panel(ui->transit_panel);
 	delwin(ui->transit_win);
 }
 
-void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet)
 {
-	char ns[SNAME_MAX][MAXBUF];
+	char ns[10][MAXBUF];
 	int syn[10] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
-	char *sname[SNAME_MAX] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
-	const char *mn[SNAME_MAX];
+	char *sname[10] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+	const char *mn[10];
 	
-	for (int i = 0; i < SNAME_MAX; ++i)
+	for (int i = 0; i < 10; ++i)
 	{
 		memcpy(ns[i], sname[i], strlen(sname[i])+1);
 		mn[i] = ns[i];
@@ -213,11 +205,9 @@ void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 		}
 	}
 	int key = item_menu("synastry", mn, syn, ARR_COUNT(syn));
+	if (key == 87)
+		return;
 	
-	wheel_init(ui->main_win, ui, 3, 0, 0);
-	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-	
-	ui->bcc = ui->cc;
 	ui->cc = SYNASTRY;
 	cdata[key]->t_cusp = cdata[ui->bcc]->cusp[0];
 
@@ -229,44 +219,45 @@ void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	planet_pos(ui->main_win, cdata[key], pxx[key], ui, planet);
 	
 	cc_data(ui->main_win, cdata[key], ui);
-	ui->cc = ui->bcc;
-	set_timezone(cdata[ui->cc]->timezone);
 	
 	wnoutrefresh(ui->main_win);
 	doupdate();
-	wheel_init(ui->main_win, ui, 0, 0, 0);
 	getch();
 }
 
-void dodekatemoria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+void dodekatemoria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet)
 {
-	wheel_init(ui->main_win, ui, 3, 0, 0);
-	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-	
-	ui->bcc = ui->cc;
 	ui->cc = TWELFTH;
 	cdata[ui->cc]->t_cusp = cdata[ui->bcc]->cusp[0];
 	wheel_init(ui->main_win, ui, 0, 9, 0);
 	
 	planet_pos(ui->main_win, cdata[ui->cc], pxx[ui->cc], ui, planet);
 	
-	ui->cc = ui->bcc;
 	wnoutrefresh(ui->main_win);
 	doupdate();
-	wheel_init(ui->main_win, ui, 0, 0, 0);
 	getch();
 }
 
 void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	int ret = item_menu("outer wheel", ui->sym.oname, ui->outer, ARR_COUNT(ui->outer));
+	
+	wheel_init(ui->main_win, ui, 4, 0, 0);
+	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+	
+	ui->bcc = ui->cc;
+	
 	if (ret == TRANSIT)
 		transit(cdata, pxx, ui, planet, zodiac);
 	else if (ret == SYNASTRY)
-		synastry(cdata, pxx, ui, planet, zodiac);
+		synastry(cdata, pxx, ui, planet);
 	else if (ret == TWELFTH)
-		dodekatemoria(cdata, pxx, ui, planet, zodiac);
+		dodekatemoria(cdata, pxx, ui, planet);
 		
+	ui->cc = ui->bcc;
+	set_timezone(cdata[ui->cc]->timezone);
+	wheel_init(ui->main_win, ui, 0, 0, 0);
+	
 	planet_init(planet, ui->cc, pxx);
 	ecst_init(planet, cdata[ui->cc]->se);
 	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
