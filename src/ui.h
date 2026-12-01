@@ -100,10 +100,11 @@ struct zxx {
 #define MOON_MAX 8
 #define TRANSIT 11
 #define SYNASTRY 12
+#define TWELFTH 13
 #define MONTH_MAX 13
 #define WEEK_MAX 7
 #define HNAME_MAX 12
-#define ONAME_MAX 2
+#define ONAME_MAX 3
 #define SNAME_MAX 10
 
 struct ui_sym {
@@ -161,7 +162,7 @@ struct ui {
 	int ar; // angle radius
 	int sign_elem[12];
 	int hsys[11];
-	int outer[2];
+	int outer[3];
 	struct ui_sym sym;
 	WINDOW *pad;
 	

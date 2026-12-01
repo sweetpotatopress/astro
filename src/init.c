@@ -158,6 +158,10 @@ static void sep_deg_min(double **planet)
 		planet[ipl][DEGREE] = (int)planet[ipl][LONG] % 30;
 		planet[ipl][MIN] = (int)((planet[ipl][LONG] - (int)planet[ipl][LONG]) * 60);
 		
+		planet[ipl][DOD_SIGN] = (int)planet[ipl][DOD] / 30;
+		planet[ipl][DOD_DEGREE] = (int)planet[ipl][DOD] % 30;
+		planet[ipl][DOD_MIN] = (int)((planet[ipl][DOD] - (int)planet[ipl][DOD]) * 60);
+		
 		if (ipl <= SE_PLUTO)
 		{
 			planet[ipl][DEGREE_S] = planet[ipl][LONG_S];
@@ -193,6 +197,18 @@ static void cusp_init(struct cdata *cdata, struct pxx *pxx)
 	
 	pxx->dic[LONG] = (ascmc[1] + 180);
 	norm360(&pxx->dic[LONG]);
+}
+
+void twelfth_part(double **planet)
+{
+	int c = 17;
+	for (int i = 0; i < c; ++i)
+	{
+		double dd = planet[i][DEGREE] + planet[i][MIN] / 60.0;
+		double sign_cusp = floor(planet[i][LONG] / 30) * 30; 
+		planet[i][DOD] = sign_cusp + (12 * dd);
+		norm360(&planet[i][DOD]);
+	}
 }
 
 void pxx_init(struct cdata *cdata, struct pxx *pxx, double **planet)
@@ -235,6 +251,8 @@ void pxx_init(struct cdata *cdata, struct pxx *pxx, double **planet)
 	lots(pxx);
 	
 	sep_deg_min(planet);
+	
+	twelfth_part(planet);
 
 	// moonphase
 	double elongation = pxx->dmoon[LONG] - pxx->dsun[LONG];

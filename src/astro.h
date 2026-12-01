@@ -20,7 +20,7 @@
 
 #define MAXBUF 1024
 #define MAXPATH 2048
-#define CHARTMAX 13
+#define CHARTMAX 14
 #define MIN_YEAR -14098
 #define MAX_YEAR 14098
 
@@ -56,7 +56,11 @@
 #define RET_INIT 19
 #define PL_X 20
 #define PL_Y 21
-#define MAXPXX 22
+#define DOD 22
+#define DOD_SIGN 23
+#define DOD_DEGREE 24
+#define DOD_MIN 25
+#define MAXPXX 26
 
 #define SPXXMAX 23 // struct member count
 struct pxx {
