@@ -119,7 +119,6 @@ void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 		mvwprintw(win, sy, sx, "%s", cdata->gflag ? "gregorian" : "julian");
 		sy += 1;
 		mvwprintw(win, sy, sx, "%s", ui->sym.hname[cdata->hidx]);
-		
 	}
 }
 
@@ -500,7 +499,6 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				doupdate();
 				break;
-	
 		}
 		
 		flushinp();
