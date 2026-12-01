@@ -128,7 +128,7 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 	nodelay(ui->main_win, TRUE);
 		
 	int ch = 0;
-	while ((ch = wgetch(ui->main_win)) != 9)
+	while ((ch = wgetch(ui->main_win)))
 	{
 		set_localtime(cdata[ui->cc]);
 		wheel_init(ui->main_win, ui, 0, 0, 0);
@@ -141,21 +141,20 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 		for (int i = 0; i < 10; ++i)
 		{
 			enanosleep(10);
-			if (ch == 9 || ch == 'q')
+			if (ch == 9 || ch == 'q' || isdigit(ch) || ch == 'j' || ch == 'J')
 				break;
 		}
 		doupdate();
 		
 		if (ch == 9 || ch == 'q')
 		{
-			cdata[ui->cc]->rt = 0;
+			cdata[ui->cc]->rt = FALSE;
 			break;
 		}
 		if (isdigit(ch))
 		{
-			ui->bcc = ui->cc;
+			cdata[ui->cc]->rt = TRUE;
 			set_chart(cdata, pxx, ui, planet, zodiac, ch);
-			cdata[ui->bcc]->rt = 1;
 			break;
 		}
 		if (ch == 'j' || ch == 'J')

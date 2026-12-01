@@ -91,14 +91,15 @@ static void iana_check(void)
 void set_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch)
 {
 	ui->cc = ch - '0';
-	if (ui->cc >= CHARTMAX || ui->cc < 0)
-		ui->cc = 10;
+	if (ui->cc >= 10 || ui->cc < 0)
+		ui->cc = 0;
 		
 	set_localtime(cdata[TRANSIT]);
 	ecst_init(planet, cdata[ui->cc]->se);
 	planet_init(planet, ui->cc, pxx);
 	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	doupdate();
+	
 	if (cdata[ui->cc]->rt)
 		realtime_chart(cdata, pxx, ui, planet, zodiac);
 }
