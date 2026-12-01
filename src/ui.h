@@ -16,6 +16,11 @@
 #include <ncurses.h>
 #include <panel.h>
 
+#define TRANSIT 11
+#define SYNASTRY 12
+#define TWELFTH 13
+#define CHARTMAX 14
+
 #define LWINY 40
 #define LWINX 33
 #define LWIN_Y 0
@@ -98,14 +103,10 @@ struct zxx {
 #define PL_SYM_MAX 17
 #define ZO_SYM_MAX 12
 #define MOON_MAX 8
-#define TRANSIT 11
-#define SYNASTRY 12
-#define TWELFTH 13
 #define MONTH_MAX 13
 #define WEEK_MAX 7
 #define HNAME_MAX 12
 #define ONAME_MAX 3
-#define SNAME_MAX 10
 
 struct ui_sym {
 	const char *pl_sym[PL_SYM_MAX];
