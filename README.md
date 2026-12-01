@@ -28,10 +28,10 @@ enter		animate chart
 
 tab			live update animation
 0...9		chart number
-s			solar return
 
 t			transits
 			synastry
+			dodekatemoria
 
 h			choose house system
 
@@ -45,6 +45,7 @@ e		 	load chart
 	esc		cancel  
 
 f			aspect find
+s			solar return
 
 z			zodiacal releasing
 	k/j		up/down period
