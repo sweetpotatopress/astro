@@ -28,11 +28,13 @@ void zo_color(WINDOW *win, struct ui *ui, int y, int x, int sign)
 
 void degree_color(WINDOW *win, struct ui *ui, int y, int x, int count, double *planet[])
 {
-	int sign = (int)planet[count][SIGN];
+	int sign = (ui->cc == TWELFTH) ? (int)planet[count][DOD_SIGN] : (int)planet[count][SIGN];
+	int deg = (ui->cc == TWELFTH) ? DOD_DEGREE : DEGREE;
+	int min = (ui->cc == TWELFTH) ? DOD_MIN : MIN;
 	
 	wattron(win, COLOR_PAIR(ui->sign_elem[sign]));
 	mvwprintw(win, y, x, "%.0f*%02.0f",
-	planet[count][DEGREE], planet[count][MIN]);
+	planet[count][deg], planet[count][min]);
 	wattroff(win, COLOR_PAIR(ui->sign_elem[sign]));
 }
 
@@ -52,13 +54,22 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 
 	int pl_max = 12;
 	int an_max = 16;
-	int d_max = (ui->cc == SYNASTRY) ? an_max : pl_max;
+	
+	int ld = (ui->cc == TWELFTH) ? DOD : LONG;
 	
 	int pcount = (cdata->hsys == 'N' || ui->cc == TRANSIT) ? pl_max : an_max;
-	double adjusted_pos[16] = {0};
+	
+	int d_max = pl_max;
+	if (ui->cc == SYNASTRY || ui->cc == TWELFTH)
+	{
+		d_max = 17;
+		pcount = 17;
+	}
+	
+	double adjusted_pos[17] = {0};
 	
 	for (int i = 0; i < pcount; ++i)
-		adjusted_pos[i] = planet[i][LONG];
+		adjusted_pos[i] = planet[i][ld];
 		
 	for (int iter = 0; iter < iter_count; ++iter)
 	{
@@ -107,7 +118,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	for (int i = 0; i < pcount; ++i)
 	{
 		int radius = (i >= pl_max) ? ui->ar : ui->pr;
-		if (ui->cc == SYNASTRY)
+		if (ui->cc == SYNASTRY || ui->cc == TWELFTH)
 			radius = ui->pr;
 			
 		int anchor = pxx->dasc[LONG];

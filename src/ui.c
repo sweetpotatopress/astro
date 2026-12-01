@@ -67,7 +67,7 @@ void ui_init(struct ui *ui)
 		"carter", "polich", "aries" },
 		
 		.oname = {
-		"transits", "synastry" },
+		"transits", "synastry", "dodekatemoria" }
 	};
 	
 	int se[12] = { 
@@ -82,8 +82,8 @@ void ui_init(struct ui *ui)
 	'F', 'T', 'N' };
 	memcpy(ui->hsys, hsys, sizeof hsys);
 	
-	int outer[2] = {
-	TRANSIT, SYNASTRY };
+	int outer[3] = {
+	TRANSIT, SYNASTRY, TWELFTH };
 	memcpy(ui->outer, outer, sizeof outer);
 	
 	ui->cc = 1;

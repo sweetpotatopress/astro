@@ -238,14 +238,34 @@ void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	getch();
 }
 
+void dodekatemoria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+{
+	wheel_init(ui->main_win, ui, 3, 0, 0);
+	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+	
+	ui->bcc = ui->cc;
+	ui->cc = TWELFTH;
+	cdata[ui->cc]->t_cusp = cdata[ui->bcc]->cusp[0];
+	wheel_init(ui->main_win, ui, 0, 9, 0);
+	
+	planet_pos(ui->main_win, cdata[ui->cc], pxx[ui->cc], ui, planet);
+	
+	ui->cc = ui->bcc;
+	wnoutrefresh(ui->main_win);
+	doupdate();
+	wheel_init(ui->main_win, ui, 0, 0, 0);
+	getch();
+}
+
 void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	int ret = item_menu("outer wheel", ui->sym.oname, ui->outer, ARR_COUNT(ui->outer));
 	if (ret == TRANSIT)
 		transit(cdata, pxx, ui, planet, zodiac);
-		
 	else if (ret == SYNASTRY)
 		synastry(cdata, pxx, ui, planet, zodiac);
+	else if (ret == TWELFTH)
+		dodekatemoria(cdata, pxx, ui, planet, zodiac);
 		
 	planet_init(planet, ui->cc, pxx);
 	ecst_init(planet, cdata[ui->cc]->se);
