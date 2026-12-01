@@ -152,7 +152,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		degree_color(win, ui, y-1, deg_x-2, i, planet);
 		mvwaddstr(win, y, pl_x, ui->sym.pl_sym[i]);
 		
-		if (i <= SE_PLUTO && ui->cc != TRANSIT && ui->cc != SYNASTRY && !ui->aspect_trig)
+		if (i <= SE_PLUTO && ui->cc < TRANSIT && !ui->aspect_trig)
 			mvwaddch(win, y_in_m, x_in_m, '+');
 	
 		if (planet[i][RETRO] > 0 && i != SE_TRUE_NODE)
