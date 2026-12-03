@@ -164,6 +164,28 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 	nodelay(ui->main_win, FALSE);
 }
 
+static void arrange_panel(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet)
+{
+	overwrite(ui->main_win, ui->ow_win);
+	pxx_init(cdata, pxx, planet);
+	wheel_init(ui->main_win, ui, 0, 9, 0);
+	planet_pos(ui->ow_win, cdata, pxx, ui, planet);
+	
+	if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY)
+		cc_data(ui->ow_win, cdata, ui);
+					
+	top_panel(ui->main_panel);
+	top_panel(ui->ow_panel);
+	
+	if (ui->left_trig)
+		top_panel(ui->left_panel);
+	if (ui->right_trig)
+		top_panel(ui->right_panel);
+		
+	update_panels();
+	doupdate();
+}
+
 void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	ui->bcc = ui->cc;
@@ -181,26 +203,6 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	ecst_init(planet, cdata[ui->cc]->se);
 	
 	ui->cc = ui->bcc;
-}
-
-static void arrange_panel(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet)
-{
-	overwrite(ui->main_win, ui->ow_win);
-	pxx_init(cdata, pxx, planet);
-	wheel_init(ui->main_win, ui, 0, 9, 0);
-	planet_pos(ui->ow_win, cdata, pxx, ui, planet);
-	cc_data(ui->ow_win, cdata, ui);
-					
-	top_panel(ui->main_panel);
-	top_panel(ui->ow_panel);
-	
-	if (ui->left_trig)
-		top_panel(ui->left_panel);
-	if (ui->right_trig)
-		top_panel(ui->right_panel);
-		
-	update_panels();
-	doupdate();
 }
 
 static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet)
@@ -256,9 +258,6 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	if (ret == CANCEL)
 		return;
 	
-	ui->ow_win = newwin(LINES, COLS, 0, 0);
-	ui->ow_panel = new_panel(ui->ow_win);
-	
 	wheel_init(ui->main_win, ui, 4, 0, 0);
 	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	
@@ -272,15 +271,20 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	else if (ret == TWELFTH)
 		dodekatemoria(cdata, pxx, ui, planet);
 		
-	del_panel(ui->ow_panel);
-	delwin(ui->ow_win);
-	
 	cdata[ui->cc]->owf = SINGLE;
 	set_timezone(cdata[ui->cc]->timezone);
 	wheel_init(ui->main_win, ui, 0, 0, 0);
 	
 	planet_init(planet, ui->cc, pxx);
 	ecst_init(planet, cdata[ui->cc]->se);
+	
+	top_panel(ui->main_panel);
+	
+	if (ui->left_trig)
+		top_panel(ui->left_panel);
+	if (ui->right_trig)
+		top_panel(ui->right_panel);
+	
 	update_panels();
 	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	doupdate();
