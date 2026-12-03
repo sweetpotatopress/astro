@@ -183,6 +183,10 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	del_panel(ui->transit_panel);
 	delwin(ui->transit_win);
 	
+	set_localtime(cdata[ui->cc]);
+	config_init(cdata[ui->cc], ui);
+	ecst_init(planet, cdata[ui->cc]->se);
+	
 	ui->cc = ui->bcc;
 }
 
