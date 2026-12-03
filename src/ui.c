@@ -315,7 +315,7 @@ void table_trigger(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double *
 		{
 			wheel_init(ui->main_win, ui, 3, 0, 0);
 			new_chart(cdata, pxx, ui, planet, zodiac);
-			top_panel(ui->transit_panel);
+			top_panel(ui->ow_panel);
 		}
 	}
 }
