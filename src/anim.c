@@ -136,7 +136,7 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 		status_bar(ui, FIRE, "*live");
 		wnoutrefresh(ui->main_win);
 	
-		table_trigger(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, ch);
+		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		for (int i = 0; i < 10; ++i)
 		{
 			enanosleep(10);
@@ -164,48 +164,49 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 	nodelay(ui->main_win, FALSE);
 }
 
-static void arrange_panel(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet)
+void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	overwrite(ui->main_win, ui->ow_win);
-	pxx_init(cdata, pxx, planet);
-	wheel_init(ui->main_win, ui, 0, 9, 0);
-	planet_pos(ui->ow_win, cdata, pxx, ui, planet);
-	
-	if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY)
-		cc_data(ui->ow_win, cdata, ui);
-					
-	top_panel(ui->main_panel);
-	top_panel(ui->ow_panel);
-	
-	if (ui->left_trig)
-		top_panel(ui->left_panel);
-	if (ui->right_trig)
-		top_panel(ui->right_panel);
+	if (cdata[ui->cc]->owf >= TRANSIT)
+	{
+		int tmp = cdata[ui->cc]->owf;
+		cdata[ui->cc]->owf = SINGLE;
+		wheel_init(ui->main_win, ui, 4, 0, 0);
+		planet_init(planet, ui->cc, pxx);
+		ecst_init(planet, cdata[ui->cc]->se);
+		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 		
-	update_panels();
-	doupdate();
+		cdata[ui->cc]->owf = tmp;
+		overwrite(ui->main_win, ui->ow_win);
+		planet_init(planet, ui->cc, pxx);
+		pxx_init(cdata[ui->cc], pxx[ui->cc], planet);
+		wheel_init(ui->main_win, ui, 0, 9, 0);
+		planet_pos(ui->ow_win, cdata[ui->cc], pxx[ui->cc], ui, planet);
+		
+		if (cdata[ui->cc]->owf == TRANSIT || cdata[ui->cc]->owf == SYNASTRY)
+			cc_data(ui->ow_win, cdata[OUTERWHEEL], ui);
+						
+		top_panel(ui->main_panel);
+		top_panel(ui->ow_panel);
+		
+		if (ui->left_trig)
+			top_panel(ui->left_panel);
+		if (ui->right_trig)
+			top_panel(ui->right_panel);
+			
+		update_panels();
+	}
 }
 
 void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	ui->bcc = ui->cc;
-	ui->cc = OUTERWHEEL;
-	cdata[ui->cc]->owf = TRANSIT;
-	cdata[ui->cc]->t_cusp = cdata[ui->bcc]->cusp[0];
-	
-	planet_init(planet, ui->cc, pxx);
-	pxx_init(cdata[ui->cc], pxx[ui->cc], planet);
-	
 	animate_chart(cdata, pxx, ui, planet, zodiac);
 	
 	set_localtime(cdata[ui->cc]);
 	config_init(cdata[ui->cc], ui);
 	ecst_init(planet, cdata[ui->cc]->se);
-	
-	ui->cc = ui->bcc;
 }
 
-static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet)
+static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	char ns[10][MAXBUF];
 	int syn[10] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
@@ -234,43 +235,22 @@ static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doub
 	planet_init(planet, key, pxx);
 	pxx_init(cdata[key], pxx[key], planet);
 	
-	arrange_panel(cdata[ui->cc], pxx[ui->cc], ui, planet);
+	arrange_panel(cdata, pxx, ui, planet, zodiac);
 	
 	cc_data(ui->main_win, cdata[key], ui);
 	
 	wnoutrefresh(ui->main_win);
 	doupdate();
-	getch();
 }
 
-static void dodekatemoria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet)
+static void dodekatemoria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	arrange_panel(cdata[ui->cc], pxx[ui->cc], ui, planet);
-	
-	wnoutrefresh(ui->main_win);
+	arrange_panel(cdata, pxx, ui, planet, zodiac);
 	doupdate();
-	getch();
 }
 
-void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+static void owf_single(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	int ret = item_menu("outer wheel", ui->sym.oname, ui->outer, ARR_COUNT(ui->outer));
-	if (ret == CANCEL)
-		return;
-	
-	wheel_init(ui->main_win, ui, 4, 0, 0);
-	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-	
-	cdata[ui->cc]->owf = ret;
-	wheel_init(ui->main_win, ui, 0, 9, 0);
-	
-	if (ret == TRANSIT)
-		transit(cdata, pxx, ui, planet, zodiac);
-	else if (ret == SYNASTRY)
-		synastry(cdata, pxx, ui, planet);
-	else if (ret == TWELFTH)
-		dodekatemoria(cdata, pxx, ui, planet);
-		
 	cdata[ui->cc]->owf = SINGLE;
 	set_timezone(cdata[ui->cc]->timezone);
 	wheel_init(ui->main_win, ui, 0, 0, 0);
@@ -290,6 +270,32 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	doupdate();
 }
 
+void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+{
+	int ret = item_menu("outer wheel", ui->sym.oname, ui->outer, ARR_COUNT(ui->outer));
+	if (ret == CANCEL)
+		return;
+		
+	if (cdata[ui->cc]->owf == ret)
+	{
+		owf_single(cdata, pxx, ui, planet, zodiac);
+		return;
+	}
+	
+	cdata[ui->cc]->owf = ret;
+	cdata[ui->cc]->t_cusp = cdata[ui->cc]->cusp[0];
+	
+	if (ret == TRANSIT)
+	{
+		transit(cdata, pxx, ui, planet, zodiac);
+		owf_single(cdata, pxx, ui, planet, zodiac);
+	}
+	else if (ret == SYNASTRY)
+		synastry(cdata, pxx, ui, planet, zodiac);
+	else if (ret == TWELFTH)
+		dodekatemoria(cdata, pxx, ui, planet, zodiac);
+}
+
 static int daycount(int month, int year)
 {
 	const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -301,8 +307,14 @@ static int daycount(int month, int year)
 	return days[month];
 }
 
-static void print_inc(WINDOW *win, int sy, int sx, const char *label, int advance)
+static void print_inc(WINDOW *win, struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
+int sy, int sx, const char *label, int advance)
 {
+	if (cdata[ui->cc]->owf >= TRANSIT)
+		arrange_panel(cdata, pxx, ui, planet, zodiac);
+	else
+		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+		
 	wmove(win, sy, sx);
 	wclrtoeol(win);
 	mvwprintw(win, sy, sx, "(%s)[%d]", label, advance);
@@ -341,12 +353,8 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	time_t t = 0;
 	cpt(cdata[ui->cc], &temp, &t, IN);
 	
-	print_inc(ui->main_win, sy, sx, label, advance);
-	if (cdata[ui->cc]->owf == TRANSIT)
-	{
-		arrange_panel(cdata[ui->cc], pxx[ui->cc], ui, planet);
-		print_inc(ui->ow_win, sy, sx, label, advance);
-	}
+	print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+	doupdate();
 
 	int ch = 0, anim_done = 0;
 	while(!anim_done && (ch = wgetch(ui->main_win)))
@@ -356,7 +364,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 			top_panel(ui->ow_panel);
 		}
 			
-		table_trigger(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, ch);
+		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		
 		if (isdigit((unsigned char)ch))
 		{
@@ -417,13 +425,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				lesser_wrap(&temp, &t, inc);
 				cpt(cdata[ui->cc], &temp, &t, OUT);
 				
-				if (cdata[ui->cc]->owf == TRANSIT)
-				{
-					arrange_panel(cdata[ui->cc], pxx[ui->cc], ui, planet);
-					print_inc(ui->ow_win, sy, sx, label, advance);
-				}
-				else
-					new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
 				break;
 				
 			case 'j': case KEY_DOWN:
@@ -467,13 +469,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				lesser_wrap(&temp, &t, inc);
 				cpt(cdata[ui->cc], &temp, &t, OUT);
 				
-				if (cdata[ui->cc]->owf == TRANSIT)
-				{
-					arrange_panel(cdata[ui->cc], pxx[ui->cc], ui, planet);
-					print_inc(ui->ow_win, sy, sx, label, advance);
-				}
-				else
-					new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
 				break;
 				
 			case 'h': case KEY_LEFT:
@@ -524,21 +520,12 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				label = "year";
 				break;
 		}
-		print_inc(ui->main_win, sy, sx, label, advance);
-		
-		if (cdata[ui->cc]->owf == TRANSIT)
-		{
-			copywin(ui->main_win, ui->ow_win, 
-			sy, sx,
-			sy, sx,
-			sy, sx + 5,
-			FALSE);
-			update_panels();
-			arrange_panel(cdata[ui->cc], pxx[ui->cc], ui, planet);
-			print_inc(ui->ow_win, sy, sx, label, advance);
-		}
+	
+		print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+		doupdate();
 	}
 	wmove(ui->main_win, sy, sx);
 	wclrtoeol(ui->main_win);
 	wnoutrefresh(ui->main_win);
+	arrange_panel(cdata, pxx, ui, planet, zodiac);
 }
