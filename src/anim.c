@@ -136,7 +136,7 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 		status_bar(ui, FIRE, "*live");
 		wnoutrefresh(ui->main_win);
 	
-		table_trigger(ui, ch);
+		table_trigger(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, ch);
 		for (int i = 0; i < 10; ++i)
 		{
 			enanosleep(10);
@@ -353,24 +353,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 			top_panel(ui->transit_panel);
 		}
 			
-		if (table_trigger(ui, ch) == 1)
-		{
-			if (cdata[ui->cc]->owf == TRANSIT)
-			{
-				planet_init(planet, ui->cc, pxx);
-				wheel_init(ui->main_win, ui, 3, 0, 0);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				
-				cdata[ui->cc]->owf = TRANSIT;
-				planet_init(planet, ui->cc, pxx);
-				
-				top_panel(ui->transit_panel);
-			}
-			else
-			{
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-			}
-		}
+		table_trigger(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, ch);
 		
 		if (isdigit((unsigned char)ch))
 		{

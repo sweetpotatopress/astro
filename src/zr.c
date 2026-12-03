@@ -404,11 +404,7 @@ void zodiacal_releasing(struct cdata *cdata, struct pxx *pxx, struct ui *ui, dou
 			move_selection(parents, selected, current_layer, 0);
 		}
 		
-		if (table_trigger(ui, ch) == 1)
-		{
-			new_chart(cdata, pxx, ui, planet, zodiac);
-			doupdate();
-		}
+		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 	
 		switch (ch)
 		{
