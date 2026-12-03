@@ -135,13 +135,13 @@ struct ui {
 	WINDOW *indat_subwin;
 	WINDOW *search_win;
 	WINDOW *search_subwin;
-	WINDOW *transit_win;
+	WINDOW *ow_win; // outer wheel win
 	WINDOW *config_win;
 	WINDOW *config_subwin;
 	PANEL *main_panel;
 	PANEL *left_panel;
 	PANEL *right_panel;
-	PANEL *transit_panel;
+	PANEL *ow_panel;
 	char *conf_timezone;
 	double conf_dlat;
 	double conf_dlon;
