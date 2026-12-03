@@ -192,11 +192,7 @@ int main(int argc, char *argv[])
 		if (isdigit(ch))
 			set_chart(cdata, pxx, ui, planet, zodiac, ch);
 			
-		if (table_trigger(ui, ch) == 1)
-		{
-			new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-			doupdate();
-		}
+		table_trigger(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, ch);
 		
 		switch(ch)
 		{

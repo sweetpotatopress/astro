@@ -255,3 +255,11 @@ void set_localtime(struct cdata *cdata);
 int time_format(int th);
 void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x);
 void ftrim(FIELD *field, char *buf);
+// ui.c
+void ui_init(struct ui *ui);
+void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao);
+void ui_resize(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac, bool x);
+void status_bar(struct ui *ui, int c, char *str);
+void table_trigger(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac, int ch);
+void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
+void right_table(struct cdata *cdata, struct ui *ui, double **planet);
