@@ -171,12 +171,11 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	
 	ui->bcc = ui->cc;
 	ui->cc = OUTERWHEEL;
-	planet_init(planet, ui->cc, pxx);
+	cdata[ui->cc]->owf = TRANSIT;
+	cdata[ui->cc]->t_cusp = cdata[ui->bcc]->cusp[0];
 	
-
+	planet_init(planet, ui->cc, pxx);
 	pxx_init(cdata[ui->cc], pxx[ui->cc], planet);
-	printw("hi");
-	getch();
 	
 	doupdate();
 	animate_chart(cdata, pxx, ui, planet, zodiac);
@@ -247,10 +246,7 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	wheel_init(ui->main_win, ui, 0, 9, 0);
 	
 	if (ret == TRANSIT)
-	{
-		cdata[ui->cc]->t_cusp = cdata[ui->cc]->cusp[0];
 		transit(cdata, pxx, ui, planet, zodiac);
-	}
 	else if (ret == SYNASTRY)
 		synastry(cdata, pxx, ui, planet);
 	else if (ret == TWELFTH)
