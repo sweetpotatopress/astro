@@ -29,10 +29,10 @@
 void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 {	
 	int sy, sx;
-	int count = (ui->cc == TRANSIT || ui->cc == SYNASTRY) ? 2 : 1;
+	int count = (cdata->owf == TRANSIT || cdata->owf == SYNASTRY) ? 2 : 1;
 	for (int i = 0; i < count; ++i)
 	{
-		if (ui->cc == TRANSIT || ui->cc == SYNASTRY)
+		if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY)
 		{
 			i++;
 			sy = 2;
@@ -52,7 +52,7 @@ void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 		if(cdata->chart_name)
 			mvwprintw(win, sy, sx, "%s", cdata->chart_name);
 		
-		if (ui->cc != TRANSIT || ui->cc != SYNASTRY)
+		if (cdata->owf < TRANSIT)
 		{
 			sy += 1;
 			if (cdata->state && !isdigit((unsigned char)cdata->state[0])
@@ -169,14 +169,22 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	ui->transit_win = newwin(LINES, COLS, 0, 0);
 	ui->transit_panel = new_panel(ui->transit_win);
 	
+	ui->bcc = ui->cc;
+	ui->cc = OUTERWHEEL;
 	planet_init(planet, ui->cc, pxx);
+	
+
 	pxx_init(cdata[ui->cc], pxx[ui->cc], planet);
+	printw("hi");
+	getch();
 	
 	doupdate();
 	animate_chart(cdata, pxx, ui, planet, zodiac);
 
 	del_panel(ui->transit_panel);
 	delwin(ui->transit_win);
+	
+	ui->cc = ui->bcc;
 }
 
 void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet)
@@ -235,19 +243,20 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	wheel_init(ui->main_win, ui, 4, 0, 0);
 	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	
-	ui->bcc = ui->cc;
-	ui->cc = ret;
-	cdata[ui->cc]->t_cusp = cdata[ui->bcc]->cusp[0];
+	cdata[ui->cc]->owf = ret;
 	wheel_init(ui->main_win, ui, 0, 9, 0);
 	
 	if (ret == TRANSIT)
+	{
+		cdata[ui->cc]->t_cusp = cdata[ui->cc]->cusp[0];
 		transit(cdata, pxx, ui, planet, zodiac);
+	}
 	else if (ret == SYNASTRY)
 		synastry(cdata, pxx, ui, planet);
 	else if (ret == TWELFTH)
 		dodekatemoria(cdata, pxx, ui, planet);
 		
-	ui->cc = ui->bcc;
+	cdata[ui->cc]->owf = SINGLE;
 	set_timezone(cdata[ui->cc]->timezone);
 	wheel_init(ui->main_win, ui, 0, 0, 0);
 	
@@ -331,7 +340,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	cpt(cdata[ui->cc], &temp, &t, IN);
 	
 	print_inc(ui->main_win, sy, sx, label, advance);
-	if (ui->cc == TRANSIT)
+	if (cdata[ui->cc]->owf == TRANSIT)
 	{
 		arrange_panel(cdata[ui->cc], pxx[ui->cc], ui, planet, sy, sx, label, advance);
 	}
@@ -339,21 +348,20 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	int ch = 0, anim_done = 0;
 	while(!anim_done && (ch = wgetch(ui->main_win)))
 	{
-		if (ui->cc == TRANSIT)
+		if (cdata[ui->cc]->owf == TRANSIT)
 		{
 			top_panel(ui->transit_panel);
 		}
 			
 		if (table_trigger(ui, ch) == 1)
 		{
-			if (ui->cc == TRANSIT)
+			if (cdata[ui->cc]->owf == TRANSIT)
 			{
-				ui->cc = ui->bcc;
 				planet_init(planet, ui->cc, pxx);
 				wheel_init(ui->main_win, ui, 3, 0, 0);
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				
-				ui->cc = TRANSIT;
+				cdata[ui->cc]->owf = TRANSIT;
 				planet_init(planet, ui->cc, pxx);
 				
 				top_panel(ui->transit_panel);
@@ -423,7 +431,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				lesser_wrap(&temp, &t, inc);
 				cpt(cdata[ui->cc], &temp, &t, OUT);
 				
-				if (ui->cc == TRANSIT)
+				if (cdata[ui->cc]->owf == TRANSIT)
 					arrange_panel(cdata[ui->cc], pxx[ui->cc], ui, planet, sy, sx, label, advance);
 				else
 					new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
@@ -470,7 +478,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				lesser_wrap(&temp, &t, inc);
 				cpt(cdata[ui->cc], &temp, &t, OUT);
 				
-				if (ui->cc == TRANSIT)
+				if (cdata[ui->cc]->owf == TRANSIT)
 					arrange_panel(cdata[ui->cc], pxx[ui->cc], ui, planet, sy, sx, label, advance);
 				else
 					new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
@@ -526,7 +534,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		}
 		print_inc(ui->main_win, sy, sx, label, advance);
 		
-		if (ui->cc == TRANSIT)
+		if (cdata[ui->cc]->owf == TRANSIT)
 		{
 			copywin(ui->main_win, ui->transit_win, 
 			sy, sx,

@@ -128,6 +128,7 @@ struct cdata {
 	bool lt; // LMT flag
 	bool dt; // dst reverse
 	int rt; // realtime flag
+	int owf; // outer wheel flag
 	int hsys; // house system
 	int hidx; // house sys index
 	double cusp[12];
@@ -220,7 +221,7 @@ size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc);
 void back_dir(char *filepath, char *cur_dir);
 // draw.c
 void zo_color(WINDOW *win, struct ui *ui, int y, int x, int sign);
-void degree_color(WINDOW *win, struct ui *ui, int y, int x, int count, double *planet[]);
+void degree_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int y, int x, int count, double *planet[]);
 void string_color(WINDOW *win, int y, int x, char *str, int color);
 void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet);
 void draw_chart(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet);

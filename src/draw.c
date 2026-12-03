@@ -26,11 +26,18 @@ void zo_color(WINDOW *win, struct ui *ui, int y, int x, int sign)
 	wattroff(win, COLOR_PAIR(ui->sign_elem[sign]));
 }
 
-void degree_color(WINDOW *win, struct ui *ui, int y, int x, int count, double *planet[])
+void degree_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int y, int x, int count, double *planet[])
 {
-	int sign = (ui->cc == TWELFTH) ? (int)planet[count][DOD_SIGN] : (int)planet[count][SIGN];
-	int deg = (ui->cc == TWELFTH) ? DOD_DEGREE : DEGREE;
-	int min = (ui->cc == TWELFTH) ? DOD_MIN : MIN;
+	int sign = (int)planet[count][SIGN];
+	int deg = DEGREE;
+	int min = MIN;
+	
+	if (cdata->owf == TWELFTH)
+	{
+		sign = (int)planet[count][DOD_SIGN];
+		deg = DOD_DEGREE;
+		min = DOD_MIN;
+	}
 	
 	wattron(win, COLOR_PAIR(ui->sign_elem[sign]));
 	mvwprintw(win, y, x, "%.0f*%02.0f",
@@ -55,12 +62,12 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	int pl_max = 12;
 	int an_max = 16;
 	
-	int ld = (ui->cc == TWELFTH) ? DOD : LONG;
+	int ld = (cdata->owf == TWELFTH) ? DOD : LONG;
 	
-	int pcount = (cdata->hsys == 'N' || ui->cc == TRANSIT) ? pl_max : an_max;
+	int pcount = (cdata->hsys == 'N' || cdata->owf == TRANSIT) ? pl_max : an_max;
 	
 	int d_max = pl_max;
-	if (ui->cc == SYNASTRY || ui->cc == TWELFTH)
+	if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH)
 	{
 		d_max = 17;
 		pcount = 17;
@@ -118,16 +125,16 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	for (int i = 0; i < pcount; ++i)
 	{
 		int radius = (i >= pl_max) ? ui->ar : ui->pr;
-		if (ui->cc == SYNASTRY || ui->cc == TWELFTH)
+		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH)
 			radius = ui->pr;
 			
 		int anchor = pxx->dasc[LONG];
 		
 		if (cdata->hsys == 'W')
 			anchor = floor(cdata->sign_cusp[0] / 30.0) * 30;
-		if (cdata->hsys == 'N')
+		if (cdata->hsys == 'N' || cdata->owf >= SYNASTRY)
 			anchor = cdata->cusp[0];
-		if (ui->cc >= TRANSIT)
+		if (cdata->owf == TRANSIT)
 			anchor = cdata->t_cusp;
 	
 		double zo_pos_radian = (adjusted_pos[i] - anchor) * M_PI / 180;
@@ -149,10 +156,10 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		planet[i][PL_X] = x_in;
 		planet[i][PL_Y] = y_in;
 		
-		degree_color(win, ui, y-1, deg_x-2, i, planet);
+		degree_color(win, cdata, ui, y-1, deg_x-2, i, planet);
 		mvwaddstr(win, y, pl_x, ui->sym.pl_sym[i]);
 		
-		if (i <= SE_PLUTO && ui->cc < TRANSIT && !ui->aspect_trig)
+		if (i <= SE_PLUTO && cdata->owf < TRANSIT && !ui->aspect_trig)
 			mvwaddch(win, y_in_m, x_in_m, '+');
 	
 		if (planet[i][RETRO] > 0 && i != SE_TRUE_NODE)
