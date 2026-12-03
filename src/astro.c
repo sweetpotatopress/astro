@@ -192,7 +192,7 @@ int main(int argc, char *argv[])
 		if (isdigit(ch))
 			set_chart(cdata, pxx, ui, planet, zodiac, ch);
 			
-		table_trigger(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, ch);
+		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		
 		switch(ch)
 		{
@@ -217,7 +217,7 @@ int main(int argc, char *argv[])
 				doupdate();
 				break;
 			case 'z':
-				zodiacal_releasing(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+				zodiacal_releasing(cdata, pxx, ui, planet, zodiac);
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				doupdate();
 				break;

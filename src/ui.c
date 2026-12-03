@@ -276,7 +276,7 @@ void status_bar(struct ui *ui, int c, char *str)
 	string_color(ui->main_win, 0, COLS-14, str, c);
 }
 
-void table_trigger(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac, int ch)
+void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch)
 {
 	int up = 0;
 	if (ch == 'P')
@@ -312,17 +312,18 @@ void table_trigger(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double *
 	}
 	if (up)
 	{
-		hide_panel(ui->ow_panel);
-		update_panels();
-		new_chart(cdata, pxx, ui, planet, zodiac);
-		doupdate();
-		
-		if (cdata->owf >= TRANSIT)
+		if (cdata[ui->cc]->owf >= TRANSIT)
 		{
 			show_panel(ui->ow_panel);
-			wheel_init(ui->main_win, ui, 3, 0, 0);
-			new_chart(cdata, pxx, ui, planet, zodiac);
-			top_panel(ui->ow_panel);
+			arrange_panel(cdata, pxx, ui, planet, zodiac);
+			doupdate();
+		}
+		else
+		{
+			hide_panel(ui->ow_panel);
+			update_panels();
+			new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+			doupdate();
 		}
 	}
 }

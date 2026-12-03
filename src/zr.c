@@ -331,14 +331,14 @@ static void move_selection(struct node **parents, int *selected, int layer, int 
 		selected[i] = 0;
 }
 
-void zodiacal_releasing(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
+void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	int height = 47;
 	int width = 43;
 	int sy = 0;
 	int sx = (COLS - width);
 	
-	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
+	ui_resize(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, TRUE);
 
 	int sign_switch = FORTUNE;
 	int current_layer = ZYEAR;
@@ -349,7 +349,7 @@ void zodiacal_releasing(struct cdata *cdata, struct pxx *pxx, struct ui *ui, dou
 	wbkgdset(win,COLOR_PAIR(M_COLOR));
 	keypad(win, TRUE);
 
-	struct node *root = create_root(cdata, pxx, ui, sign_switch);
+	struct node *root = create_root(cdata[ui->cc], pxx[ui->cc], ui, sign_switch);
 	if (!root)
 		ERR_EXIT("ERR: zr: failed to create root");
 		
@@ -361,7 +361,7 @@ void zodiacal_releasing(struct cdata *cdata, struct pxx *pxx, struct ui *ui, dou
 	bool done = FALSE;
 	while (!done) 
 	{
-		rebuild_path(cdata, parents, selected, ui);
+		rebuild_path(cdata[ui->cc], parents, selected, ui);
 
 		werase(win);
 		werase(subwin);
@@ -436,7 +436,7 @@ void zodiacal_releasing(struct cdata *cdata, struct pxx *pxx, struct ui *ui, dou
 				memset(parents,0,sizeof(parents));
 				memset(selected, 0, sizeof(selected));
 
-				root = create_root(cdata, pxx, ui, sign_switch);
+				root = create_root(cdata[ui->cc], pxx[ui->cc], ui, sign_switch);
 				if (!root)
 					ERR_EXIT("ERR: zr: failed to create root");
 
@@ -452,5 +452,5 @@ void zodiacal_releasing(struct cdata *cdata, struct pxx *pxx, struct ui *ui, dou
 	node_free(root);
 	delwin(subwin);
 	delwin(win);
-	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
+	ui_resize(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, FALSE);
 }
