@@ -16,10 +16,14 @@
 #include <ncurses.h>
 #include <panel.h>
 
-#define TRANSIT 11
-#define SYNASTRY 12
-#define TWELFTH 13
-#define CHARTMAX 14
+#define CHARTMAX 10
+#define OUTERWHEEL 11
+#define DATAMAX 12
+
+#define SINGLE 1
+#define TRANSIT 2
+#define SYNASTRY 3
+#define TWELFTH 4
 
 #define LWINY 40
 #define LWINX 33

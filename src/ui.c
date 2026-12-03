@@ -395,7 +395,7 @@ static void mutual_reception(WINDOW *win, int starty, int planet, int result[PLM
 
 void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	if (ui->cc >= TRANSIT)
+	if (cdata->owf >= TRANSIT)
 		return;
 		
 	const char *name[17] = { 
@@ -567,7 +567,7 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 
 void right_table(struct cdata *cdata, struct ui *ui, double *planet[])
 {
-	if (ui->cc >= TRANSIT)
+	if (cdata->owf >= TRANSIT)
 		return;
 	
 	const char *name[13] = { 

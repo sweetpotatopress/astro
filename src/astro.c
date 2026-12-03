@@ -132,9 +132,9 @@ int main(int argc, char *argv[])
 	cbreak();
 	noecho();
 	
-	struct cdata **cdata = ecalloc(CHARTMAX, sizeof(*cdata));
+	struct cdata **cdata = ecalloc(DATAMAX, sizeof(*cdata));
 	
-	for (int i = 0; i < CHARTMAX; ++i)
+	for (int i = 0; i < DATAMAX; ++i)
 	{
 		cdata[i] = ecalloc(1, sizeof(*cdata[i]));
 		cdata[i]->city = ecalloc(1, MAXBUF);
@@ -163,15 +163,15 @@ int main(int argc, char *argv[])
 	
 	ui_init(ui);
 	
-	struct pxx **pxx = ecalloc(CHARTMAX, sizeof(*pxx));
+	struct pxx **pxx = ecalloc(DATAMAX, sizeof(*pxx));
 	
-	for (int i = 0; i < CHARTMAX; ++i)
+	for (int i = 0; i < DATAMAX; ++i)
 		pxx[i] = ecalloc(1, sizeof(*pxx[i]));
 		
 	double *planet[SPXXMAX];
 	planet_init(planet, ui->cc, pxx);
 	
-	for (int i = 0; i < CHARTMAX; ++i)
+	for (int i = 0; i < DATAMAX; ++i)
 	{
 		cdata[i]->hsys = 'W';
 		set_localtime(cdata[i]);
@@ -302,7 +302,7 @@ int main(int argc, char *argv[])
 	endwin();
 	swe_close();
 	
-	for (int i = 0; i < CHARTMAX; ++i)
+	for (int i = 0; i < DATAMAX; ++i)
 	{
 		free(cdata[i]->state);
 		free(cdata[i]->city);

@@ -218,9 +218,16 @@ void pxx_init(struct cdata *cdata, struct pxx *pxx, double **planet)
 	double xx[6];
 	char serr[AS_MAXCH];
 
+	if (cdata->owf == TRANSIT)
+	{
+		printw("hi");
+		getch();
+	}
+	
 	calculate_utc(cdata);
 	weekday_check(cdata);
 	
+
 	cdata->jd_ut = swe_julday(cdata->utc_year, cdata->utc_mon, 
 	cdata->utc_mday, cdata->utc_hour, cdata->gflag);
 	
