@@ -121,6 +121,11 @@ void ui_init(struct ui *ui)
 	keypad(ui->main_win, TRUE);
 	show_panel(ui->main_panel);
 	
+	// outer wheel win
+	ui->ow_win = newwin(LINES, COLS, 0, 0);
+	ui->ow_panel = new_panel(ui->ow_win);
+	hide_panel(ui->ow_panel);
+	
 	ui->conf_timezone = ecalloc(1, MAXBUF);
 }
 
@@ -307,12 +312,14 @@ void table_trigger(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double *
 	}
 	if (up)
 	{
+		hide_panel(ui->ow_panel);
 		update_panels();
 		new_chart(cdata, pxx, ui, planet, zodiac);
 		doupdate();
 		
-		if (cdata->owf == TRANSIT)
+		if (cdata->owf >= TRANSIT)
 		{
+			show_panel(ui->ow_panel);
 			wheel_init(ui->main_win, ui, 3, 0, 0);
 			new_chart(cdata, pxx, ui, planet, zodiac);
 			top_panel(ui->ow_panel);
