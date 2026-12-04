@@ -166,6 +166,26 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	ecst_init(planet, cdata[OUTERWHEEL]->se);
 }
 
+static void cp_struct(struct cdata *dst, struct cdata *src)
+{
+	dst->sec = src->sec;
+	dst->min = src->min;
+	dst->hour = src->hour;
+	dst->mday = src->mday;
+	dst->mon = src->mon;
+	dst->year = src->year;
+	dst->isdst = src->isdst;
+	dst->wday = src->wday;
+	dst->dlat = src->dlat;
+	dst->dlon = src->dlon;
+	dst->gflag = src->gflag;
+	dst->dt = src->dt;
+	snprintf(dst->state, MAXBUF, "%s", src->state);
+	snprintf(dst->country, MAXBUF, "%s", src->country);
+	snprintf(dst->timezone, MAXBUF, "%s", src->timezone);
+	snprintf(dst->chart_name, MAXBUF, "%s", src->chart_name);
+}
+	
 static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	char ns[10][MAXBUF];
@@ -195,12 +215,16 @@ static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doub
 	planet_init(planet, key, pxx);
 	pxx_init(cdata[key], pxx[key], planet);
 	
+	cp_struct(cdata[OUTERWHEEL], cdata[key]);
+	cdata[OUTERWHEEL]->t_cusp = cdata[ui->cc]->cusp[0];
 	arrange_panel(cdata, pxx, ui, planet, zodiac);
-	
-	cc_data(ui->main_win, cdata[key], ui);
-	
-	wnoutrefresh(ui->main_win);
 	doupdate();
+	
+	getch();
+	
+	set_localtime(cdata[OUTERWHEEL]);
+	config_init(cdata[OUTERWHEEL], ui);
+	ecst_init(planet, cdata[OUTERWHEEL]->se);
 }
 
 static void dodekatemoria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
@@ -253,7 +277,10 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		owf_single(cdata, pxx, ui, planet, zodiac);
 	}
 	else if (ret == SYNASTRY)
+	{
 		synastry(cdata, pxx, ui, planet, zodiac);
+		owf_single(cdata, pxx, ui, planet, zodiac);
+	}
 	else if (ret == TWELFTH)
 		dodekatemoria(cdata, pxx, ui, planet, zodiac);
 }

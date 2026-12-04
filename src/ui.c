@@ -212,9 +212,12 @@ void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		ecst_init(planet, cdata[ui->cc]->se);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 		
-		int chart = (tmp == TRANSIT) ? OUTERWHEEL : ui->cc;
+		int chart = (tmp == TRANSIT || tmp == SYNASTRY) ? OUTERWHEEL : ui->cc;
 		
 		cdata[chart]->owf = tmp;
+		
+		if (tmp == SYNASTRY)
+			set_timezone(cdata[chart]->timezone);
 		
 		overwrite(ui->main_win, ui->ow_win);
 		planet_init(planet, chart, pxx);
@@ -222,7 +225,7 @@ void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		wheel_init(ui->main_win, ui, 0, 9, 0);
 		planet_pos(ui->ow_win, cdata[chart], pxx[chart], ui, planet);
 		
-		if (cdata[chart]->owf == TRANSIT || cdata[ui->cc]->owf == SYNASTRY)
+		if (tmp == TRANSIT || tmp == SYNASTRY)
 			cc_data(ui->ow_win, cdata[chart], ui);
 						
 		top_panel(ui->main_panel);
