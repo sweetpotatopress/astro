@@ -164,39 +164,6 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 	nodelay(ui->main_win, FALSE);
 }
 
-void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
-{
-	if (cdata[ui->cc]->owf >= TRANSIT)
-	{
-		int tmp = cdata[ui->cc]->owf;
-		cdata[ui->cc]->owf = SINGLE;
-		wheel_init(ui->main_win, ui, 4, 0, 0);
-		planet_init(planet, ui->cc, pxx);
-		ecst_init(planet, cdata[ui->cc]->se);
-		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-		
-		cdata[ui->cc]->owf = tmp;
-		overwrite(ui->main_win, ui->ow_win);
-		planet_init(planet, ui->cc, pxx);
-		pxx_init(cdata[ui->cc], pxx[ui->cc], planet);
-		wheel_init(ui->main_win, ui, 0, 9, 0);
-		planet_pos(ui->ow_win, cdata[ui->cc], pxx[ui->cc], ui, planet);
-		
-		if (cdata[ui->cc]->owf == TRANSIT || cdata[ui->cc]->owf == SYNASTRY)
-			cc_data(ui->ow_win, cdata[OUTERWHEEL], ui);
-						
-		top_panel(ui->main_panel);
-		top_panel(ui->ow_panel);
-		
-		if (ui->left_trig)
-			top_panel(ui->left_panel);
-		if (ui->right_trig)
-			top_panel(ui->right_panel);
-			
-		update_panels();
-	}
-}
-
 void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	animate_chart(cdata, pxx, ui, planet, zodiac);
