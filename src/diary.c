@@ -396,7 +396,9 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 	
 	while(TRUE)
 	{
-		snprintf(np, MAXPATH, "%s/%02d%s", cp, file, file_extension);
+		int n = snprintf(np, MAXPATH, "%s/%02d%s", cp, file, file_extension);
+		if (n > MAXPATH)
+			ERR_EXIT("ERR: diary.c next_page snprintf");
 		if (access(np, R_OK) == 0 || file <= 1 || file >= 31)
 			break;
 		memcpy(cp, path, MAXPATH);
