@@ -29,97 +29,90 @@
 void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 {	
 	int sy, sx;
-	int count = (cdata->owf == TRANSIT || cdata->owf == SYNASTRY) ? 2 : 1;
-	for (int i = 0; i < count; ++i)
+	
+	if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY)
 	{
-		if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY)
-		{
-			i++;
-			sy = 2;
-			sx = COLS - 20;
-		}
-		else if (ui->left_trig)
-		{
-			sy = 1;
-			sx = 33;
-		}
-		else if (!ui->left_trig)
-		{
-			sy = 1;
-			sx = 1;
-		}
-		
-		if(cdata->chart_name)
-			mvwprintw(win, sy, sx, "%s", cdata->chart_name);
-		
-		if (cdata->owf < TRANSIT)
-		{
-			sy += 1;
-			if (cdata->state && !isdigit((unsigned char)cdata->state[0])
-			&& strlen(cdata->state) > 1 &&
-			strlen(cdata->city) > 1 && strlen(cdata->country) > 1)
-				mvwprintw(win, sy, sx, "%.22s, %s, %s", cdata->city, cdata->state, cdata->country);
-			
-			else if (cdata->country && cdata->city && strlen(cdata->country) > 1 &&
-			strlen(cdata->city) > 1)
-				mvwprintw(win, sy, sx, "%.22s, %s", cdata->city, cdata->country);
-		}
-			
-		sy += 1;
-		if(cdata->year && cdata->mon && cdata->mday)
-			mvwprintw(win, sy, sx, "%s.%02d.%02d, %s", 
-			ui->sym.month[cdata->mon], cdata->mday, cdata->year, ui->sym.week[cdata->wday]);
-			
-		sy += 1;
-		if (cdata->hour >= 0)
-		{
-			char *tod = (cdata->hour > 11) ? "PM" : "AM";
-			int th = time_format(cdata->hour);
-			mvwprintw(win, sy, sx, "%02d:%02d:%02d%s", th, cdata->min, cdata->sec, tod);
-		}
-		
-		sy += 1;
-		int local_min = cdata->hour * 60 + cdata->min + (int)lround(cdata->sec / 60.0);
-		int utc_min = (int)lround(cdata->utc_hour * 60.0);
-		int off_min = local_min - utc_min;
-		if (off_min < -12 * 60)
-			off_min += 24 + 60;
-		else if (off_min > 14 * 60)
-			off_min -= 24 * 60;
-		int usign = off_min < 0 ? -1 : 1;
-		int abs_min = abs(off_min);
-		int off_hour = (abs_min / 60);
-		if (off_hour < 0)
-			off_hour = 0;
-		int rem_min = abs_min % 60;
-		
-		if (cdata->lt == TRUE)
-			mvwprintw(win, sy, sx, "LMT");
-			
-		else
-			mvwprintw(win, sy, sx, "%sUTC%c%02d:%02d", cdata->isdst == 1 ? "DST " : "",
-			usign < 0 ? '-' : '+', off_hour, rem_min);
-		
-		sy += 1;
-		if (cdata->timezone)
-			mvwprintw(win, sy, sx, "%.30s", cdata->timezone);
-		
-		sy += 1;
-		if (fabs(cdata->dlat) > 1e-6)
-			mvwprintw(win, sy, sx, "%f", cdata->dlat);
-		
-		sy += 1;
-		if (fabs(cdata->dlon) > 1e-6)
-			mvwprintw(win, sy, sx, "%f", cdata->dlon);
-			
-		if (i > 0)
-			return;
-		
-		sy += 1;
-		mvwprintw(win, sy, sx, "%s", cdata->gflag ? "gregorian" : "julian");
-		sy += 1;
-		mvwprintw(win, sy, sx, "%s", ui->sym.hname[cdata->hidx]);
+		sy = 2;
+		sx = COLS - 20;
 	}
+	else if (ui->left_trig)
+	{
+		sy = 1;
+		sx = 33;
+	}
+	else if (!ui->left_trig)
+	{
+		sy = 1;
+		sx = 1;
+	}
+	
+	if(cdata->chart_name)
+		mvwprintw(win, sy, sx, "%s", cdata->chart_name);
+	
+	if (cdata->owf < TRANSIT)
+	{
+		sy += 1;
+		if (cdata->state && !isdigit((unsigned char)cdata->state[0])
+		&& strlen(cdata->state) > 1 &&
+		strlen(cdata->city) > 1 && strlen(cdata->country) > 1)
+			mvwprintw(win, sy, sx, "%.22s, %s, %s", cdata->city, cdata->state, cdata->country);
+		
+		else if (cdata->country && cdata->city && strlen(cdata->country) > 1 &&
+		strlen(cdata->city) > 1)
+			mvwprintw(win, sy, sx, "%.22s, %s", cdata->city, cdata->country);
+	}
+		
+	sy += 1;
+	if(cdata->year && cdata->mon && cdata->mday)
+		mvwprintw(win, sy, sx, "%s.%02d.%02d, %s", 
+		ui->sym.month[cdata->mon], cdata->mday, cdata->year, ui->sym.week[cdata->wday]);
+		
+	sy += 1;
+	if (cdata->hour >= 0)
+	{
+		char *tod = (cdata->hour > 11) ? "PM" : "AM";
+		int th = time_format(cdata->hour);
+		mvwprintw(win, sy, sx, "%02d:%02d:%02d%s", th, cdata->min, cdata->sec, tod);
+	}
+	
+	sy += 1;
+	int local_min = cdata->hour * 60 + cdata->min + (int)lround(cdata->sec / 60.0);
+	int utc_min = (int)lround(cdata->utc_hour * 60.0);
+	int off_min = local_min - utc_min;
+	if (off_min < -12 * 60)
+		off_min += 24 + 60;
+	else if (off_min > 14 * 60)
+		off_min -= 24 * 60;
+	int usign = off_min < 0 ? -1 : 1;
+	int abs_min = abs(off_min);
+	int off_hour = (abs_min / 60);
+	if (off_hour < 0)
+		off_hour = 0;
+	int rem_min = abs_min % 60;
+	
+	if (cdata->lt == TRUE)
+		mvwprintw(win, sy, sx, "LMT");
+		
+	else
+		mvwprintw(win, sy, sx, "%sUTC%c%02d:%02d", cdata->isdst == 1 ? "DST " : "",
+		usign < 0 ? '-' : '+', off_hour, rem_min);
+	
+	sy += 1;
+	if (cdata->timezone)
+		mvwprintw(win, sy, sx, "%.30s", cdata->timezone);
+	
+	sy += 1;
+	if (fabs(cdata->dlat) > 1e-6)
+		mvwprintw(win, sy, sx, "%f", cdata->dlat);
+	
+	sy += 1;
+	if (fabs(cdata->dlon) > 1e-6)
+		mvwprintw(win, sy, sx, "%f", cdata->dlon);
+		
+	sy += 1;
+	mvwprintw(win, sy, sx, "%s", cdata->gflag ? "gregorian" : "julian");
+	sy += 1;
+	mvwprintw(win, sy, sx, "%s", ui->sym.hname[cdata->hidx]);
 }
 
 void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
@@ -168,9 +161,9 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 {
 	animate_chart(cdata, pxx, ui, planet, zodiac);
 	
-	set_localtime(cdata[ui->cc]);
-	config_init(cdata[ui->cc], ui);
-	ecst_init(planet, cdata[ui->cc]->se);
+	set_localtime(cdata[OUTERWHEEL]);
+	config_init(cdata[OUTERWHEEL], ui);
+	ecst_init(planet, cdata[OUTERWHEEL]->se);
 }
 
 static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
@@ -251,6 +244,8 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	
 	cdata[ui->cc]->owf = ret;
 	cdata[ui->cc]->t_cusp = cdata[ui->cc]->cusp[0];
+	cdata[OUTERWHEEL]->owf = ret;
+	cdata[OUTERWHEEL]->t_cusp = cdata[ui->cc]->cusp[0];
 	
 	if (ret == TRANSIT)
 	{
@@ -275,12 +270,12 @@ static int daycount(int month, int year)
 }
 
 static void print_inc(WINDOW *win, struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
-int sy, int sx, const char *label, int advance)
+int sy, int sx, const char *label, int advance, int chart)
 {
+	new_chart(cdata[chart], pxx[chart], ui, planet, zodiac);
+	
 	if (cdata[ui->cc]->owf >= TRANSIT)
 		arrange_panel(cdata, pxx, ui, planet, zodiac);
-	else
-		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 		
 	wmove(win, sy, sx);
 	wclrtoeol(win);
@@ -316,21 +311,18 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	size_t inc = HOUR;
 	const char *label = "hour";
 	
+	int chart = (cdata[ui->cc]->owf == TRANSIT) ? OUTERWHEEL : ui->cc;
+
 	struct tm temp = {0};
 	time_t t = 0;
-	cpt(cdata[ui->cc], &temp, &t, IN);
+	cpt(cdata[chart], &temp, &t, IN);
 	
-	print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+	print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance, chart);
 	doupdate();
 
 	int ch = 0, anim_done = 0;
 	while(!anim_done && (ch = wgetch(ui->main_win)))
 	{
-		if (cdata[ui->cc]->owf == TRANSIT)
-		{
-			top_panel(ui->ow_panel);
-		}
-			
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		
 		if (isdigit((unsigned char)ch))
@@ -390,9 +382,9 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 						break;
 				}
 				lesser_wrap(&temp, &t, inc);
-				cpt(cdata[ui->cc], &temp, &t, OUT);
+				cpt(cdata[chart], &temp, &t, OUT);
 				
-				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance, chart);
 				break;
 				
 			case 'j': case KEY_DOWN:
@@ -434,9 +426,9 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 						break;
 				}
 				lesser_wrap(&temp, &t, inc);
-				cpt(cdata[ui->cc], &temp, &t, OUT);
+				cpt(cdata[chart], &temp, &t, OUT);
 				
-				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance, chart);
 				break;
 				
 			case 'h': case KEY_LEFT:
@@ -453,8 +445,8 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				anim_done = 1;
 				break;
 			case 'd':
-				cdata[ui->cc]->dt = !cdata[ui->cc]->dt;
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+				cdata[chart]->dt = !cdata[chart]->dt;
+				new_chart(cdata[chart], pxx[chart], ui, planet, zodiac);
 				doupdate();
 				break;
 		}
@@ -488,7 +480,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				break;
 		}
 	
-		print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+		print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance, chart);
 		doupdate();
 	}
 	wmove(ui->main_win, sy, sx);
