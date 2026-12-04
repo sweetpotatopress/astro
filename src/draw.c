@@ -188,6 +188,11 @@ static void zo_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui 
 		int x = ui->cx - (int)(ui->zr * cos(rad));
 		int y = ui->cy + (int)(ui->zr * sin(rad) * 0.5);
 		
+		if (x > ui->cx)
+			x-=2;
+		if (y > ui->cy)
+			y-=1;
+			
 		zo_color(win, ui, y, x, sign);
 	}
 }
