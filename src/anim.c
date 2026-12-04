@@ -109,10 +109,13 @@ void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 	if (fabs(cdata->dlon) > 1e-6)
 		mvwprintw(win, sy, sx, "%f", cdata->dlon);
 		
-	sy += 1;
-	mvwprintw(win, sy, sx, "%s", cdata->gflag ? "gregorian" : "julian");
-	sy += 1;
-	mvwprintw(win, sy, sx, "%s", ui->sym.hname[cdata->hidx]);
+	if (cdata->owf < TRANSIT)
+	{
+		sy += 1;
+		mvwprintw(win, sy, sx, "%s", cdata->gflag ? "gregorian" : "julian");
+		sy += 1;
+		mvwprintw(win, sy, sx, "%s", ui->sym.hname[cdata->hidx]);
+	}
 }
 
 void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
@@ -131,9 +134,9 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		for (int i = 0; i < 10; ++i)
 		{
-			enanosleep(50);
 			if (ch == 9 || ch == 'q' || isdigit(ch) || ch == 'j' || ch == 'J')
 				break;
+			enanosleep(50);
 		}
 		doupdate();
 		
@@ -157,15 +160,6 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 	wmove(ui->main_win, 0, COLS - 14);
 	wclrtoeol(ui->main_win);
 	nodelay(ui->main_win, FALSE);
-}
-
-void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
-{
-	animate_chart(cdata, pxx, ui, planet, zodiac);
-	
-	set_localtime(cdata[OUTERWHEEL]);
-	config_init(cdata[OUTERWHEEL], ui);
-	ecst_init(planet, cdata[OUTERWHEEL]->se);
 }
 
 static void cp_struct(struct cdata *dst, struct cdata *src)
@@ -218,11 +212,20 @@ static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doub
 	pxx_init(cdata[key], pxx[key], planet);
 	
 	cp_struct(cdata[OUTERWHEEL], cdata[key]);
-	cdata[OUTERWHEEL]->t_cusp = cdata[ui->cc]->cusp[0];
+
 	wheel_arrange(cdata, pxx, ui, planet, zodiac);
 	doupdate();
 	
 	getch();
+	
+	set_localtime(cdata[OUTERWHEEL]);
+	config_init(cdata[OUTERWHEEL], ui);
+	ecst_init(planet, cdata[OUTERWHEEL]->se);
+}
+
+void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+{
+	animate_chart(cdata, pxx, ui, planet, zodiac);
 	
 	set_localtime(cdata[OUTERWHEEL]);
 	config_init(cdata[OUTERWHEEL], ui);
@@ -260,8 +263,6 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	
 	cdata[ui->cc]->owf = ret;
 	cdata[ui->cc]->t_cusp = cdata[ui->cc]->cusp[0];
-	cdata[OUTERWHEEL]->owf = ret;
-	cdata[OUTERWHEEL]->t_cusp = cdata[ui->cc]->cusp[0];
 	
 	if (ret == TRANSIT)
 	{
