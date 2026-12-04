@@ -127,16 +127,21 @@ void ui_init(struct ui *ui)
 	hide_panel(ui->ow_panel);
 	
 	ui->conf_timezone = ecalloc(1, MAXBUF);
+	
+	wheel_cycx(ui);
+}
+
+void wheel_cycx(struct ui *ui)
+{
+	ui->cy = (ui->win_h / 2);
+	ui->cx = (ui->win_w / 2);
+	if ((ui->win_w - ui->win_h) > 80)
+		ui->cx += 9;
 }
 
 void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao)
 {
 	getmaxyx(win, ui->win_h, ui->win_w);
-	
-	ui->cy = (ui->win_h / 2);
-	ui->cx = (ui->win_w / 2);
-	if ((ui->win_w - ui->win_h) > 80)
-		ui->cx += 9;
 	
 	int full_radius = (((ui->win_w / 2 < ui->win_h) ? ui->win_w / 2 : ui->win_h));
 	ui->radius = (full_radius - 5) - ro;
@@ -149,7 +154,7 @@ void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao)
 	ui->ar = ((ui->radius / 2) + 6) + ao;
 }
 
-void ui_resize(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac, bool x)
+void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, bool x)
 {
 	if (x == TRUE)
 	{
@@ -179,15 +184,18 @@ void ui_resize(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pla
 			hide_panel(ui->left_panel);
 			hide_panel(ui->right_panel);
 		}
-		new_chart(cdata, pxx, ui, planet, zodiac);
+		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+		arrange_panel(cdata, pxx, ui, planet, zodiac);
 	}
 
 	if (x == FALSE)
 	{
 		ui->left_trig = ui->old_l;
 		ui->right_trig = ui->old_r;
+		wheel_cycx(ui);
 		wheel_init(ui->main_win, ui, 0, 0, 0);
-		new_chart(cdata, pxx, ui, planet, zodiac);
+		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+		arrange_panel(cdata, pxx, ui, planet, zodiac);
 	}
 }
 

@@ -162,14 +162,17 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		if (i <= SE_PLUTO && cdata->owf < TRANSIT && !ui->aspect_trig)
 			mvwaddch(win, y_in_m, x_in_m, '+');
 	
-		if (planet[i][RETRO] > 0 && i != SE_TRUE_NODE)
-			string_color(win, y, pl_x-1, "r", FIRE);
-			
-		if ((int)planet[i][STATION] == STATION_R)
-			string_color(win, y, pl_x-2, "sr", EARTH);
-			
-		else if ((int)planet[i][STATION] == STATION_D)
-			string_color(win, y, pl_x-2, "sd", EARTH);
+		if (cdata->owf <= SYNASTRY)
+		{
+			if (planet[i][RETRO] > 0 && i != SE_TRUE_NODE)
+				string_color(win, y, pl_x-1, "r", FIRE);
+				
+			if ((int)planet[i][STATION] == STATION_R)
+				string_color(win, y, pl_x-2, "sr", EARTH);
+				
+			else if ((int)planet[i][STATION] == STATION_D)
+				string_color(win, y, pl_x-2, "sd", EARTH);
+		}
 	}
 }
 

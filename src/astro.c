@@ -241,7 +241,7 @@ int main(int argc, char *argv[])
 				doupdate();
 				break;
 			case 'i':
-				in_cdata(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+				in_cdata(cdata, pxx, ui, planet, zodiac);
 				ecst_init(planet, cdata[ui->cc]->se);
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				doupdate();
@@ -275,7 +275,7 @@ int main(int argc, char *argv[])
 				doupdate();
 				break;
 			case 'j': case 'J':
-				diary(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, ch);
+				diary(cdata, pxx, ui, planet, zodiac, ch);
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				doupdate();
 				break;

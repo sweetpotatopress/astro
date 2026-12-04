@@ -338,7 +338,7 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 	int sy = 0;
 	int sx = (COLS - width);
 	
-	ui_resize(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, TRUE);
+	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 
 	int sign_switch = FORTUNE;
 	int current_layer = ZYEAR;
@@ -452,5 +452,5 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 	node_free(root);
 	delwin(subwin);
 	delwin(win);
-	ui_resize(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, FALSE);
+	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 }

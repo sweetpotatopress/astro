@@ -157,7 +157,7 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 			break;
 		}
 		if (ch == 'j' || ch == 'J')
-			diary(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac, ch);
+			diary(cdata, pxx, ui, planet, zodiac, ch);
 	}
 	wmove(ui->main_win, 0, COLS - 14);
 	wclrtoeol(ui->main_win);

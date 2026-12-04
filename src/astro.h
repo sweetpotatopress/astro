@@ -199,7 +199,7 @@ void norm360(double *n);
 void config_init(struct cdata *cdata, struct ui *ui);
 void config_menu(struct cdata *cdata, struct ui *ui);
 // indat.c
-void in_cdata(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
+void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 // search.c 
 void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM *cdata_form, char *search);
 // zr.c
@@ -207,7 +207,7 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 // find.c
 void aspect_find(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
 // diary.c
-void diary(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac, int ch);
+void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 // io.c
 void path_check(char *path, const char *s);
 void load_chart(struct cdata *cdata, struct ui *ui);
@@ -258,8 +258,9 @@ void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x);
 void ftrim(FIELD *field, char *buf);
 // ui.c
 void ui_init(struct ui *ui);
+void wheel_cycx(struct ui *ui);
 void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao);
-void ui_resize(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac, bool x);
+void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, bool x);
 void status_bar(struct ui *ui, int c, char *str);
 void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
