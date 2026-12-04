@@ -232,6 +232,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
+void owf_single(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 // init.c
 void cdata_clear(struct cdata *cdata);
 void ecst_init(double *planet[], double *sol_eclipse);

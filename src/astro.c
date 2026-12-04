@@ -190,6 +190,8 @@ int main(int argc, char *argv[])
 	{
 		if (isdigit(ch))
 			set_chart(cdata, pxx, ui, planet, zodiac, ch);
+		
+		arrange_panel(cdata, pxx, ui, planet, zodiac);
 			
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		
@@ -237,7 +239,7 @@ int main(int argc, char *argv[])
 				set_localtime(cdata[ui->cc]);
 				wheel_init(ui->main_win, ui, 0, 0, 0);
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
+				owf_single(cdata, pxx, ui, planet, zodiac);
 				break;
 			case 'i':
 				in_cdata(cdata, pxx, ui, planet, zodiac);

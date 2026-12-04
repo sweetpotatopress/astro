@@ -122,6 +122,7 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 	int ch = 0;
 	while ((ch = wgetch(ui->main_win)))
 	{
+		arrange_panel(cdata, pxx, ui, planet, zodiac);
 		set_localtime(cdata[ui->cc]);
 		wheel_init(ui->main_win, ui, 0, 0, 0);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
@@ -233,7 +234,7 @@ static void dodekatemoria(struct cdata **cdata, struct pxx **pxx, struct ui *ui,
 	doupdate();
 }
 
-static void owf_single(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+void owf_single(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	cdata[ui->cc]->owf = SINGLE;
 	set_timezone(cdata[ui->cc]->timezone);
