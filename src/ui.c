@@ -239,15 +239,6 @@ void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		cdata[ui->cc]->owf = tmp;
 		update_panels();
 	}
-	else
-	{
-		top_panel(ui->main_panel);
-		
-		if (ui->left_trig)
-			top_panel(ui->left_panel);
-		if (ui->right_trig)
-			top_panel(ui->right_panel);
-	}
 }
 
 int item_menu(char *head, const char **name, int *num, int count)
