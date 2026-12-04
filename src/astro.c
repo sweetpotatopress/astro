@@ -96,8 +96,6 @@ void set_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 		
 	ecst_init(planet, cdata[ui->cc]->se);
 	planet_init(planet, ui->cc, pxx);
-	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-	doupdate();
 	
 	if (cdata[ui->cc]->rt)
 		realtime_chart(cdata, pxx, ui, planet, zodiac);
@@ -228,7 +226,7 @@ int main(int argc, char *argv[])
 				set_localtime(cdata[ui->cc]);
 				wheel_cycx(ui);
 				wheel_init(ui->main_win, ui, 0, 0, 0);
-				owf_single(cdata, pxx, ui, planet, zodiac);
+				owf_single(cdata, pxx, ui, planet);
 				break;
 			case 'i':
 				in_cdata(cdata, pxx, ui, planet, zodiac);
@@ -264,7 +262,7 @@ int main(int argc, char *argv[])
 				done = 1;
 				break;
 		}
-		arrange_panel(cdata, pxx, ui, planet, zodiac);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac);
 		doupdate();
 	}
 	del_panel(ui->right_panel);

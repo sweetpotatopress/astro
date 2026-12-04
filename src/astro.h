@@ -230,9 +230,9 @@ int item_menu(char *head, const char **name, int *num, int count);
 void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui);
 void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
-void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
+void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
-void owf_single(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
+void owf_single(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet);
 // init.c
 void cdata_clear(struct cdata *cdata);
 void ecst_init(double *planet[], double *sol_eclipse);

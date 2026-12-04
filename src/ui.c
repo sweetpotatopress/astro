@@ -181,8 +181,7 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 			hide_panel(ui->left_panel);
 			hide_panel(ui->right_panel);
 		}
-		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-		arrange_panel(cdata, pxx, ui, planet, zodiac);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac);
 	}
 
 	if (x == FALSE)
@@ -191,12 +190,11 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 		ui->right_trig = ui->old_r;
 		wheel_cycx(ui);
 		wheel_init(ui->main_win, ui, 0, 0, 0);
-		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-		arrange_panel(cdata, pxx, ui, planet, zodiac);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac);
 	}
 }
 
-void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	if (cdata[ui->cc]->owf >= TRANSIT)
 	{
@@ -224,18 +222,14 @@ void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		if (tmp == TRANSIT || tmp == SYNASTRY)
 			cc_data(ui->main_win, cdata[chart], ui);
 						
-		top_panel(ui->main_panel);
-		
-		if (ui->left_trig)
-			top_panel(ui->left_panel);
-		if (ui->right_trig)
-			top_panel(ui->right_panel);
-			
 		cdata[ui->cc]->owf = tmp;
-		update_panels();
 	}
 	else
+	{
+		wheel_cycx(ui);
+		wheel_init(ui->main_win, ui, 0, 0, 0);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+	}
 }
 
 int item_menu(char *head, const char **name, int *num, int count)
@@ -360,9 +354,7 @@ void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	if (up)
 	{
 		if (cdata[ui->cc]->owf >= TRANSIT)
-		{
-			arrange_panel(cdata, pxx, ui, planet, zodiac);
-		}
+			wheel_arrange(cdata, pxx, ui, planet, zodiac);
 		else
 		{
 			new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
