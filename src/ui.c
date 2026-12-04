@@ -128,6 +128,7 @@ void ui_init(struct ui *ui)
 	
 	ui->conf_timezone = ecalloc(1, MAXBUF);
 	
+	getmaxyx(stdscr, ui->win_h, ui->win_w);
 	wheel_cycx(ui);
 }
 

@@ -124,6 +124,7 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 	{
 		arrange_panel(cdata, pxx, ui, planet, zodiac);
 		set_localtime(cdata[ui->cc]);
+		wheel_cycx(ui);
 		wheel_init(ui->main_win, ui, 0, 0, 0);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 		
@@ -238,6 +239,7 @@ void owf_single(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **
 {
 	cdata[ui->cc]->owf = SINGLE;
 	set_timezone(cdata[ui->cc]->timezone);
+	wheel_cycx(ui);
 	wheel_init(ui->main_win, ui, 0, 0, 0);
 	
 	planet_init(planet, ui->cc, pxx);

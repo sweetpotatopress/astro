@@ -227,6 +227,7 @@ int main(int argc, char *argv[])
 				break;
 			case 'r':
 				ecst_init(planet, cdata[ui->cc]->se);
+				wheel_cycx(ui);
 				wheel_init(ui->main_win, ui, 0, 0, 0);
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				doupdate();
@@ -237,6 +238,7 @@ int main(int argc, char *argv[])
 				planet_init(planet, ui->cc, pxx);
 				config_init(cdata[ui->cc], ui);
 				set_localtime(cdata[ui->cc]);
+				wheel_cycx(ui);
 				wheel_init(ui->main_win, ui, 0, 0, 0);
 				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				owf_single(cdata, pxx, ui, planet, zodiac);
