@@ -94,7 +94,6 @@ void set_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 	if (ui->cc >= 10 || ui->cc < 0)
 		ui->cc = 0;
 		
-	set_localtime(cdata[TRANSIT]);
 	ecst_init(planet, cdata[ui->cc]->se);
 	planet_init(planet, ui->cc, pxx);
 	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
