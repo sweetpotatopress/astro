@@ -172,6 +172,7 @@ int main(int argc, char *argv[])
 	
 	for (int i = 0; i < DATAMAX; ++i)
 	{
+		cdata[i]->owf = SINGLE;
 		cdata[i]->hsys = 'W';
 		set_localtime(cdata[i]);
 		config_init(cdata[i], ui);
@@ -191,36 +192,25 @@ int main(int argc, char *argv[])
 		if (isdigit(ch))
 			set_chart(cdata, pxx, ui, planet, zodiac, ch);
 		
-		arrange_panel(cdata, pxx, ui, planet, zodiac);
-			
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		
 		switch(ch)
 		{
 			case '\n':
 				animate_chart(cdata, pxx, ui, planet, zodiac);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 9: // tab
 				ecst_init(planet, cdata[ui->cc]->se);
 				realtime_chart(cdata, pxx, ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'd':
 				cdata[ui->cc]->dt = !cdata[ui->cc]->dt;
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'g':
 				cdata[ui->cc]->gflag = !cdata[ui->cc]->gflag;
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'z':
 				zodiacal_releasing(cdata, pxx, ui, planet, zodiac);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 't':
 				outer_wheel(cdata, pxx, ui, planet, zodiac);
@@ -229,8 +219,6 @@ int main(int argc, char *argv[])
 				ecst_init(planet, cdata[ui->cc]->se);
 				wheel_cycx(ui);
 				wheel_init(ui->main_win, ui, 0, 0, 0);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'R':
 				cdata_clear(cdata[ui->cc]);
@@ -240,25 +228,18 @@ int main(int argc, char *argv[])
 				set_localtime(cdata[ui->cc]);
 				wheel_cycx(ui);
 				wheel_init(ui->main_win, ui, 0, 0, 0);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 				owf_single(cdata, pxx, ui, planet, zodiac);
 				break;
 			case 'i':
 				in_cdata(cdata, pxx, ui, planet, zodiac);
 				ecst_init(planet, cdata[ui->cc]->se);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'w':
 				save_chart(cdata[ui->cc], ui);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'e':
 				load_chart(cdata[ui->cc], ui);
 				ecst_init(planet, cdata[ui->cc]->se);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 's':
 				ecst_init(planet, cdata[ui->cc]->se);
@@ -266,31 +247,25 @@ int main(int argc, char *argv[])
 				break;
 			case 'c':
 				config_menu(cdata[ui->cc], ui);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'h':
 				if((ch = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys))) != CANCEL)
 					cdata[ui->cc]->hsys = ch;
 				else
 					ch = 'h';
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'j': case 'J':
 				diary(cdata, pxx, ui, planet, zodiac, ch);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'f':
 				aspect_find(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-				doupdate();
 				break;
 			case 'q':
 				done = 1;
 				break;
 		}
+		arrange_panel(cdata, pxx, ui, planet, zodiac);
+		doupdate();
 	}
 	del_panel(ui->right_panel);
 	del_panel(ui->left_panel);
