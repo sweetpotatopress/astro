@@ -132,9 +132,9 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		
 		if (cdata->hsys == 'W')
 			anchor = floor(cdata->sign_cusp[0] / 30.0) * 30;
-		if (cdata->hsys == 'N' || cdata->owf >= SYNASTRY)
+		if (cdata->hsys == 'N' || cdata->owf > SYNASTRY)
 			anchor = cdata->cusp[0];
-		if (cdata->owf == TRANSIT)
+		if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY)
 			anchor = cdata->t_cusp;
 	
 		double zo_pos_radian = (adjusted_pos[i] - anchor) * M_PI / 180;
