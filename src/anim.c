@@ -28,7 +28,7 @@
 
 void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 {	
-	int sy, sx;
+	int sy = 0, sx = 0;
 	
 	if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY)
 	{
