@@ -204,21 +204,26 @@ void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	if (cdata[ui->cc]->owf >= TRANSIT)
 	{
 		int tmp = cdata[ui->cc]->owf;
+		
 		cdata[ui->cc]->owf = SINGLE;
+		
 		wheel_init(ui->main_win, ui, 4, 0, 0);
 		planet_init(planet, ui->cc, pxx);
 		ecst_init(planet, cdata[ui->cc]->se);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 		
-		cdata[ui->cc]->owf = tmp;
-		overwrite(ui->main_win, ui->ow_win);
-		planet_init(planet, ui->cc, pxx);
-		pxx_init(cdata[ui->cc], pxx[ui->cc], planet);
-		wheel_init(ui->main_win, ui, 0, 9, 0);
-		planet_pos(ui->ow_win, cdata[ui->cc], pxx[ui->cc], ui, planet);
+		int chart = (tmp == TRANSIT) ? OUTERWHEEL : ui->cc;
 		
-		if (cdata[ui->cc]->owf == TRANSIT || cdata[ui->cc]->owf == SYNASTRY)
-			cc_data(ui->ow_win, cdata[OUTERWHEEL], ui);
+		cdata[chart]->owf = tmp;
+		
+		overwrite(ui->main_win, ui->ow_win);
+		planet_init(planet, chart, pxx);
+		pxx_init(cdata[chart], pxx[chart], planet);
+		wheel_init(ui->main_win, ui, 0, 9, 0);
+		planet_pos(ui->ow_win, cdata[chart], pxx[chart], ui, planet);
+		
+		if (cdata[chart]->owf == TRANSIT || cdata[ui->cc]->owf == SYNASTRY)
+			cc_data(ui->ow_win, cdata[chart], ui);
 						
 		top_panel(ui->main_panel);
 		top_panel(ui->ow_panel);
@@ -228,6 +233,7 @@ void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		if (ui->right_trig)
 			top_panel(ui->right_panel);
 			
+		cdata[ui->cc]->owf = tmp;
 		update_panels();
 	}
 }
@@ -357,7 +363,6 @@ void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		{
 			show_panel(ui->ow_panel);
 			arrange_panel(cdata, pxx, ui, planet, zodiac);
-			doupdate();
 		}
 		else
 		{
