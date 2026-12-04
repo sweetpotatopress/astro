@@ -122,11 +122,8 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 	int ch = 0;
 	while ((ch = wgetch(ui->main_win)))
 	{
-		arrange_panel(cdata, pxx, ui, planet, zodiac);
 		set_localtime(cdata[ui->cc]);
-		wheel_cycx(ui);
-		wheel_init(ui->main_win, ui, 0, 0, 0);
-		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+		arrange_panel(cdata, pxx, ui, planet, zodiac);
 		
 		status_bar(ui, FIRE, "*live");
 		wnoutrefresh(ui->main_win);
@@ -134,7 +131,7 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		for (int i = 0; i < 10; ++i)
 		{
-			enanosleep(10);
+			enanosleep(50);
 			if (ch == 9 || ch == 'q' || isdigit(ch) || ch == 'j' || ch == 'J')
 				break;
 		}

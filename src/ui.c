@@ -121,10 +121,6 @@ void ui_init(struct ui *ui)
 	keypad(ui->main_win, TRUE);
 	show_panel(ui->main_panel);
 	
-	// outer wheel win
-	ui->ow_win = newwin(LINES, COLS, 0, 0);
-	ui->ow_panel = new_panel(ui->ow_win);
-	hide_panel(ui->ow_panel);
 	
 	ui->conf_timezone = ecalloc(1, MAXBUF);
 	
@@ -220,17 +216,15 @@ void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		if (tmp == SYNASTRY)
 			set_timezone(cdata[chart]->timezone);
 		
-		overwrite(ui->main_win, ui->ow_win);
 		planet_init(planet, chart, pxx);
 		pxx_init(cdata[chart], pxx[chart], planet);
 		wheel_init(ui->main_win, ui, 0, 9, 0);
-		planet_pos(ui->ow_win, cdata[chart], pxx[chart], ui, planet);
+		planet_pos(ui->main_win, cdata[chart], pxx[chart], ui, planet);
 		
 		if (tmp == TRANSIT || tmp == SYNASTRY)
-			cc_data(ui->ow_win, cdata[chart], ui);
+			cc_data(ui->main_win, cdata[chart], ui);
 						
 		top_panel(ui->main_panel);
-		top_panel(ui->ow_panel);
 		
 		if (ui->left_trig)
 			top_panel(ui->left_panel);
@@ -240,6 +234,8 @@ void arrange_panel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		cdata[ui->cc]->owf = tmp;
 		update_panels();
 	}
+	else
+		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 }
 
 int item_menu(char *head, const char **name, int *num, int count)
@@ -365,13 +361,10 @@ void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	{
 		if (cdata[ui->cc]->owf >= TRANSIT)
 		{
-			show_panel(ui->ow_panel);
 			arrange_panel(cdata, pxx, ui, planet, zodiac);
 		}
 		else
 		{
-			hide_panel(ui->ow_panel);
-			update_panels();
 			new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 			doupdate();
 		}
