@@ -176,6 +176,7 @@ static void cp_struct(struct cdata *dst, struct cdata *src)
 	dst->dlon = src->dlon;
 	dst->gflag = src->gflag;
 	dst->dt = src->dt;
+	dst->lt = src->lt;
 	snprintf(dst->state, MAXBUF, "%s", src->state);
 	snprintf(dst->country, MAXBUF, "%s", src->country);
 	snprintf(dst->timezone, MAXBUF, "%s", src->timezone);
@@ -262,7 +263,6 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	}
 	
 	cdata[ui->cc]->owf = ret;
-	cdata[ui->cc]->t_cusp = cdata[ui->cc]->cusp[0];
 	
 	if (ret == TRANSIT)
 	{
