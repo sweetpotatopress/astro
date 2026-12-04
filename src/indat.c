@@ -21,7 +21,7 @@
 #include "astro.h"
 #include "ui.h"
 
-static void setfield_localtime(FIELD *cdata_field[], struct cdata *cdata)
+static void setfield_localtime(FIELD *field[], struct cdata *cdata)
 {
 	char buff[MAXBUF] = {0};
 	if ((setenv("TZ", cdata->timezone, 1) != 0))
@@ -36,35 +36,35 @@ static void setfield_localtime(FIELD *cdata_field[], struct cdata *cdata)
 	char *tod = (gt.tm_hour > 11) ? "PM" : "AM";
 	int th = time_format(gt.tm_hour);
 	
-	set_field_buffer(cdata_field[AMPM], 0, tod);
+	set_field_buffer(field[AMPM], 0, tod);
 	
 	snprintf(buff, sizeof(buff), "%d", gt.tm_year+1900);
-	set_field_buffer(cdata_field[YEAR], 0, buff);
+	set_field_buffer(field[YEAR], 0, buff);
 	
 	snprintf(buff, sizeof(buff), "%d", gt.tm_mon + 1);
-	set_field_buffer(cdata_field[MONTH], 0, buff);
+	set_field_buffer(field[MONTH], 0, buff);
 	
 	snprintf(buff, sizeof(buff), "%d", gt.tm_mday);
-	set_field_buffer(cdata_field[DAY], 0, buff);
+	set_field_buffer(field[DAY], 0, buff);
 	
 	snprintf(buff, sizeof(buff), "%d", th);
-	set_field_buffer(cdata_field[HOUR], 0, buff);
+	set_field_buffer(field[HOUR], 0, buff);
 	
 	snprintf(buff, sizeof(buff), "%d", gt.tm_min);
-	set_field_buffer(cdata_field[MINUTE], 0, buff);
+	set_field_buffer(field[MINUTE], 0, buff);
 	
 	snprintf(buff, sizeof(buff), "%d", gt.tm_sec);
-	set_field_buffer(cdata_field[SECOND], 0, buff);
+	set_field_buffer(field[SECOND], 0, buff);
 }
 
-static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *cdata_form, FIELD *cdata_field[])
+static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIELD *field[])
 {
 	char *endptr = NULL;
 	long iret;
 	double dret;
 	errno = 0;
 	
-	FIELD *current = current_field(cdata_form);
+	FIELD *current = current_field(form);
 	int index = field_index(current);
 	
 	char buffer[MAXBUF] = {0};
@@ -84,7 +84,7 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *cdata_for
 	switch(index)
 	{
 		case CITY:
-			city_search(cdata, ui, cdata_field, cdata_form, buffer);
+			city_search(cdata, ui, field, form, buffer);
 			touchwin(ui->main_win);
 			wnoutrefresh(ui->main_win);
 			if (ui->left_trig > 0)
@@ -203,18 +203,18 @@ static void field_label(struct ui *ui)
 		mvwprintw(ui->indat_win, y, x, "%s", label[i]);
 }
 
-void in_cdata(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
+void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	char tmp_city[MAXBUF] = {0};
 	char tmp_state[MAXBUF] = {0};
 	char tmp_country[MAXBUF] = {0};
 	
-	snprintf(tmp_city, sizeof tmp_city, "%s", cdata->city);
-	snprintf(tmp_state, sizeof tmp_state, "%s", cdata->state);
-	snprintf(tmp_country, sizeof tmp_country, "%s", cdata->country);
+	snprintf(tmp_city, sizeof tmp_city, "%s", cdata[ui->cc]->city);
+	snprintf(tmp_state, sizeof tmp_state, "%s", cdata[ui->cc]->state);
+	snprintf(tmp_country, sizeof tmp_country, "%s", cdata[ui->cc]->country);
 	
-	FIELD *cdata_field[FIELDMAX + 1];
-	FORM *cdata_form;
+	FIELD *field[FIELDMAX + 1];
+	FORM *form;
 	int starty = 0, startx = 13;
 	
 	mvwin(ui->indat_win, (LINES - IWINY), (COLS - IWINX));
@@ -226,109 +226,109 @@ void in_cdata(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 	
 	keypad(ui->indat_win, TRUE);	
 	
-	cdata_field[CITY] = new_field(1, 25, starty, startx, 0, 0);
-	set_field_back(cdata_field[CITY], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(cdata_field[CITY], O_STATIC);
-	field_opts_off(cdata_field[CITY], O_AUTOSKIP);
+	field[CITY] = new_field(1, 25, starty, startx, 0, 0);
+	set_field_back(field[CITY], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	field_opts_off(field[CITY], O_STATIC);
+	field_opts_off(field[CITY], O_AUTOSKIP);
 	starty += 2;
 	
-	cdata_field[YEAR] = new_field(1, 6, starty, startx, 0, 0);
-	set_field_back(cdata_field[YEAR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[YEAR], TYPE_INTEGER, 0, MIN_YEAR, MAX_YEAR);
-	field_opts_off(cdata_field[YEAR], O_AUTOSKIP);
+	field[YEAR] = new_field(1, 6, starty, startx, 0, 0);
+	set_field_back(field[YEAR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_type(field[YEAR], TYPE_INTEGER, 0, MIN_YEAR, MAX_YEAR);
+	field_opts_off(field[YEAR], O_AUTOSKIP);
 	starty += 2;
 	
-	cdata_field[MONTH] = new_field(1, 3, starty, startx, 0, 0);
-	set_field_back(cdata_field[MONTH], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[MONTH], TYPE_INTEGER, 0, 1, 12);
-	field_opts_off(cdata_field[MONTH], O_AUTOSKIP);
+	field[MONTH] = new_field(1, 3, starty, startx, 0, 0);
+	set_field_back(field[MONTH], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_type(field[MONTH], TYPE_INTEGER, 0, 1, 12);
+	field_opts_off(field[MONTH], O_AUTOSKIP);
 	starty += 2;
 	
-	cdata_field[DAY] = new_field(1, 3, starty, startx, 0, 0);
-	set_field_back(cdata_field[DAY], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[DAY], TYPE_INTEGER, 0, 1, 31);
-	field_opts_off(cdata_field[DAY], O_AUTOSKIP);
+	field[DAY] = new_field(1, 3, starty, startx, 0, 0);
+	set_field_back(field[DAY], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_type(field[DAY], TYPE_INTEGER, 0, 1, 31);
+	field_opts_off(field[DAY], O_AUTOSKIP);
 	starty += 2;
 	
-	cdata_field[HOUR] = new_field(1, 3, starty, startx, 0, 0);
-	set_field_back(cdata_field[HOUR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[HOUR], TYPE_INTEGER, 0, 0, 24);
-	field_opts_off(cdata_field[HOUR], O_AUTOSKIP);
+	field[HOUR] = new_field(1, 3, starty, startx, 0, 0);
+	set_field_back(field[HOUR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_type(field[HOUR], TYPE_INTEGER, 0, 0, 24);
+	field_opts_off(field[HOUR], O_AUTOSKIP);
 	starty+= 2;
 	
-	cdata_field[MINUTE] = new_field(1, 3, starty, startx, 0, 0);
-	set_field_back(cdata_field[MINUTE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[MINUTE], TYPE_INTEGER, 0, 0, 59);
-	field_opts_off(cdata_field[MINUTE], O_AUTOSKIP);
+	field[MINUTE] = new_field(1, 3, starty, startx, 0, 0);
+	set_field_back(field[MINUTE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_type(field[MINUTE], TYPE_INTEGER, 0, 0, 59);
+	field_opts_off(field[MINUTE], O_AUTOSKIP);
 	starty+= 2;
 	
-	cdata_field[SECOND] = new_field(1, 3, starty, startx, 0, 0);
-	set_field_back(cdata_field[SECOND], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[SECOND], TYPE_INTEGER, 0, 0, 59);
-	field_opts_off(cdata_field[SECOND], O_AUTOSKIP);
+	field[SECOND] = new_field(1, 3, starty, startx, 0, 0);
+	set_field_back(field[SECOND], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_type(field[SECOND], TYPE_INTEGER, 0, 0, 59);
+	field_opts_off(field[SECOND], O_AUTOSKIP);
 	starty+= 2;
 	
-	cdata_field[AMPM] = new_field(1, 3, starty, startx, 0, 0);
-	set_field_back(cdata_field[AMPM], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[AMPM], TYPE_ALPHA, 0);
-	field_opts_off(cdata_field[AMPM], O_AUTOSKIP);
+	field[AMPM] = new_field(1, 3, starty, startx, 0, 0);
+	set_field_back(field[AMPM], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_type(field[AMPM], TYPE_ALPHA, 0);
+	field_opts_off(field[AMPM], O_AUTOSKIP);
 	starty+= 2;
 	
-	cdata_field[DRAW] = new_field(1, 8, starty, startx, 0, 0);
-	set_field_buffer(cdata_field[DRAW], 0, "[ draw ]");
-	field_opts_off(cdata_field[DRAW], O_EDIT);
+	field[DRAW] = new_field(1, 8, starty, startx, 0, 0);
+	set_field_buffer(field[DRAW], 0, "[ draw ]");
+	field_opts_off(field[DRAW], O_EDIT);
 	starty += 2;
 	
-	cdata_field[TIMEZONE] = new_field(1, 30, starty, startx, 0, 0);
-	set_field_back(cdata_field[TIMEZONE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(cdata_field[TIMEZONE], O_STATIC);
-	field_opts_off(cdata_field[TIMEZONE], O_AUTOSKIP);
+	field[TIMEZONE] = new_field(1, 30, starty, startx, 0, 0);
+	set_field_back(field[TIMEZONE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	field_opts_off(field[TIMEZONE], O_STATIC);
+	field_opts_off(field[TIMEZONE], O_AUTOSKIP);
 	starty += 2;
 	
-	cdata_field[LATITUDE] = new_field(1, 11, starty, startx, 0, 0);
-	set_field_back(cdata_field[LATITUDE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[LATITUDE], TYPE_NUMERIC, 5, -90.0, 90.0);
-	field_opts_off(cdata_field[LATITUDE], O_AUTOSKIP);
+	field[LATITUDE] = new_field(1, 11, starty, startx, 0, 0);
+	set_field_back(field[LATITUDE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_type(field[LATITUDE], TYPE_NUMERIC, 5, -90.0, 90.0);
+	field_opts_off(field[LATITUDE], O_AUTOSKIP);
 	starty+= 2;
 	
-	cdata_field[LONGITUDE] = new_field(1, 11, starty, startx, 0, 0);
-	set_field_back(cdata_field[LONGITUDE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(cdata_field[LONGITUDE], TYPE_NUMERIC, 5, -180.0, 180.0);
-	field_opts_off(cdata_field[LONGITUDE], O_AUTOSKIP);
+	field[LONGITUDE] = new_field(1, 11, starty, startx, 0, 0);
+	set_field_back(field[LONGITUDE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_type(field[LONGITUDE], TYPE_NUMERIC, 5, -180.0, 180.0);
+	field_opts_off(field[LONGITUDE], O_AUTOSKIP);
 	starty+= 2;
 	
-	cdata_field[HOUSESYS] = new_field(1, 11, starty, startx, 0, 0);
-	set_field_buffer(cdata_field[HOUSESYS], 0, "[ choose ]");
-	field_opts_off(cdata_field[HOUSESYS], O_EDIT);
+	field[HOUSESYS] = new_field(1, 11, starty, startx, 0, 0);
+	set_field_buffer(field[HOUSESYS], 0, "[ choose ]");
+	field_opts_off(field[HOUSESYS], O_EDIT);
 	starty+= 2;
 	
-	cdata_field[CALENDAR] = new_field(1, 9, starty, startx, 0, 0);
+	field[CALENDAR] = new_field(1, 9, starty, startx, 0, 0);
 	bool gj = TRUE;
 	char *gn[2] = { "julian", "gregorian" };
-	set_field_back(cdata_field[CALENDAR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_buffer(cdata_field[CALENDAR], 0, gn[gj]);
-	field_opts_off(cdata_field[CALENDAR], O_EDIT);
+	set_field_back(field[CALENDAR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	set_field_buffer(field[CALENDAR], 0, gn[gj]);
+	field_opts_off(field[CALENDAR], O_EDIT);
 
-	cdata_field[FIELDMAX] = NULL;
+	field[FIELDMAX] = NULL;
 
-	cdata_form = new_form(cdata_field);
-	set_form_win(cdata_form, ui->indat_win);
-	set_form_sub(cdata_form, ui->indat_subwin);
+	form = new_form(field);
+	set_form_win(form, ui->indat_win);
+	set_form_sub(form, ui->indat_subwin);
 	
-	post_form(cdata_form);
+	post_form(form);
 	
-	set_current_field(cdata_form, cdata_field[CITY]);
+	set_current_field(form, field[CITY]);
 	
 	field_label(ui);
 	wrefresh(ui->indat_win);
-	pos_form_cursor(cdata_form);
+	pos_form_cursor(form);
 	
 	FIELD *current = NULL;
 	int index = 0;
 	int cdata_entry = 0, ch = 0;
 	while(!cdata_entry && (ch = wgetch(ui->indat_win)))
 	{
-		current = current_field(cdata_form);
+		current = current_field(form);
 		index = field_index(current);
 		
 		switch (ch)
@@ -336,124 +336,124 @@ void in_cdata(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 			 case '\n':
 				if (index == CITY)
 				{
-					form_driver(cdata_form, REQ_VALIDATION);
-					field_to_member(cdata, ui, cdata_form, cdata_field);
+					form_driver(form, REQ_VALIDATION);
+					field_to_member(cdata[ui->cc], ui, form, field);
 				}
 				if (index == HOUSESYS)
 				{
-					cdata->hsys = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys));
-					house_idx(cdata, ui, cdata->hsys);
-					mvwprintw(ui->indat_subwin, 24, 24, ": %s", ui->sym.hname[cdata->hidx]);
+					cdata[ui->cc]->hsys = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys));
+					house_idx(cdata[ui->cc], ui, cdata[ui->cc]->hsys);
+					mvwprintw(ui->indat_subwin, 24, 24, ": %s", ui->sym.hname[cdata[ui->cc]->hidx]);
 				}
 				if (index == DRAW)
 				{
-					memset(cdata->chart_name, 0, MAXBUF);
+					memset(cdata[ui->cc]->chart_name, 0, MAXBUF);
 					cdata_entry = 1;
 					break;
 				}
 				if (index == CALENDAR)
 				{
 					gj = !gj;
-					set_field_buffer(cdata_field[CALENDAR], 0, gn[gj]);
+					set_field_buffer(field[CALENDAR], 0, gn[gj]);
 					break;
 				}
 	
-				form_driver(cdata_form, REQ_NEXT_FIELD);
-				form_driver(cdata_form, REQ_END_LINE);
+				form_driver(form, REQ_NEXT_FIELD);
+				form_driver(form, REQ_END_LINE);
 				break;
 				
 			case KEY_DOWN: case ';':
-				form_driver(cdata_form, REQ_NEXT_FIELD);
-				form_driver(cdata_form, REQ_END_LINE);
+				form_driver(form, REQ_NEXT_FIELD);
+				form_driver(form, REQ_END_LINE);
 				break;
 				
 			case KEY_UP: case '\'':
-				form_driver(cdata_form, REQ_PREV_FIELD);
-				form_driver(cdata_form, REQ_END_LINE);
+				form_driver(form, REQ_PREV_FIELD);
+				form_driver(form, REQ_END_LINE);
 				break;
 				
 			case KEY_LEFT:
-				form_driver(cdata_form, REQ_LEFT_CHAR);
+				form_driver(form, REQ_LEFT_CHAR);
 				break;
 				
 			case KEY_RIGHT:
-				form_driver(cdata_form, REQ_RIGHT_CHAR);
+				form_driver(form, REQ_RIGHT_CHAR);
 				break;
 				
 			case KEY_BACKSPACE:
-				form_driver(cdata_form, REQ_DEL_PREV);
+				form_driver(form, REQ_DEL_PREV);
 				break;
 			
 			case KEY_F(1):
 				for (int i = 0; i < FIELDMAX; i++)
 				{
-					set_current_field(cdata_form, cdata_field[i]);
-					form_driver(cdata_form, REQ_CLR_FIELD);
+					set_current_field(form, field[i]);
+					form_driver(form, REQ_CLR_FIELD);
 				}
-				set_current_field(cdata_form, cdata_field[CITY]);
+				set_current_field(form, field[CITY]);
 				break;
 				
 			case 9: // tab
-				setfield_localtime(cdata_field, cdata);
+				setfield_localtime(field, cdata[ui->cc]);
 				break;
 				
 			case '\\': case '[': case ']':
-				memset(cdata->chart_name, 0, MAXBUF);
-				cdata->isdst = -1;
+				memset(cdata[ui->cc]->chart_name, 0, MAXBUF);
+				cdata[ui->cc]->isdst = -1;
 				cdata_entry = 1;
 				break;	
 				
 			case 27:
-				unpost_form(cdata_form);
-				free_form(cdata_form);
+				unpost_form(form);
+				free_form(form);
 				for (int i = CITY; i < FIELDMAX; ++i)
-					free_field(cdata_field[i]);
+					free_field(field[i]);
 				delwin(ui->indat_win);
-				snprintf(cdata->city, sizeof tmp_city, "%s", tmp_city);
-				snprintf(cdata->state, sizeof tmp_state, "%s", tmp_state);
-				snprintf(cdata->country, sizeof tmp_country, "%s", tmp_country);
+				snprintf(cdata[ui->cc]->city, sizeof tmp_city, "%s", tmp_city);
+				snprintf(cdata[ui->cc]->state, sizeof tmp_state, "%s", tmp_state);
+				snprintf(cdata[ui->cc]->country, sizeof tmp_country, "%s", tmp_country);
 				ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 				return;
 				break;
 				
 			default:
-				form_driver(cdata_form, ch);
+				form_driver(form, ch);
 				break;
 		}
-		current = current_field(cdata_form);
+		current = current_field(form);
 		index = field_index(current);
 		
 		if (index == DRAW)
-			set_field_back(cdata_field[DRAW], COLOR_PAIR (M_COLOR) | A_REVERSE);
+			set_field_back(field[DRAW], COLOR_PAIR (M_COLOR) | A_REVERSE);
 		else
-			set_field_back(cdata_field[DRAW], COLOR_PAIR (M_COLOR));
+			set_field_back(field[DRAW], COLOR_PAIR (M_COLOR));
 		if (index == HOUSESYS)
-			set_field_back(cdata_field[HOUSESYS], COLOR_PAIR (M_COLOR) | A_REVERSE);
+			set_field_back(field[HOUSESYS], COLOR_PAIR (M_COLOR) | A_REVERSE);
 		else
-			set_field_back(cdata_field[HOUSESYS], COLOR_PAIR (M_COLOR));
+			set_field_back(field[HOUSESYS], COLOR_PAIR (M_COLOR));
 		if (index == CALENDAR)
-			set_field_back(cdata_field[CALENDAR], COLOR_PAIR (M_COLOR) | A_REVERSE);
+			set_field_back(field[CALENDAR], COLOR_PAIR (M_COLOR) | A_REVERSE);
 		else
-			set_field_back(cdata_field[CALENDAR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+			set_field_back(field[CALENDAR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
 			
-		pos_form_cursor(cdata_form);
+		pos_form_cursor(form);
 		box(ui->indat_win, 0, 0);
 		wrefresh(ui->indat_win);
 	}
 	for (int i = 1; i < FIELDMAX; i++)
 	{
-		set_current_field(cdata_form, cdata_field[i]);
-		form_driver(cdata_form, REQ_VALIDATION);
-		field_to_member(cdata, ui, cdata_form, cdata_field);
+		set_current_field(form, field[i]);
+		form_driver(form, REQ_VALIDATION);
+		field_to_member(cdata[ui->cc], ui, form, field);
 	}
 
-	unpost_form(cdata_form);
+	unpost_form(form);
 	werase(ui->indat_win);
 	wrefresh(ui->indat_win);
-	free_form(cdata_form);
+	free_form(form);
 	
 	for (int i = CITY; i < FIELDMAX; ++i)
-		free_field(cdata_field[i]);
+		free_field(field[i]);
 	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 	delwin(ui->indat_win);
 }

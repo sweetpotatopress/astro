@@ -156,7 +156,7 @@ static void add_len(int len[PLINE], int y, int c)
 		len[y] += c;
 }
 
-static void diary_write(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
+static void diary_write(struct cdata *cdata, struct ui *ui)
 {
 	int my = 0;
 	int y = 0;
@@ -311,7 +311,6 @@ static void diary_write(struct cdata *cdata, struct pxx *pxx, struct ui *ui, dou
 	
 	save_diary(cdata, ui, buf1, n);
 	
-	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 	delwin(ui->pad);
 }
 
@@ -564,13 +563,13 @@ static void diary_read(struct cdata *cdata, struct pxx *pxx, struct ui *ui, doub
 	free(ct);
 }
 
-void diary(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac, int ch)
+void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch)
 {
 	struct cdata *tmp = ecalloc(1, sizeof(*tmp));
-	memcpy(tmp, cdata, sizeof(*tmp));
+	memcpy(tmp, cdata[ui->cc], sizeof(*tmp));
 	
 	char tz[MAXBUF];
-	memcpy(tz, cdata->timezone, MAXBUF);
+	memcpy(tz, cdata[ui->cc]->timezone, MAXBUF);
 	
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 	status_bar(ui, WATER, "diary");
@@ -597,14 +596,14 @@ void diary(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet,
 	ui->bl = ui->scr_h;
 	
 	if (ch == 'j')
-		diary_write(cdata, pxx, ui, planet, zodiac);
+		diary_write(cdata[ui->cc], ui);
 	if (ch == 'J')
-		diary_read(cdata, pxx, ui, planet, zodiac);
+		diary_read(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 		
-	cdata_clear(cdata);
-	memcpy(cdata, tmp, sizeof(*cdata));
+	cdata_clear(cdata[ui->cc]);
+	memcpy(cdata[ui->cc], tmp, sizeof(*cdata[ui->cc]));
 	
-	strncpy(cdata->timezone, tz, MAXBUF);
+	strncpy(cdata[ui->cc]->timezone, tz, MAXBUF);
 	
 	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 	delwin(ui->pad);
