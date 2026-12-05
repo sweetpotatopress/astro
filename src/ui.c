@@ -122,6 +122,7 @@ void ui_init(struct ui *ui)
 	show_panel(ui->main_panel);
 	
 	
+	ui->rf = FALSE;
 	ui->conf_timezone = ecalloc(1, MAXBUF);
 	
 	getmaxyx(stdscr, ui->win_h, ui->win_w);
@@ -155,6 +156,8 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 {
 	if (x == TRUE)
 	{
+		ui->rf = TRUE;
+		
 		ui->old_l = ui->left_trig;
 		ui->old_r = ui->right_trig;
 	
@@ -186,6 +189,7 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 
 	if (x == FALSE)
 	{
+		ui->rf = FALSE;
 		ui->left_trig = ui->old_l;
 		ui->right_trig = ui->old_r;
 		wheel_cycx(ui);
@@ -226,6 +230,8 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		cdata[ui->cc]->owf = tmp;
 		wnoutrefresh(ui->main_win);
 	}
+	else if (ui->rf == TRUE)
+		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	else
 	{
 		wheel_cycx(ui);

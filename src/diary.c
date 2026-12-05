@@ -467,7 +467,7 @@ static void free_ct(struct ct **ct, int n)
 	free(ct);
 }
 
-static void diary_read(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
+static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	int ent_max = 1024;	
 	
@@ -478,7 +478,7 @@ static void diary_read(struct cdata *cdata, struct pxx *pxx, struct ui *ui, doub
 	char path[MAXPATH];
 	path_check(path, "diary");
 	
-	print_fb(cdata, ui, path, "/diary", 'l', LOAD);
+	print_fb(cdata[ui->cc], ui, path, "/diary", 'l', LOAD);
 	if (ui->fb_cancel == TRUE)
 	{
 		ui->fb_cancel = FALSE;
@@ -494,7 +494,7 @@ static void diary_read(struct cdata *cdata, struct pxx *pxx, struct ui *ui, doub
 	
 	wmove(ui->pad, y, 0);
 	
-	new_chart(cdata, pxx, ui, planet, zodiac);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac);
 	status_bar(ui, WATER, "diary");
 	wrefresh(ui->main_win);
 	prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
@@ -520,12 +520,10 @@ static void diary_read(struct cdata *cdata, struct pxx *pxx, struct ui *ui, doub
 				y-= ui->inc;
 				break;
 			case 'l':
-				next_entry(cdata, ui, path, ct, &c, &cm, &y, dif, 1);
-				new_chart(cdata, pxx, ui, planet, zodiac);
+				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, dif, 1);
 				break;
 			case 'h':
-				next_entry(cdata, ui, path, ct, &c, &cm, &y, dif, -1);
-				new_chart(cdata, pxx, ui, planet, zodiac);
+				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, dif, -1);
 				break;
 			case KEY_DOWN: case 'j':
 				down_line(&y);
@@ -535,7 +533,7 @@ static void diary_read(struct cdata *cdata, struct pxx *pxx, struct ui *ui, doub
 				break;
 			case 'J':
 				path_check(path, "diary");
-				print_fb(cdata, ui, path, "/diary", 'l', LOAD);
+				print_fb(cdata[ui->cc], ui, path, "/diary", 'l', LOAD);
 				if (ui->fb_cancel == TRUE)
 				{
 					ui->fb_cancel = FALSE;
@@ -557,6 +555,7 @@ static void diary_read(struct cdata *cdata, struct pxx *pxx, struct ui *ui, doub
 		wmove(ui->pad, y, 0);
 		wrefresh(ui->main_win);
 		prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac);
 	}
 	curs_set(0);
 	
@@ -600,7 +599,7 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	if (ch == 'j')
 		diary_write(cdata[ui->cc], ui);
 	if (ch == 'J')
-		diary_read(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+		diary_read(cdata, pxx, ui, planet, zodiac);
 		
 	cdata_clear(cdata[ui->cc]);
 	memcpy(cdata[ui->cc], tmp, sizeof(*cdata[ui->cc]));
