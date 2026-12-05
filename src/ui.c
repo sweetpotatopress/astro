@@ -403,7 +403,7 @@ static int bound_check(int sign, int degree)
 	return -1;
 }
 
-static void dignity_check(int *zodiac[], double *planet[], int result[PLMAX][MAXZXX], struct pxx *pxx)
+static void dignity_check(int *zodiac[], double *planet[], int result[PLMAX][CALMAX], struct pxx *pxx)
 {
 	int ipl = 0;
 	for (; ipl < PLMAX; ++ipl)
@@ -411,36 +411,39 @@ static void dignity_check(int *zodiac[], double *planet[], int result[PLMAX][MAX
 		int sign = (int)planet[ipl][SIGN];
 		int degree = (int)planet[ipl][DEGREE];
 		
-		result[ipl][RULER] = zodiac[sign][RULER];
-		result[ipl][EXALT] = zodiac[sign][EXALT];
-		result[ipl][FALL] = zodiac[sign][FALL];
-		result[ipl][DETRI] = zodiac[sign][DETRI];
+		result[ipl][CRULER] = zodiac[sign][RULER];
+		result[ipl][CEXALT] = zodiac[sign][EXALT];
+		result[ipl][CFALL] = zodiac[sign][FALL];
+		result[ipl][CDETRI] = zodiac[sign][DETRI];
 		
 		int chart_sect = sect(pxx);
 		if (chart_sect == DAY_SECT)
-			result[ipl][TRIPLD] = zodiac[sign][TRIPLD];
+			result[ipl][CTRIPL] = zodiac[sign][TRIPLD];
 		else
-			result[ipl][TRIPLD] = zodiac[sign][TRIPLN];
+			result[ipl][CTRIPL] = zodiac[sign][TRIPLN];
 			
-		result[ipl][BOUND0] = zodiac[sign][bound_check(sign, degree)];
+		result[ipl][CBOUND] = zodiac[sign][bound_check(sign, degree)];
 		
 		if (degree <= 9)
-			result[ipl][DECAN0] = zodiac[sign][DECAN0];
+			result[ipl][CDECAN] = zodiac[sign][DECAN0];
 		else if (degree > 9 && degree <= 19)
-			result[ipl][DECAN0] = zodiac[sign][DECAN1];
+			result[ipl][CDECAN] = zodiac[sign][DECAN1];
 		else if (degree > 19)
-			result[ipl][DECAN0] = zodiac[sign][DECAN2];
+			result[ipl][CDECAN] = zodiac[sign][DECAN2];
 		else // error
-			result[ipl][DECAN0] = EMPTY;
+			result[ipl][CDECAN] = EMPTY;
 	}
 }
 
-static void mutual_reception(WINDOW *win, int starty, int planet, int result[PLMAX][MAXZXX])
+static void mutual_reception(WINDOW *win, int starty, int planet, int result[PLMAX][CALMAX])
 {
-	for (int c = 0; c < PLMAX; ++c)
+	for (int ipl = 0; ipl < PLMAX; ++ipl)
 	{
-		if (result[planet][RULER] == c && result[c][RULER] == planet && c != planet)
-			string_color(win, starty, 4, "+", AIR);
+		for (int c = CRULER; c < CALMAX; ++c)
+		{
+			if (result[planet][c] == ipl && result[ipl][c] == planet && ipl != planet)
+				string_color(win, starty, 4 + (c*4), "+", AIR);
+		}
 	}
 }
 
@@ -556,11 +559,11 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 	int ipl = 0;
 	while (ipl < PLMAX)
 	{
-		int result[PLMAX][MAXZXX] = {0};
+		int result[PLMAX][CALMAX] = {0};
 		dignity_check(zodiac, planet, result, pxx);
 	
-		int dig[] = { RULER, EXALT, TRIPLD,
-		BOUND0, DECAN0, DETRI, FALL };
+		int dig[] = { CRULER, CEXALT, CTRIPL,
+		CBOUND, CDECAN, CDETRI, CFALL };
 		
 		if (ipl == 12)
 		{
@@ -572,7 +575,7 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 		mvwprintw(ui->left_win, starty, startx, "%-2s:", 
 		name[ipl]);
 		startx += 4;
-		for (int i = 0; i < 7; ++i)
+		for (int i = 0; i < ARR_COUNT(dig); ++i)
 		{
 			if (ipl == result[ipl][dig[i]] && i < 5)
 			{
