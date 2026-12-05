@@ -134,11 +134,10 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		for (int i = 0; i < 50; ++i)
 		{
-			if (ch == 9 || ch == 'q' || isdigit(ch) || ch == 'j' || ch == 'J' || ch == 't')
+			if (ch == 9 || ch == 'q' || isdigit(ch) || ch == 'j' || ch == 'J' || ch == 't' || ch == 'h')
 				break;
 			enanosleep(10);
 		}
-		doupdate();
 		
 		if (ch == 9 || ch == 'q')
 		{
@@ -155,7 +154,13 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 			diary(cdata, pxx, ui, planet, zodiac, ch);
 		if (ch == 't')
 			outer_wheel(cdata, pxx, ui, planet, zodiac);
+		if (ch == 'h')
+		{
+			if((ch = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys))) != CANCEL)
+				cdata[ui->cc]->hsys = ch;
+		}
 		status_bar(ui, FIRE, "*live");
+		doupdate();
 	}
 	wmove(ui->main_win, 0, COLS - 14);
 	wclrtoeol(ui->main_win);
