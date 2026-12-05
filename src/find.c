@@ -240,7 +240,7 @@ double d, double u, int p0, int p1, int r0, int r1, int orb, int a, char **list)
 	return -1;
 }
 
-void print_asp_menu(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac, 
+void print_asp_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, 
 WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 {
 	ITEM **item = ecalloc(idx+1, sizeof(*item));
@@ -259,8 +259,8 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 	menu_opts_off(menu, O_NONCYCLIC);
 	
 	post_menu(menu);
-	fill_cdata(cdata, tmp[0]);
-	new_chart(cdata, pxx, ui, planet, zodiac);
+	fill_cdata(cdata[ui->cc], tmp[0]);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac);
 	doupdate();
 	
 	ITEM *s = NULL;
@@ -285,8 +285,8 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 		
 		s = current_item(menu);
 		iret = item_index(s);
-		fill_cdata(cdata, tmp[iret]);
-		new_chart(cdata, pxx, ui, planet, zodiac);
+		fill_cdata(cdata[ui->cc], tmp[iret]);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac);
 		doupdate();
 	}
 	unpost_menu(menu);
@@ -298,7 +298,7 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 	free(item);
 }
 
-void aspect_find(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
+void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	char **list = ecalloc(MAXBUF, sizeof(*list));
 	int height = 26;
@@ -479,8 +479,8 @@ void aspect_find(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **p
 		pl_name(ui, p0);
 		pl_name(ui, p1);
 		
-		cdata->year = atoi(r0);
-		idx = find_aspect(win, cdata, tmp, du[0], du[1], atoi(p0), atoi(p1), atoi(r0), atoi(r1), atoi(orb), atoi(a), list);
+		cdata[ui->cc]->year = atoi(r0);
+		idx = find_aspect(win, cdata[ui->cc], tmp, du[0], du[1], atoi(p0), atoi(p1), atoi(r0), atoi(r1), atoi(orb), atoi(a), list);
 	}
 			
 	unpost_form(form);

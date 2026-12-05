@@ -205,7 +205,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 // zr.c
 void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 // find.c
-void aspect_find(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
+void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 // diary.c
 void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 // io.c
