@@ -129,6 +129,89 @@ void ui_init(struct ui *ui)
 	wheel_cycx(ui);
 }
 
+int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch)
+{
+	int done = 0;
+	if (isdigit(ch))
+		set_chart(cdata, pxx, ui, planet, zodiac, ch);
+	
+	table_trigger(cdata, pxx, ui, planet, zodiac, ch);
+	
+	switch(ch)
+	{
+		case '\n':
+			animate_chart(cdata, pxx, ui, planet, zodiac);
+			break;
+		case 9: // tab
+			ecst_init(planet, cdata[ui->cc]->se);
+			realtime_chart(cdata, pxx, ui, planet, zodiac);
+			break;
+		case 'd':
+			cdata[ui->cc]->dt = !cdata[ui->cc]->dt;
+			break;
+		case 'g':
+			cdata[ui->cc]->gflag = !cdata[ui->cc]->gflag;
+			break;
+		case 'z':
+			zodiacal_releasing(cdata, pxx, ui, planet, zodiac);
+			break;
+		case 't':
+			outer_wheel(cdata, pxx, ui, planet, zodiac);
+			break;
+		case 'r':
+			ecst_init(planet, cdata[ui->cc]->se);
+			wheel_cycx(ui);
+			wheel_init(ui->main_win, ui, 0, 0, 0);
+			break;
+		case 'R':
+			cdata_clear(cdata[ui->cc]);
+			ecst_init(planet, cdata[ui->cc]->se);
+			planet_init(planet, ui->cc, pxx);
+			config_init(cdata[ui->cc], ui);
+			set_localtime(cdata[ui->cc]);
+			wheel_cycx(ui);
+			wheel_init(ui->main_win, ui, 0, 0, 0);
+			owf_single(cdata, pxx, ui, planet);
+			break;
+		case 'i':
+			in_cdata(cdata, pxx, ui, planet, zodiac);
+			ecst_init(planet, cdata[ui->cc]->se);
+			break;
+		case 'w':
+			save_chart(cdata[ui->cc], ui);
+			break;
+		case 'e':
+			load_chart(cdata[ui->cc], ui);
+			ecst_init(planet, cdata[ui->cc]->se);
+			break;
+		case 's':
+			ecst_init(planet, cdata[ui->cc]->se);
+			solar_return(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+			break;
+		case 'c':
+			config_menu(cdata[ui->cc], ui);
+			break;
+		case 'h':
+			if((ch = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys))) != CANCEL)
+				cdata[ui->cc]->hsys = ch;
+			else
+				ch = 'h';
+			break;
+		case 'j': case 'J':
+			diary(cdata, pxx, ui, planet, zodiac, ch);
+			break;
+		case 'f':
+			aspect_find(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+			break;
+		case 'q':
+			done = 1;
+			break;
+	}
+	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	doupdate();
+	return done;
+}
+
 void wheel_cycx(struct ui *ui)
 {
 	ui->cy = (ui->win_h / 2);

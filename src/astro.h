@@ -259,6 +259,7 @@ void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x);
 void ftrim(FIELD *field, char *buf);
 // ui.c
 void ui_init(struct ui *ui);
+int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 void wheel_cycx(struct ui *ui);
 void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao);
 void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, bool x);
