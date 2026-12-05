@@ -158,6 +158,7 @@ struct ui {
 	int left_page;
 	int left_height;
 	int lht; // left height trigger
+	int rf; // resize flag
 	int right_trig;
 	int old_l;
 	int old_r;
