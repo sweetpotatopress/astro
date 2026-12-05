@@ -383,7 +383,7 @@ void ftrim(FIELD *field, char *buf)
 	buf[len] = '\0';
 }
 
-void solar_return(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
+void solar_return(struct cdata *cdata, struct pxx *pxx)
 {
 	double base_degree = pxx->dsun[LONG];
 	
@@ -481,9 +481,6 @@ void solar_return(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **
 	free_form(sr_form);
 	
 	calc_return(cdata, base_degree);
-	
-	new_chart(cdata, pxx, ui, planet, zodiac);
-	doupdate();
 }
 
 
