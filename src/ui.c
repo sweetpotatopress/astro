@@ -291,7 +291,6 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		
 		wheel_init(ui->main_win, ui, 4, 0, 0);
 		planet_init(planet, ui->cc, pxx);
-		ecst_init(planet, cdata[ui->cc]->se);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 		
 		int chart = (tmp == TRANSIT || tmp == SYNASTRY) ? OUTERWHEEL : ui->cc;
