@@ -205,16 +205,23 @@ size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc)
 	}
 	for (int i = 0; i < count-1; i++)
 	{
+		int n = 0;
 		for (int j = 0; j < count-1; j++)
 		{
-			if (atoi(name[j]) > atoi(name[j+1]))
+			if (name[j][0] == '[')
+				n = 1;
+				
+			if (atoi(name[j]+n) > atoi(name[j+1]+n))
+			{
+				char *tmp = name[j];
+				name[j] = name[j+1];
+				name[j+1] = tmp;
+			}
+			if (atoi(desc[j]+n) > atoi(desc[j+1]+n))
 			{
 				char *tmp = desc[j];
 				desc[j] = desc[j+1];
 				desc[j+1] = tmp;
-				tmp = name[j];
-				name[j] = name[j+1];
-				name[j+1] = tmp;
 			}
 		}
 	}
