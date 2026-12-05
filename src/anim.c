@@ -132,7 +132,7 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 		wnoutrefresh(ui->main_win);
 	
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
-		for (int i = 0; i < 50; ++i)
+		for (int i = 0; i < 10; ++i)
 		{
 			if (ch == 9 || ch == 'q' || isdigit(ch) || ch == 'j' || ch == 'J' || ch == 't' || ch == 'h')
 				break;
