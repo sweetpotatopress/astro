@@ -201,7 +201,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			diary(cdata, pxx, ui, planet, zodiac, ch);
 			break;
 		case 'f':
-			aspect_find(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+			aspect_find(cdata, pxx, ui, planet, zodiac);
 			break;
 		case 'q':
 			done = 1;
