@@ -73,6 +73,15 @@
 #define EMPTY 16
 #define MAXZXX 17
 
+#define CRULER 0
+#define CEXALT 1
+#define CTRIPL 2
+#define CBOUND 3
+#define CDECAN 4
+#define CDETRI 5
+#define CFALL 6
+#define CALMAX 7
+
 #define PLMAX 16
 
 #define ARI 0
