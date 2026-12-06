@@ -163,7 +163,9 @@ int main(int argc, char *argv[])
 	struct pxx **pxx = ecalloc(DATAMAX, sizeof(*pxx));
 	
 	for (int i = 0; i < DATAMAX; ++i)
+	{
 		pxx[i] = ecalloc(1, sizeof(*pxx[i]));
+	}
 		
 	double *planet[SPXXMAX];
 	planet_init(planet, ui->cc, pxx);

@@ -240,7 +240,7 @@ double d, double u, int p0, int p1, int r0, int r1, int orb, int a, char **list)
 	return -1;
 }
 
-void print_asp_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, 
+static void print_asp_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
 WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 {
 	ITEM **item = ecalloc(idx+1, sizeof(*item));

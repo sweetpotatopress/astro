@@ -19,6 +19,12 @@
 #include "astro.h"
 #include "ui.h"
 
+#define PP_PL_MAX 0
+#define PP_AN_MAX 1
+#define PP_D_MAX 2
+#define PP_COUNT 3
+#define PP_LOW 4
+
 void zo_color(WINDOW *win, struct ui *ui, int y, int x, int sign)
 {
 	wattron(win, COLOR_PAIR(ui->sign_elem[sign]));
@@ -52,6 +58,31 @@ void string_color(WINDOW *win, int y, int x, char *str, int color)
 	wattroff(win, COLOR_PAIR(color));
 }
 
+static void pp_counts(struct cdata *cdata, int *max_count)
+{
+	if (cdata->owf < FIXED)
+	{
+		max_count[PP_PL_MAX] = 12;
+		max_count[PP_AN_MAX] = 16;
+		max_count[PP_D_MAX] = max_count[PP_PL_MAX];
+		max_count[PP_COUNT] = (cdata->hsys == 'N' || cdata->owf == TRANSIT) ? 12 : 16;
+		max_count[PP_LOW] = 0;
+		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH)
+		{
+			max_count[PP_D_MAX] = 17;
+			max_count[PP_COUNT] = 17;
+		}
+	
+	}
+	else if (cdata->owf == FIXED)
+	{
+		max_count[PP_COUNT] = SPXXMAX;
+		max_count[PP_D_MAX] = SPXXMAX;
+		max_count[PP_PL_MAX] = SPXXMAX;
+		max_count[PP_LOW] = PLLIM;
+	}
+}
+
 void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet)
 {
 	const int iter_count = 64;
@@ -59,35 +90,27 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	const double convergence_thresh = 0.1;
 	const double str_base = 4.0;
 
-	int pl_max = 12;
-	int an_max = 16;
+	int max_count[5];
+	pp_counts(cdata, max_count);
+	
+	const char **symbol = ui->sym.pl_sym; 
 	
 	int ld = (cdata->owf == TWELFTH) ? DOD : LONG;
+	double adjusted_pos[SPXXMAX] = {0};
 	
-	int pcount = (cdata->hsys == 'N' || cdata->owf == TRANSIT) ? pl_max : an_max;
-	
-	int d_max = pl_max;
-	if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH)
-	{
-		d_max = 17;
-		pcount = 17;
-	}
-	
-	double adjusted_pos[17] = {0};
-	
-	for (int i = 0; i < pcount; ++i)
+	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
 		adjusted_pos[i] = planet[i][ld];
 		
 	for (int iter = 0; iter < iter_count; ++iter)
 	{
 		double max_change = 0.0;
 		
-		for (int i = 0; i < d_max; ++i)
+		for (int i = 0; i < max_count[PP_D_MAX]; ++i)
 		{
 			double current = adjusted_pos[i];
 			double degree_offset = 0.0;
 			
-			for (int j = 0; j < d_max; ++j)
+			for (int j = 0; j < max_count[PP_D_MAX]; ++j)
 			{
 				if (i != j)
 				{
@@ -100,8 +123,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 					
 					if (angle_distance < max_distance)
 					{
-						double strength = 
-						(max_distance - angle_distance) / max_distance;
+						double strength = (max_distance - angle_distance) / max_distance;
 						
 						int place = (signed_distance > 0) ? -1 : 1;
 						
@@ -122,9 +144,9 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 			break;
 	}
 	
-	for (int i = 0; i < pcount; ++i)
+	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
 	{
-		int radius = (i >= pl_max) ? ui->ar : ui->pr;
+		int radius = (i >= max_count[PP_PL_MAX]) ? ui->ar : ui->pr;
 		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH)
 			radius = ui->pr;
 			
@@ -134,14 +156,14 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 			anchor = floor(cdata->sign_cusp[0] / 30.0) * 30;
 		if (cdata->hsys == 'N' || cdata->owf > SYNASTRY)
 			anchor = cdata->cusp[0];
-		if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY)
+		if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY || cdata->owf == FIXED)
 			anchor = cdata->t_cusp;
 	
 		double zo_pos_radian = (adjusted_pos[i] - anchor) * M_PI / 180;
 		double cos_rad = cos(zo_pos_radian);
 		double sin_rad = sin(zo_pos_radian);
 		
-		int sym_len = (int)strlen(ui->sym.pl_sym[i]);
+		int sym_len = (int)strlen(symbol[i]);
 		
 		int pl_x = (ui->cx - (int)(radius * cos_rad)) - sym_len / 2;
 		int deg_x = (ui->cx - (int)(radius * cos_rad));
@@ -157,7 +179,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		planet[i][PL_Y] = y_in;
 		
 		degree_color(win, cdata, ui, y-1, deg_x-2, i, planet);
-		mvwaddstr(win, y, pl_x, ui->sym.pl_sym[i]);
+		mvwaddstr(win, y, pl_x, symbol[i]);
 		
 		if (i <= SE_PLUTO && cdata->owf < TRANSIT && !ui->aspect_trig)
 			mvwaddch(win, y_in_m, x_in_m, '+');

@@ -37,7 +37,14 @@ void ui_init(struct ui *ui)
 	ui->sym = (struct ui_sym) {
 		.pl_sym = { "(o)", "(()", "(-o<)",
 		"(~:o)", "(o->)", "(\\+)", "(h)", "(\\*/)", "(?)",
-		"(P)", "(u)", "(^)", "as", "mc", "ds", "ic", "(x)" },
+		"(P)", "(u)", "(^)", "as", "mc", "ds", "ic", "(x)",
+		"(|)", "nec", "ero", "cou", "vic", "nem",
+		
+		"spica", "vega", "fomalhaut", "deneb", "alphecca", "regulus",
+		"arcturus", "altair", "antares", "rigel", "alnilam", "menkalinan", "rukbat",
+		"algol", "sirius", "pollux", "zubeneshamali", "castor", "bellatrix", "procyon",
+		"betelgeuse", "alpheratz", "bungula", "acamar", "denebola", "zosma", "alphard",
+		"aldebaran", "alcyone", "algorab", "alkaid", "deneb algedi", "capella" },
 		
 		.pl_name = { "su", "mo", "me", "ve", "ma", "ju",
 		"sa", "ur", "ne", "pl", "so", "no" },
@@ -52,7 +59,7 @@ void ui_init(struct ui *ui)
 		.zo_fname = { "aries", "taurus", "gemini", "cancer",
 		"leo", "virgo", "libra", "scorpio", "sagittarius",
 		"capricorn", "aquarius", "pisces" },
-	
+		
 		.moon = { "new", "crescent", "quarter", "gibbous", "full",
 		"2nd gibbous", "2nd quarter", "2nd crescent" },
 		
@@ -67,7 +74,7 @@ void ui_init(struct ui *ui)
 		"carter", "polich", "aries" },
 		
 		.oname = {
-		"transits", "synastry", "dodekatemoria" }
+		"transits", "synastry", "dodekatemoria", "fixed stars" }
 	};
 	
 	int se[12] = { 
@@ -82,8 +89,8 @@ void ui_init(struct ui *ui)
 	'F', 'T', 'N' };
 	memcpy(ui->hsys, hsys, sizeof hsys);
 	
-	int outer[3] = {
-	TRANSIT, SYNASTRY, TWELFTH };
+	int outer[4] = {
+	TRANSIT, SYNASTRY, TWELFTH, FIXED };
 	memcpy(ui->outer, outer, sizeof outer);
 	
 	ui->cc = 1;
@@ -293,7 +300,7 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		planet_init(planet, ui->cc, pxx);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 		
-		int chart = (tmp == TRANSIT || tmp == SYNASTRY) ? OUTERWHEEL : ui->cc;
+		int chart = (tmp == TRANSIT || tmp == SYNASTRY || tmp == FIXED) ? OUTERWHEEL : ui->cc;
 		
 		cdata[chart]->t_cusp = cdata[ui->cc]->cusp[0];
 		cdata[chart]->owf = tmp;
@@ -302,7 +309,7 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 			set_timezone(cdata[chart]->timezone);
 		
 		planet_init(planet, chart, pxx);
-		pxx_init(cdata[chart], pxx[chart], planet);
+		pxx_init(cdata[chart], pxx[chart], ui, planet);
 		wheel_init(ui->main_win, ui, 0, 9, 0);
 		planet_pos(ui->main_win, cdata[chart], pxx[chart], ui, planet);
 		

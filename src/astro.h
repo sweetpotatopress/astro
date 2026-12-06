@@ -61,7 +61,8 @@
 #define DOD_MIN 25
 #define MAXPXX 26
 
-#define SPXXMAX 23 // struct member count
+#define SPXXMAX 23 + 33 // struct member count
+#define PLLIM 24
 struct pxx {
 	double dsun[MAXPXX];
 	double dmoon[MAXPXX];
@@ -87,6 +88,41 @@ struct pxx {
 	double dcou[MAXPXX];
 	double dvic[MAXPXX];
 	double dnem[MAXPXX];
+	//fixed stars
+	double spica[MAXPXX];
+	double vega[MAXPXX];
+	double formalhaut[MAXPXX];
+	double deneb[MAXPXX];
+	double alphecca[MAXPXX];
+	double regulus[MAXPXX];
+	double arcturus[MAXPXX];
+	double altair[MAXPXX];
+	double antares[MAXPXX];
+	double rigel[MAXPXX];
+	double alnilam[MAXPXX];
+	double menkalinan[MAXPXX];
+	double rukbat[MAXPXX];
+	double algol[MAXPXX];
+	double sirius[MAXPXX];
+	double pollux[MAXPXX];
+	double zubeneshamali[MAXPXX];
+	double castor[MAXPXX];
+	double bellatrix[MAXPXX];
+	double procyon[MAXPXX];
+	double betelgeuse[MAXPXX];
+	double alpheratz[MAXPXX];
+	double bungula[MAXPXX];
+	double acamar[MAXPXX];
+	double denebola[MAXPXX];
+	double zosma[MAXPXX];
+	double alphard[MAXPXX];
+	double aldebaran[MAXPXX];
+	
+	double alcyone[MAXPXX];
+	double algorab[MAXPXX];
+	double alkaid[MAXPXX];
+	double deneb_algedi[MAXPXX];
+	double capella[MAXPXX];
 };
 
 #define E_INIT 0
@@ -239,7 +275,7 @@ void ecst_init(double *planet[], double *sol_eclipse);
 void house_idx(struct cdata *cdata, struct ui *ui, int h);
 void planet_init(double *planet[], int cur_chart, struct pxx **pxx);
 void zxx_init(int *zodiac[]);
-void pxx_init(struct cdata *cdata, struct pxx *pxx, double **planet);
+void pxx_init(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet);
 void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
 // chronos.c
 struct tm;
