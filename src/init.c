@@ -47,7 +47,7 @@ void house_idx(struct cdata *cdata, struct ui *ui, int h)
 
 void planet_init(double *planet[], int cc, struct pxx **pxx)
 {
-	double *new_planet[] = {
+	double *new[] = {
 		pxx[cc]->dsun, pxx[cc]->dmoon,
 		pxx[cc]->dmerc, pxx[cc]->dven,
 		pxx[cc]->dmars, pxx[cc]->djup,
@@ -59,8 +59,26 @@ void planet_init(double *planet[], int cc, struct pxx **pxx)
 		pxx[cc]->dfor, pxx[cc]->ddai,
 		pxx[cc]->dnec, pxx[cc]->deros,
 		pxx[cc]->dcou, pxx[cc]->dvic,
-		pxx[cc]->dnem };
-	memcpy(planet, new_planet, sizeof(new_planet));
+		pxx[cc]->dnem,
+		
+		pxx[cc]->spica, pxx[cc]->vega,
+		pxx[cc]->formalhaut, pxx[cc]->deneb,
+		pxx[cc]->alphecca, pxx[cc]->regulus,
+		pxx[cc]->arcturus, pxx[cc]->altair,
+		pxx[cc]->antares, pxx[cc]->rigel,
+		pxx[cc]->alnilam, pxx[cc]->menkalinan,
+		pxx[cc]->rukbat, pxx[cc]->algol,
+		pxx[cc]->sirius, pxx[cc]->pollux,
+		pxx[cc]->zubeneshamali, pxx[cc]->castor,
+		pxx[cc]->bellatrix, pxx[cc]->procyon,
+		pxx[cc]->betelgeuse, pxx[cc]->alpheratz,
+		pxx[cc]->bungula, pxx[cc]->acamar,
+		pxx[cc]->denebola, pxx[cc]->zosma,
+		pxx[cc]->alphard, pxx[cc]->aldebaran,
+		pxx[cc]->alcyone, pxx[cc]->algorab,
+		pxx[cc]->alkaid, pxx[cc]->deneb_algedi, 
+		pxx[cc]->capella };
+	memcpy(planet, new, sizeof(new));
 }
 
 void zxx_init(int *zodiac[])
@@ -158,9 +176,12 @@ static void sep_deg_min(double **planet)
 		planet[ipl][DEGREE] = (int)planet[ipl][LONG] % 30;
 		planet[ipl][MIN] = (int)((planet[ipl][LONG] - (int)planet[ipl][LONG]) * 60);
 		
-		planet[ipl][DOD_SIGN] = (int)planet[ipl][DOD] / 30;
-		planet[ipl][DOD_DEGREE] = (int)planet[ipl][DOD] % 30;
-		planet[ipl][DOD_MIN] = (int)((planet[ipl][DOD] - (int)planet[ipl][DOD]) * 60);
+		if (ipl < 17)
+		{
+			planet[ipl][DOD_SIGN] = (int)planet[ipl][DOD] / 30;
+			planet[ipl][DOD_DEGREE] = (int)planet[ipl][DOD] % 30;
+			planet[ipl][DOD_MIN] = (int)((planet[ipl][DOD] - (int)planet[ipl][DOD]) * 60);
+		}
 		
 		if (ipl <= SE_PLUTO)
 		{
@@ -211,7 +232,7 @@ void twelfth_part(double **planet)
 	}
 }
 
-void pxx_init(struct cdata *cdata, struct pxx *pxx, double **planet)
+void pxx_init(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet)
 {
 	int iflag = SEFLG_SWIEPH | SEFLG_SPEED;
 	int ipl, iret;
@@ -236,6 +257,18 @@ void pxx_init(struct cdata *cdata, struct pxx *pxx, double **planet)
 		planet[ipl][LONG_S] = xx[LONG_S];
 		planet[ipl][LAT_S] = xx[LAT_S];
 		planet[ipl][DIST_S] = xx[DIST_S];
+	}
+	
+	for (int i = PLLIM; i < SPXXMAX; ++i)
+	{
+		char sn[128];
+		snprintf(sn, sizeof sn, "%s", ui->sym.pl_sym[i]);
+		
+		iret = swe_fixstar2_ut(sn, cdata->jd_ut, SEFLG_SWIEPH, xx, serr);
+		if (iret < 0)
+			ERR_EXIT("ERR: swe_fixstar2_ut failure");
+		
+		planet[i][LONG] = xx[0];
 	}
 	
 	// turn mean node into south node
@@ -270,7 +303,7 @@ void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pla
 	set_timezone(cdata->timezone);
 	
 	house_idx(cdata, ui, cdata->hsys);
-	pxx_init(cdata, pxx, planet);
+	pxx_init(cdata, pxx, ui, planet);
 	draw_chart(ui->main_win, cdata, pxx, ui, planet);
 	cc_data(ui->main_win, cdata, ui);
 	

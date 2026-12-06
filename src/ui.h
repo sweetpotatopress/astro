@@ -24,6 +24,7 @@
 #define TRANSIT 2
 #define SYNASTRY 3
 #define TWELFTH 4
+#define FIXED 5
 
 #define LWINY 40
 #define LWINX 33
@@ -113,13 +114,13 @@ struct zxx {
 	int ipis[MAXZXX];
 };
 
-#define PL_SYM_MAX 17
+#define PL_SYM_MAX SPXXMAX
 #define ZO_SYM_MAX 12
 #define MOON_MAX 8
 #define MONTH_MAX 13
 #define WEEK_MAX 7
 #define HNAME_MAX 12
-#define ONAME_MAX 3
+#define ONAME_MAX 4
 
 #define CANCEL -1
 
@@ -177,7 +178,7 @@ struct ui {
 	int ar; // angle radius
 	int sign_elem[12];
 	int hsys[11];
-	int outer[3];
+	int outer[ONAME_MAX];
 	struct ui_sym sym;
 	WINDOW *pad;
 	
