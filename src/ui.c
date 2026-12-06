@@ -288,6 +288,27 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 	}
 }
 
+void cp_struct(struct cdata *dst, struct cdata *src)
+{
+	dst->sec = src->sec;
+	dst->min = src->min;
+	dst->hour = src->hour;
+	dst->mday = src->mday;
+	dst->mon = src->mon;
+	dst->year = src->year;
+	dst->isdst = src->isdst;
+	dst->wday = src->wday;
+	dst->dlat = src->dlat;
+	dst->dlon = src->dlon;
+	dst->gflag = src->gflag;
+	dst->dt = src->dt;
+	dst->lt = src->lt;
+	snprintf(dst->state, MAXBUF, "%s", src->state);
+	snprintf(dst->country, MAXBUF, "%s", src->country);
+	snprintf(dst->timezone, MAXBUF, "%s", src->timezone);
+	snprintf(dst->chart_name, MAXBUF, "%s", src->chart_name);
+}
+
 void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	if (cdata[ui->cc]->owf >= TRANSIT)
@@ -308,6 +329,9 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		if (tmp == SYNASTRY)
 			set_timezone(cdata[chart]->timezone);
 		
+		if (ui->cc != chart)
+			cp_struct(cdata[chart], cdata[ui->cc]);
+			
 		planet_init(planet, chart, pxx);
 		pxx_init(cdata[chart], pxx[chart], ui, planet);
 		wheel_init(ui->main_win, ui, 0, 9, 0);
