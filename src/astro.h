@@ -300,6 +300,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 void wheel_cycx(struct ui *ui);
 void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao);
 void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, bool x);
+void cp_struct(struct cdata *dst, struct cdata *src);
 void status_bar(struct ui *ui, int c, char *str);
 void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
