@@ -312,7 +312,6 @@ void cp_struct(struct cdata *dst, struct cdata *src)
 
 void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	wheel_cycx(ui);
 	if (cdata[ui->cc]->owf >= TRANSIT)
 	{
 		int tmp = cdata[ui->cc]->owf;
@@ -343,12 +342,14 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 			cc_data(ui->main_win, cdata[chart], ui);
 						
 		cdata[ui->cc]->owf = tmp;
+		wheel_cycx(ui);
 		wnoutrefresh(ui->main_win);
 	}
 	else if (ui->rf == TRUE)
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	else
 	{
+		wheel_cycx(ui);
 		wheel_init(ui->main_win, ui, 0, 0, 0);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	}
