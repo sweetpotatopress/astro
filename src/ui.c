@@ -174,7 +174,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			cdata_clear(cdata[ui->cc]);
 			ecst_init(planet, cdata[ui->cc]->se);
 			planet_init(planet, ui->cc, pxx);
-			config_init(cdata[ui->cc], ui);
+			config_init(cdata[ui->cc], ui, planet);
 			set_localtime(cdata[ui->cc]);
 			wheel_cycx(ui);
 			wheel_init(ui->main_win, ui, 0, 0, 0);
@@ -196,7 +196,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			solar_return(cdata[ui->cc], pxx[ui->cc]);
 			break;
 		case 'c':
-			config_menu(cdata[ui->cc], ui);
+			config_menu(cdata[ui->cc], ui, planet);
 			break;
 		case 'h':
 			if((ch = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys))) != CANCEL)

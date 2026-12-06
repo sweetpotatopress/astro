@@ -54,6 +54,8 @@ static void btf(FIELD **field, char **buffer)
 {
 	for (int i = C_TIMEZONE; i < C_ASP; ++i)
 	{
+		if (i == C_FIXED)
+			++i;
 		set_field_buffer(field[i], 0, buffer[i]);
 	}
 }
@@ -65,6 +67,8 @@ static void ftb(struct ui *ui, FIELD **field, char **buffer)
 	
 	for (int i = C_TIMEZONE; i < C_ASP; ++i)
 	{
+		if (i == C_FIXED)
+			++i;
 		const char *v = field_buffer(field[i], 0);
 		
 		snprintf(buffer[i], MAXBUF, "%s", v);
@@ -74,12 +78,25 @@ static void ftb(struct ui *ui, FIELD **field, char **buffer)
 	}
 	snprintf(buffer[C_HSYS], MAXBUF, "%d", ui->conf_hsys);
 }
+
+void planet_defaults(double **planet, char *buf)
+{
+	for (int i = 0; i < SPXXMAX; ++i)
+	{
+		if (buf[i] == '1')
+			planet[i][DRAWF] = TRUE;
+		if (buf[i] == '0')
+			planet[i][DRAWF] = FALSE;
+	}
+}
 	
-static void config_set(struct cdata *cdata, struct ui *ui, char **buffer)
+static void config_set(struct cdata *cdata, struct ui *ui, double **planet, char **buffer)
 {
 	set_timezone(buffer[C_TIMEZONE]);
 	memcpy(cdata->timezone, buffer[C_TIMEZONE], strlen(buffer[C_TIMEZONE]) + 1);
 	memcpy(ui->conf_timezone, buffer[C_TIMEZONE], strlen(buffer[C_TIMEZONE]) + 1);
+	
+	planet_defaults(planet, buffer[C_FIXED]);
 	
 	char *endptr = NULL;
 	double dret;
@@ -123,12 +140,7 @@ static void config_set(struct cdata *cdata, struct ui *ui, char **buffer)
 	errno = 0;
 }
 
-void planet_defaults(double **planet)
-{
-}
-	
-
-void config_init(struct cdata *cdata, struct ui *ui)
+void config_init(struct cdata *cdata, struct ui *ui, double **planet)
 {
 	char path[MAXPATH] = {0};
 	path_check(path, "config");
@@ -139,13 +151,13 @@ void config_init(struct cdata *cdata, struct ui *ui)
 	for (int i = C_TIMEZONE; i < C_NULL; ++i)
 		buffer[i] = ecalloc(MAXBUF ,sizeof *buffer[i]);
 	config_parse(buffer);
-	config_set(cdata, ui, buffer);
+	config_set(cdata, ui, planet, buffer);
 	for (int i = C_TIMEZONE; i < C_NULL; ++i)
 		free(buffer[i]);
 	free(buffer);
 }
 
-static void config_write(struct cdata *cdata, struct ui *ui)
+static void config_write(struct cdata *cdata, struct ui *ui, char *buffer)
 {
 	char config_path[MAXPATH] = {0};
 	path_check(config_path, "config");
@@ -154,11 +166,12 @@ static void config_write(struct cdata *cdata, struct ui *ui)
 	if (!ifp)
 		ERR_EXIT("ERR: set_current ifp");
 		
-	fprintf(ifp, "%s\n%f\n%f\n%d\n%d\n%d\n",
+	fprintf(ifp, "%s\n%f\n%f\n%d\n%s\n%d\n%d\n",
 		cdata->timezone,
 		cdata->dlat,
 		cdata->dlon,
 		ui->conf_hsys,
+		buffer,
 		ui->aspect_trig,
 		ui->lht);
 		
@@ -232,7 +245,7 @@ struct side {
 	WINDOW *win, *sub;
 };
 
-static void rebuild(struct side *s)
+static void rebuild(struct side *s, char *head)
 {
 	if (s->menu)
 	{
@@ -254,50 +267,74 @@ static void rebuild(struct side *s)
 	set_menu_sub(s->menu, s->sub);
 	set_menu_format(s->menu, 20, 1);
 	set_menu_mark(s->menu, "> ");
+	mvwprintw(s->win, 1, 1, "%s", head);
+	mvwhline(s->win, 2, 1, ACS_HLINE, 18);
 	post_menu(s->menu);
 	
 	wrefresh(s->win);
 }
 
-static void fixed_star_choose(struct ui *ui)
+static void fixed_star_choose(struct ui *ui, double **planet, char *buffer)
 {
 	struct side left = {0}, right = {0};
 	int a = 0;
 	
+	int header = 4;
 	int win_h = 20;
 	int win_w = 20;
 	
-	int y = (LINES - win_h) / 2;
-	int x = (COLS - (win_w * 2 + 2)) / 2;
+	int y = (LINES - win_h) - CWINY;
+	int x = (COLS - win_w * 2);
+	
+	char *lhead = "active";
+	char *rhead = "inactive";
+	
+	for (int i = 0; i < PLLIM; ++i)
+		buffer[i] = '1';
 	
 	for (int i = PLLIM; i < SPXXMAX; ++i)
-		right.names[right.count++] = ui->sym.pl_sym[i];
+	{
+		if (planet[i][DRAWF] == FALSE)
+		{
+			buffer[i] = '0';
+			right.names[right.count++] = ui->sym.pl_sym[i];
+		}
+		else
+		{
+			buffer[i] = '1';
+			left.names[left.count++] = ui->sym.pl_sym[i];
+		}
+	}
 	
 	right.win = newwin(win_h, win_w, y, x+ win_w);
 	left.win = newwin(win_h, win_w, y, x);
 	
-	right.sub = derwin(right.win, win_h - 2, win_w - 2, 1, 1);
-	left.sub = derwin(left.win, win_h -2, win_w - 2, 1, 1);
+	right.sub = derwin(right.win, win_h - header, win_w - 2, 3, 1);
+	left.sub = derwin(left.win, win_h - header, win_w - 2, 3, 1);
 	
-	rebuild(&right);
-	rebuild(&left);
+	rebuild(&right, rhead);
+	rebuild(&left, lhead);
 	
 	int ch;
-	while ((ch = wgetch(ui->main_win)) != 'q')
+	int done = FALSE;
+	while (done != TRUE && (ch = wgetch(ui->main_win)))
 	{
 		struct side *src = a ? &right : &left;
 		struct side *dst = a ? &left : &right;
 		
 		switch(ch)
 		{
-			case '\t':
+			case 'h': case 'l': case KEY_LEFT: case KEY_RIGHT:
 				a = !a;
+				src = a ? &right : &left;
+				pos_menu_cursor(src->menu);
+				wrefresh(src->win);
 				break;
-			case 'k':
+			case 'k': case KEY_UP:
 				menu_driver(src->menu, REQ_UP_ITEM);
 				wrefresh(src->win);
 				break;
-			case 'j':
+			case 'j': case KEY_DOWN:
 				menu_driver(src->menu, REQ_DOWN_ITEM);
 				wrefresh(src->win);
 				break;
@@ -307,18 +344,42 @@ static void fixed_star_choose(struct ui *ui)
 				
 				if (item && dst->count < FSLIM)
 				{
-					int idx = item_index(item);
-					dst->names[dst->count++] = item_name(item);
+					const char *name = item_name(item);
+					int pidx = -1;
 					
-					for (int i = idx; i < src->count -1; i++)
+				for (int i = PLLIM; i < SPXXMAX; ++i)
+					{
+						if (strcmp(name, ui->sym.pl_sym[i]) == 0)
+						{
+							pidx = i;
+							break;
+						}
+					}
+					if (pidx >= 0)
+						buffer[pidx] = (dst == &right) ? '0' : '1';
+						
+					dst->names[dst->count++] = name;
+					
+					for (int i = item_index(item); i < src->count -1; i++)
 						src->names[i] = src->names[i+1];
 					
+					int oidx = item_index(item);
 					src->count--;
-					rebuild(src);
-					rebuild(dst);
+					rebuild(src, (src == &right) ? rhead : lhead);
+					rebuild(dst, (dst == &right) ? rhead : lhead);
+					if (src->count > 0)
+					{
+						int nidx = oidx < src->count ? oidx : src->count - 1;
+						set_current_item(src->menu, src->items[nidx]);
+						pos_menu_cursor(src->menu);
+						wrefresh(src->win);
+					}
 				}
 				break;
 			}
+			case 'q': case 27: case '\n':
+				done = TRUE;
+				break;
 		}
 	}
 	
@@ -332,13 +393,17 @@ static void fixed_star_choose(struct ui *ui)
 	for (int i = 0; right.items[i]; i++)
 		free_item(right.items[i]);
 		
+	werase(left.win);
+	werase(right.win);
+	wrefresh(left.win);
+	wrefresh(right.win);
 	delwin(left.sub);
 	delwin(right.sub);
 	delwin(left.win);
 	delwin(right.win);
 }
 	
-void config_menu(struct cdata *cdata, struct ui *ui)
+void config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 {
 	FIELD *field[C_MAX] = { NULL };
 	FORM *form = NULL;
@@ -347,7 +412,7 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 	char **buffer = ecalloc(C_NULL, sizeof *buffer);
 	for (int i = C_TIMEZONE; i < C_NULL; ++i)
 		buffer[i] = ecalloc(MAXBUF ,sizeof *buffer[i]);
-	
+		
 	ui->config_win = newwin(CWINY, CWINX, CWIN_Y, CWIN_X);
 	ui->config_subwin = derwin(ui->config_win, CWINY-4, CWINX-2, 3, 1);
 	
@@ -413,7 +478,8 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 	set_field_buffer(field[C_FIXED], 0, "[ choose ]");
 	print_house(field, cdata, ui);
 
-	set_current_field(form, field[C_ASP]);
+	set_current_field(form, field[C_HSYS]);
+	set_field_back(field[C_HSYS], COLOR_PAIR (M_COLOR) | A_REVERSE);
 	pos_form_cursor(form);
 
 	wrefresh(ui->config_win);
@@ -443,7 +509,11 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 				}
 				else if (current_field(form) == field[C_FIXED])
 				{
-					fixed_star_choose(ui);
+					fixed_star_choose(ui, planet, buffer[C_FIXED]);
+					set_current_field(form, field[C_FIXED]);
+					pos_form_cursor(form);
+					wrefresh(ui->main_win);
+					wrefresh(ui->config_win);
 				}
 	
 				break;
@@ -512,8 +582,9 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 		form_driver(form, REQ_VALIDATION);
 	}
 	ftb(ui, field, buffer);
-	config_set(cdata, ui, buffer);
-	config_write(cdata, ui);
+	config_set(cdata, ui, planet, buffer);
+	
+	config_write(cdata, ui, buffer[C_FIXED]);
 	
 	cleanup:
 	unpost_form(form);
