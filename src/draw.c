@@ -105,12 +105,12 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	{
 		double max_change = 0.0;
 		
-		for (int i = 0; i < max_count[PP_D_MAX]; ++i)
+		for (int i = max_count[PP_LOW]; i < max_count[PP_D_MAX]; ++i)
 		{
 			double current = adjusted_pos[i];
 			double degree_offset = 0.0;
 			
-			for (int j = 0; j < max_count[PP_D_MAX]; ++j)
+			for (int j = max_count[PP_LOW]; j < max_count[PP_D_MAX]; ++j)
 			{
 				if (i != j)
 				{
