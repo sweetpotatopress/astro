@@ -62,7 +62,7 @@
 #define MAXPXX 26
 
 #define SPXXMAX 23 + 33 // struct member count
-#define PLLIM 24
+#define PLLIM 23
 #define FSLIM 34
 struct pxx {
 	double dsun[MAXPXX];
