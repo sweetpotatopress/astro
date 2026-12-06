@@ -168,10 +168,14 @@ int main(int argc, char *argv[])
 	}
 		
 	double *planet[SPXXMAX];
-	planet_init(planet, ui->cc, pxx);
 	
 	for (int i = 0; i < DATAMAX; ++i)
 	{
+		for (int c = 0; c < SPXXMAX; ++c)
+		{
+			planet_init(planet, i, pxx);
+			planet[c][DRAWF] = TRUE;
+		}
 		cdata[i]->owf = SINGLE;
 		cdata[i]->hsys = 'W';
 		set_localtime(cdata[i]);
@@ -181,6 +185,7 @@ int main(int argc, char *argv[])
 		cdata[i]->gflag = SE_GREG_CAL;
 	}
 	
+	planet_init(planet, ui->cc, pxx);
 	wheel_init(ui->main_win, ui, 0, 0, 0);
 	new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	doupdate();

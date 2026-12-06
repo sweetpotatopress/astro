@@ -123,6 +123,11 @@ static void config_set(struct cdata *cdata, struct ui *ui, char **buffer)
 	errno = 0;
 }
 
+void planet_defaults(double **planet)
+{
+}
+	
+
 void config_init(struct cdata *cdata, struct ui *ui)
 {
 	char path[MAXPATH] = {0};
@@ -180,7 +185,7 @@ static void field_label(struct ui *ui)
 		"latitude",
 		"longitude",
 		"house sys",
-		"fix stars",
+		"fixed stars",
 		"aspect",
 		"size",
 		NULL };
@@ -247,7 +252,7 @@ static void rebuild(struct side *s)
 	s->menu = new_menu(s->items);
 	set_menu_win(s->menu, s->win);
 	set_menu_sub(s->menu, s->sub);
-	set_menu_format(s->menu, 20-2, 1);
+	set_menu_format(s->menu, 20, 1);
 	set_menu_mark(s->menu, "> ");
 	post_menu(s->menu);
 	
@@ -266,16 +271,16 @@ static void fixed_star_choose(struct ui *ui)
 	int x = (COLS - (win_w * 2 + 2)) / 2;
 	
 	for (int i = PLLIM; i < SPXXMAX; ++i)
-		left.names[left.count++] = ui->sym.pl_sym[i];
+		right.names[right.count++] = ui->sym.pl_sym[i];
 	
+	right.win = newwin(win_h, win_w, y, x+ win_w);
 	left.win = newwin(win_h, win_w, y, x);
-	right.win = newwin(win_h, win_w, y, x+ win_w + 2);
 	
-	left.sub = derwin(left.win, win_h -2, win_w - 2, 1, 1);
 	right.sub = derwin(right.win, win_h - 2, win_w - 2, 1, 1);
+	left.sub = derwin(left.win, win_h -2, win_w - 2, 1, 1);
 	
-	rebuild(&left);
 	rebuild(&right);
+	rebuild(&left);
 	
 	int ch;
 	while ((ch = wgetch(ui->main_win)) != 'q')
@@ -380,7 +385,6 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 	sy+= 2;
 	
 	field[C_FIXED] = new_field(1, 11, sy, sx, 0, 0);
-	set_field_buffer(field[C_FIXED], 0, "[ choose ]");
 	field_opts_off(field[C_FIXED], O_EDIT);
 	sy+= 2;
 	
@@ -406,6 +410,7 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 	config_parse(buffer);
 	btf(field, buffer);
 	
+	set_field_buffer(field[C_FIXED], 0, "[ choose ]");
 	print_house(field, cdata, ui);
 
 	set_current_field(form, field[C_ASP]);

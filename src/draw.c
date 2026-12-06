@@ -90,7 +90,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	const double convergence_thresh = 0.1;
 	const double str_base = 4.0;
 
-	int max_count[5];
+	int max_count[5] = {0};
 	pp_counts(cdata, max_count);
 	
 	const char **symbol = ui->sym.pl_sym; 
@@ -99,7 +99,9 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	double adjusted_pos[SPXXMAX] = {0};
 	
 	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
+	{
 		adjusted_pos[i] = planet[i][ld];
+	}
 		
 	for (int iter = 0; iter < iter_count; ++iter)
 	{
@@ -107,11 +109,15 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		
 		for (int i = max_count[PP_LOW]; i < max_count[PP_D_MAX]; ++i)
 		{
+			while (planet[i][DRAWF] == FALSE)
+				i++;
 			double current = adjusted_pos[i];
 			double degree_offset = 0.0;
 			
 			for (int j = max_count[PP_LOW]; j < max_count[PP_D_MAX]; ++j)
 			{
+				while (planet[j][DRAWF] == FALSE)
+					j++;
 				if (i != j)
 				{
 					double signed_distance = adjusted_pos[j] - current;
@@ -178,22 +184,25 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		planet[i][PL_X] = x_in;
 		planet[i][PL_Y] = y_in;
 		
-		degree_color(win, cdata, ui, y-1, deg_x-2, i, planet);
-		mvwaddstr(win, y, pl_x, symbol[i]);
-		
-		if (i <= SE_PLUTO && cdata->owf < TRANSIT && !ui->aspect_trig)
-			mvwaddch(win, y_in_m, x_in_m, '+');
-	
-		if (cdata->owf <= SYNASTRY)
+		if (planet[i][DRAWF] == TRUE)
 		{
-			if (planet[i][RETRO] > 0 && i != SE_TRUE_NODE)
-				string_color(win, y, pl_x-1, "r", FIRE);
-				
-			if ((int)planet[i][STATION] == STATION_R)
-				string_color(win, y, pl_x-2, "sr", EARTH);
-				
-			else if ((int)planet[i][STATION] == STATION_D)
-				string_color(win, y, pl_x-2, "sd", EARTH);
+			degree_color(win, cdata, ui, y-1, deg_x-2, i, planet);
+			mvwaddstr(win, y, pl_x, symbol[i]);
+			
+			if (i <= SE_PLUTO && cdata->owf < TRANSIT && !ui->aspect_trig)
+				mvwaddch(win, y_in_m, x_in_m, '+');
+		
+			if (cdata->owf <= SYNASTRY)
+			{
+				if (planet[i][RETRO] > 0 && i != SE_TRUE_NODE)
+					string_color(win, y, pl_x-1, "r", FIRE);
+					
+				if ((int)planet[i][STATION] == STATION_R)
+					string_color(win, y, pl_x-2, "sr", EARTH);
+					
+				else if ((int)planet[i][STATION] == STATION_D)
+					string_color(win, y, pl_x-2, "sd", EARTH);
+			}
 		}
 	}
 }
