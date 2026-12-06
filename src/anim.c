@@ -203,7 +203,7 @@ static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doub
 	getch();
 	
 	set_localtime(cdata[OUTERWHEEL]);
-	config_init(cdata[OUTERWHEEL], ui);
+	config_init(cdata[OUTERWHEEL], ui, planet);
 	ecst_init(planet, cdata[OUTERWHEEL]->se);
 }
 
@@ -212,7 +212,7 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	animate_chart(cdata, pxx, ui, planet, zodiac);
 	
 	set_localtime(cdata[OUTERWHEEL]);
-	config_init(cdata[OUTERWHEEL], ui);
+	config_init(cdata[OUTERWHEEL], ui, planet);
 	ecst_init(planet, cdata[OUTERWHEEL]->se);
 }
 

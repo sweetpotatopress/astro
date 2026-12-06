@@ -234,8 +234,8 @@ char *xstrdup(const char *s);
 char *xstrtok(char *s, const char *delim);
 void norm360(double *n);
 // conf.c
-void config_init(struct cdata *cdata, struct ui *ui);
-void config_menu(struct cdata *cdata, struct ui *ui);
+void config_init(struct cdata *cdata, struct ui *ui, double **planet);
+void config_menu(struct cdata *cdata, struct ui *ui, double **planet);
 // indat.c
 void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 // search.c 

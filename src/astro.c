@@ -179,7 +179,7 @@ int main(int argc, char *argv[])
 		cdata[i]->owf = SINGLE;
 		cdata[i]->hsys = 'W';
 		set_localtime(cdata[i]);
-		config_init(cdata[i], ui);
+		config_init(cdata[i], ui, planet);
 		ecst_init(planet, cdata[i]->se);
 		cdata[i]->dt = FALSE;
 		cdata[i]->gflag = SE_GREG_CAL;
