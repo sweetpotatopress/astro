@@ -259,6 +259,7 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 			ui->cx = (ui->radius + 45);
 			if (toty > 50)
 			{
+				wheel_cycx(ui);
 				wheel_init(ui->main_win, ui, 7, 0, 0);
 				ui->cx = (ui->radius + 40);
 			}
@@ -311,6 +312,7 @@ void cp_struct(struct cdata *dst, struct cdata *src)
 
 void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
+	wheel_cycx(ui);
 	if (cdata[ui->cc]->owf >= TRANSIT)
 	{
 		int tmp = cdata[ui->cc]->owf;
@@ -347,10 +349,14 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	else
 	{
-		wheel_cycx(ui);
 		wheel_init(ui->main_win, ui, 0, 0, 0);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	}
+	if (ui->right_trig == TRUE)
+		top_panel(ui->right_panel);
+	if (ui->left_trig == TRUE)
+		top_panel(ui->left_panel);
+	update_panels();
 }
 
 int item_menu(char *head, const char **name, int *num, int count)
