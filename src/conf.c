@@ -52,10 +52,8 @@ static void config_parse(char **buffer)
 
 static void btf(FIELD **field, char **buffer)
 {
-	for (int i = C_TIMEZONE; i < C_ASP; ++i)
+	for (int i = C_TIMEZONE; i < C_FIXED; ++i)
 	{
-		if (i == C_FIXED)
-			++i;
 		set_field_buffer(field[i], 0, buffer[i]);
 	}
 }
@@ -65,10 +63,8 @@ static void ftb(struct ui *ui, FIELD **field, char **buffer)
 	snprintf(buffer[C_ASP], MAXBUF, "%d", ui->aspect_trig);
 	snprintf(buffer[C_SIZE], MAXBUF, "%d", ui->lht);
 	
-	for (int i = C_TIMEZONE; i < C_ASP; ++i)
+	for (int i = C_TIMEZONE; i < C_FIXED; ++i)
 	{
-		if (i == C_FIXED)
-			++i;
 		const char *v = field_buffer(field[i], 0);
 		
 		snprintf(buffer[i], MAXBUF, "%s", v);
