@@ -59,9 +59,10 @@
 #define DOD_SIGN 23
 #define DOD_DEGREE 24
 #define DOD_MIN 25
-#define MAXPXX 26
+#define DRAWF 26
+#define MAXPXX 27
 
-#define SPXXMAX 23 + 33 // struct member count
+#define SPXXMAX (23 + 33) // struct member count
 #define PLLIM 23
 #define FSLIM 34
 struct pxx {
