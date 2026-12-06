@@ -25,9 +25,10 @@
 #define C_LATITUDE 1
 #define C_LONGITUDE 2
 #define C_HSYS 3
-#define C_ASP 4
-#define C_SIZE 5
-#define C_NULL 6
+#define C_FIXED 4
+#define C_ASP 5
+#define C_SIZE 6
+#define C_NULL 7
 #define C_MAX C_NULL+1
 
 static void config_parse(char **buffer)
@@ -179,6 +180,7 @@ static void field_label(struct ui *ui)
 		"latitude",
 		"longitude",
 		"house sys",
+		"fix stars",
 		"aspect",
 		"size",
 		NULL };
@@ -215,6 +217,120 @@ static void print_house(FIELD **field, struct cdata *cdata, struct ui *ui)
 	wattron(ui->config_win, A_UNDERLINE);
 	mvwprintw(ui->config_win, 9, 26, "%s", ui->sym.hname[cdata->hidx]);
 	wattroff(ui->config_win, A_UNDERLINE);
+}
+
+struct side {
+	const char *names[FSLIM];
+	int count;
+	ITEM *items[FSLIM+1];
+	MENU *menu;
+	WINDOW *win, *sub;
+};
+
+static void rebuild(struct side *s)
+{
+	if (s->menu)
+	{
+		unpost_menu(s->menu);
+		free_menu(s->menu);
+		for (int i = 0; s->items[i]; i++)
+			free_item(s->items[i]);
+	}
+	
+	for (int i = 0; i < s->count; i++)
+		s->items[i] = new_item(s->names[i], "");
+	s->items[s->count] = NULL;
+	
+	werase(s->win);
+	box(s->win, 0, 0);
+
+	s->menu = new_menu(s->items);
+	set_menu_win(s->menu, s->win);
+	set_menu_sub(s->menu, s->sub);
+	set_menu_format(s->menu, 20-2, 1);
+	set_menu_mark(s->menu, "> ");
+	post_menu(s->menu);
+	
+	wrefresh(s->win);
+}
+
+static void fixed_star_choose(struct ui *ui)
+{
+	struct side left = {0}, right = {0};
+	int a = 0;
+	
+	int win_h = 20;
+	int win_w = 20;
+	
+	int y = (LINES - win_h) / 2;
+	int x = (COLS - (win_w * 2 + 2)) / 2;
+	
+	for (int i = PLLIM; i < SPXXMAX; ++i)
+		left.names[left.count++] = ui->sym.pl_sym[i];
+	
+	left.win = newwin(win_h, win_w, y, x);
+	right.win = newwin(win_h, win_w, y, x+ win_w + 2);
+	
+	left.sub = derwin(left.win, win_h -2, win_w - 2, 1, 1);
+	right.sub = derwin(right.win, win_h - 2, win_w - 2, 1, 1);
+	
+	rebuild(&left);
+	rebuild(&right);
+	
+	int ch;
+	while ((ch = wgetch(ui->main_win)) != 'q')
+	{
+		struct side *src = a ? &right : &left;
+		struct side *dst = a ? &left : &right;
+		
+		switch(ch)
+		{
+			case '\t':
+				a = !a;
+				break;
+			case 'k':
+				menu_driver(src->menu, REQ_UP_ITEM);
+				wrefresh(src->win);
+				break;
+			case 'j':
+				menu_driver(src->menu, REQ_DOWN_ITEM);
+				wrefresh(src->win);
+				break;
+			case ' ':
+			{
+				ITEM *item = current_item(src->menu);
+				
+				if (item && dst->count < FSLIM)
+				{
+					int idx = item_index(item);
+					dst->names[dst->count++] = item_name(item);
+					
+					for (int i = idx; i < src->count -1; i++)
+						src->names[i] = src->names[i+1];
+					
+					src->count--;
+					rebuild(src);
+					rebuild(dst);
+				}
+				break;
+			}
+		}
+	}
+	
+	unpost_menu(left.menu);
+	unpost_menu(right.menu);
+	free_menu(left.menu);
+	free_menu(right.menu);
+	
+	for (int i = 0; left.items[i]; i++)
+		free_item(left.items[i]);
+	for (int i = 0; right.items[i]; i++)
+		free_item(right.items[i]);
+		
+	delwin(left.sub);
+	delwin(right.sub);
+	delwin(left.win);
+	delwin(right.win);
 }
 	
 void config_menu(struct cdata *cdata, struct ui *ui)
@@ -261,6 +377,11 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 	
 	field[C_HSYS] = new_field(1, 11, sy, sx, 0, 0);
 	field_opts_off(field[C_HSYS], O_EDIT);
+	sy+= 2;
+	
+	field[C_FIXED] = new_field(1, 11, sy, sx, 0, 0);
+	set_field_buffer(field[C_FIXED], 0, "[ choose ]");
+	field_opts_off(field[C_FIXED], O_EDIT);
 	sy+= 2;
 	
 	field[C_ASP] = new_field(1, 3, sy, sx, 0, 0);
@@ -315,6 +436,11 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 					ui->conf_hsys = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys));
 					print_house(field, cdata, ui);
 				}
+				else if (current_field(form) == field[C_FIXED])
+				{
+					fixed_star_choose(ui);
+				}
+	
 				break;
 			case 9:
 				set_current(field, cdata);
@@ -356,9 +482,20 @@ void config_menu(struct cdata *cdata, struct ui *ui)
 				break;
 		}
 		if (current_field(form) == field[C_HSYS])
+		{
 			set_field_back(field[C_HSYS], COLOR_PAIR (M_COLOR) | A_REVERSE);
-		else
+			set_field_back(field[C_FIXED], COLOR_PAIR (M_COLOR));
+		}
+		else if (current_field(form) == field[C_FIXED])
+		{
+			set_field_back(field[C_FIXED], COLOR_PAIR (M_COLOR) | A_REVERSE);
 			set_field_back(field[C_HSYS], COLOR_PAIR (M_COLOR));
+		}
+		else
+		{
+			set_field_back(field[C_HSYS], COLOR_PAIR (M_COLOR));
+			set_field_back(field[C_FIXED], COLOR_PAIR (M_COLOR));
+		}
 	
 		pos_form_cursor(form);
 		box(ui->config_win, 0, 0);
