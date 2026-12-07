@@ -222,6 +222,12 @@ static void dodekatemoria(struct cdata **cdata, struct pxx **pxx, struct ui *ui,
 	doupdate();
 }
 
+static void antiscia(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+{
+	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	doupdate();
+}
+
 static void fixed_stars(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	wheel_arrange(cdata, pxx, ui, planet, zodiac);
@@ -268,6 +274,8 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	
 	else if (ret == FIXED)
 		fixed_stars(cdata, pxx, ui, planet, zodiac);
+	else if (ret == ANTISCIA || ret == CANTISCIA)
+		antiscia(cdata, pxx, ui, planet, zodiac);
 }
 
 static int daycount(int month, int year)

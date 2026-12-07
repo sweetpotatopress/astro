@@ -25,7 +25,9 @@
 #define TRANSIT 2
 #define SYNASTRY 3
 #define TWELFTH 4
-#define FIXED 5
+#define ANTISCIA 5
+#define CANTISCIA 6
+#define FIXED 7
 
 #define LWINY 40
 #define LWINX 33
@@ -121,7 +123,7 @@ struct zxx {
 #define MONTH_MAX 13
 #define WEEK_MAX 7
 #define HNAME_MAX 12
-#define ONAME_MAX 4
+#define ONAME_MAX 6
 
 #define CANCEL -1
 

@@ -44,6 +44,18 @@ void degree_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int y, int x,
 		deg = DOD_DEGREE;
 		min = DOD_MIN;
 	}
+	if (cdata->owf == ANTISCIA)
+	{
+		sign = (int)planet[count][ANT_SIGN];
+		deg = ANT_DEGREE;
+		min = ANT_MIN;
+	}
+	if (cdata->owf == CANTISCIA)
+	{
+		sign = (int)planet[count][CANT_SIGN];
+		deg = CANT_DEGREE;
+		min = CANT_MIN;
+	}
 	
 	wattron(win, COLOR_PAIR(ui->sign_elem[sign]));
 	mvwprintw(win, y, x, "%.0f*%02.0f",
@@ -67,7 +79,7 @@ static void pp_counts(struct cdata *cdata, int *max_count)
 		max_count[PP_D_MAX] = max_count[PP_PL_MAX];
 		max_count[PP_COUNT] = (cdata->hsys == 'N' || cdata->owf == TRANSIT) ? 12 : 16;
 		max_count[PP_LOW] = 0;
-		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH)
+		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH || cdata->owf == ANTISCIA || cdata->owf == CANTISCIA)
 		{
 			max_count[PP_D_MAX] = 17;
 			max_count[PP_COUNT] = 17;
@@ -95,7 +107,14 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	
 	const char **symbol = ui->sym.pl_sym; 
 	
-	int ld = (cdata->owf == TWELFTH) ? DOD : LONG;
+	int ld = LONG;
+	if (cdata->owf == TWELFTH)
+		ld = DOD;
+	else if (cdata->owf == ANTISCIA)
+		ld = ANT;
+	else if (cdata->owf == CANTISCIA)
+		ld = CANT;
+		
 	double adjusted_pos[SPXXMAX] = {0};
 	
 	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
@@ -153,7 +172,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
 	{
 		int radius = (i >= max_count[PP_PL_MAX]) ? ui->ar : ui->pr;
-		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH)
+		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH || cdata->owf == ANTISCIA || cdata->owf == CANTISCIA)
 			radius = ui->pr;
 			
 		int anchor = pxx->dasc[LONG];

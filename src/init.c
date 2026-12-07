@@ -181,6 +181,14 @@ static void sep_deg_min(double **planet)
 			planet[ipl][DOD_SIGN] = (int)planet[ipl][DOD] / 30;
 			planet[ipl][DOD_DEGREE] = (int)planet[ipl][DOD] % 30;
 			planet[ipl][DOD_MIN] = (int)((planet[ipl][DOD] - (int)planet[ipl][DOD]) * 60);
+			
+			planet[ipl][ANT_SIGN] = (int)planet[ipl][ANT] / 30;
+			planet[ipl][ANT_DEGREE] = (int)planet[ipl][ANT] % 30;
+			planet[ipl][ANT_MIN] = (int)((planet[ipl][ANT] - (int)planet[ipl][ANT]) * 60);
+			
+			planet[ipl][CANT_SIGN] = (int)planet[ipl][CANT] / 30;
+			planet[ipl][CANT_DEGREE] = (int)planet[ipl][CANT] % 30;
+			planet[ipl][CANT_MIN] = (int)((planet[ipl][CANT] - (int)planet[ipl][CANT]) * 60);
 		}
 		
 		if (ipl <= SE_PLUTO)
@@ -229,6 +237,20 @@ void twelfth_part(double **planet)
 		double sign_cusp = floor(planet[i][LONG] / 30) * 30; 
 		planet[i][DOD] = sign_cusp + (12 * dd);
 		norm360(&planet[i][DOD]);
+	}
+}
+
+void antiscia(double **planet)
+{
+	int c = 17;
+	for (int i = 0; i < c; ++i)
+	{
+		planet[i][ANT] = fmod(180.0 - planet[i][LONG], 360);
+		if (planet[i][ANT] < 0)
+			planet[i][ANT] += 360;
+		planet[i][CANT] = fmod(360.0 - planet[i][LONG], 360);
+		if (planet[i][CANT] < 0)
+			planet[i][CANT] += 360;
 	}
 }
 
@@ -286,6 +308,7 @@ void pxx_init(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 	sep_deg_min(planet);
 	
 	twelfth_part(planet);
+	antiscia(planet);
 
 	// moonphase
 	double elongation = pxx->dmoon[LONG] - pxx->dsun[LONG];
