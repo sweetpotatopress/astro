@@ -88,8 +88,11 @@ void planet_defaults(double **planet, char *buf)
 	
 static void config_set(struct cdata *cdata, struct ui *ui, double **planet, char **buffer)
 {
-	set_timezone(buffer[C_TIMEZONE]);
-	memcpy(cdata->timezone, buffer[C_TIMEZONE], strlen(buffer[C_TIMEZONE]) + 1);
+	if (cdata->df == FALSE)
+	{
+		set_timezone(buffer[C_TIMEZONE]);
+		memcpy(cdata->timezone, buffer[C_TIMEZONE], strlen(buffer[C_TIMEZONE]) + 1);
+	}
 	memcpy(ui->conf_timezone, buffer[C_TIMEZONE], strlen(buffer[C_TIMEZONE]) + 1);
 	
 	planet_defaults(planet, buffer[C_FIXED]);
@@ -102,16 +105,18 @@ static void config_set(struct cdata *cdata, struct ui *ui, double **planet, char
 	dret = strtod(buffer[C_LATITUDE], &endptr);
 	if (errno != ERANGE)
 	{
-		cdata->dlat = dret;
 		ui->conf_dlat = dret;
+		if (cdata->df == FALSE)
+			cdata->dlat = dret;
 	}
 	errno = 0;
 	
 	dret = strtod(buffer[C_LONGITUDE], &endptr);
 	if (errno != ERANGE)
 	{
-		cdata->dlon = dret;
 		ui->conf_dlon = dret;
+		if (cdata->df == FALSE)
+			cdata->dlon = dret;
 	}
 	errno = 0;
 	
@@ -120,8 +125,9 @@ static void config_set(struct cdata *cdata, struct ui *ui, double **planet, char
 	{
 		if (lret == 0)
 			lret = 87;
-		cdata->hsys = (int)lret;
 		ui->conf_hsys = (int)lret;
+		if (cdata->df == FALSE)
+			cdata->hsys = (int)lret;
 	}
 	errno = 0;
 	
@@ -153,7 +159,7 @@ void config_init(struct cdata *cdata, struct ui *ui, double **planet)
 	free(buffer);
 }
 
-static void config_write(struct cdata *cdata, struct ui *ui, char *buffer)
+static void config_write(struct cdata *cdata, struct ui *ui, char **buffer)
 {
 	char config_path[MAXPATH] = {0};
 	path_check(config_path, "config");
@@ -162,14 +168,14 @@ static void config_write(struct cdata *cdata, struct ui *ui, char *buffer)
 	if (!ifp)
 		ERR_EXIT("ERR: set_current ifp");
 		
-	fprintf(ifp, "%s\n%f\n%f\n%d\n%s\n%d\n%d\n",
-		cdata->timezone,
-		cdata->dlat,
-		cdata->dlon,
-		ui->conf_hsys,
-		buffer,
-		ui->aspect_trig,
-		ui->lht);
+	fprintf(ifp, "%s\n%s\n%s\n%s\n%s\n%s\n%s\n",
+		buffer[C_TIMEZONE],
+		buffer[C_LATITUDE],
+		buffer[C_LONGITUDE],
+		buffer[C_HSYS],
+		buffer[C_FIXED],
+		buffer[C_ASP],
+		buffer[C_SIZE]);
 		
 	fclose(ifp);
 }
@@ -582,7 +588,7 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	ftb(ui, field, buffer);
 	config_set(cdata, ui, planet, buffer);
 	
-	config_write(cdata, ui, buffer[C_FIXED]);
+	config_write(cdata, ui, buffer);
 	
 	cleanup:
 	unpost_form(form);

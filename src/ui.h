@@ -18,7 +18,8 @@
 
 #define CHARTMAX 10
 #define OUTERWHEEL 11
-#define DATAMAX 12
+#define CPWHEEL 12
+#define DATAMAX 13
 
 #define SINGLE 1
 #define TRANSIT 2
