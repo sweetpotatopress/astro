@@ -399,8 +399,9 @@ static void fixed_star_choose(struct ui *ui, double **planet, char *buffer)
 	delwin(right.win);
 }
 	
-void config_menu(struct cdata *cdata, struct ui *ui, double **planet)
+int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 {
+	int ret = 0;
 	FIELD *field[C_MAX] = { NULL };
 	FORM *form = NULL;
 	int sy = 0, sx = 12;
@@ -545,6 +546,7 @@ void config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 				break;	
 				
 			case 27:
+				ret = CANCEL;
 				goto cleanup;
 				break;
 				
@@ -593,4 +595,6 @@ void config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	}
 	delwin(ui->config_win);
 	free(buffer);
+	
+	return ret;
 }

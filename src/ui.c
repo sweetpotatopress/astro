@@ -196,7 +196,14 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			solar_return(cdata[ui->cc], pxx[ui->cc]);
 			break;
 		case 'c':
-			config_menu(cdata[ui->cc], ui, planet);
+			if ((config_menu(cdata[ui->cc], ui, planet)) == 0)
+			{
+				for (int i = 0; i < DATAMAX; ++i)
+				{
+					planet_init(planet, i, pxx);
+					config_init(cdata[i], ui, planet);
+				}
+			}
 			break;
 		case 'h':
 			if((ch = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys))) != CANCEL)
