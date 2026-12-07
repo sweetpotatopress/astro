@@ -261,7 +261,7 @@ static void rebuild(struct side *s, char *head)
 	s->menu = new_menu(s->items);
 	set_menu_win(s->menu, s->win);
 	set_menu_sub(s->menu, s->sub);
-	set_menu_format(s->menu, 20, 1);
+	set_menu_format(s->menu, 16, 1);
 	set_menu_mark(s->menu, "> ");
 	mvwprintw(s->win, 1, 1, "%s", head);
 	mvwhline(s->win, 2, 1, ACS_HLINE, 18);
