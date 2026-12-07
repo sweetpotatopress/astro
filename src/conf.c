@@ -72,7 +72,6 @@ static void ftb(struct ui *ui, FIELD **field, char **buffer)
 		while (len > 0 && (buffer[i][len-1] == ' ' || buffer[i][len-1] == '\n'))
 			buffer[i][--len] = '\0';
 	}
-	snprintf(buffer[C_HSYS], MAXBUF, "%d", ui->conf_hsys);
 }
 
 void planet_defaults(double **planet, char *buf)
@@ -123,7 +122,7 @@ static void config_set(struct cdata *cdata, struct ui *ui, double **planet, char
 	lret = strtol(buffer[C_HSYS], &endptr, 10);
 	if (errno != ERANGE)
 	{
-		if (lret == 0)
+		if (lret <= 0)
 			lret = 87;
 		ui->conf_hsys = (int)lret;
 		if (cdata->df == FALSE)
@@ -229,10 +228,10 @@ static void button_toggle(FIELD **field, int idx, int *trig)
 	}
 }
 
-static void print_house(FIELD **field, struct cdata *cdata, struct ui *ui)
+static void print_house(FIELD **field, struct cdata *cdata, struct ui *ui, int hs)
 {
 	set_field_buffer(field[C_HSYS], 0, "[ choose ]");
-	house_idx(cdata, ui, ui->conf_hsys);
+	house_idx(cdata, ui, hs);
 	mvwprintw(ui->config_win, 9, 28, "                ");
 	wattron(ui->config_win, A_UNDERLINE);
 	mvwprintw(ui->config_win, 9, 26, "%s", ui->sym.hname[cdata->hidx]);
@@ -449,7 +448,6 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	sy+= 2;
 	
 	field[C_HSYS] = new_field(1, 11, sy, sx, 0, 0);
-	field_opts_off(field[C_HSYS], O_EDIT);
 	sy+= 2;
 	
 	field[C_FIXED] = new_field(1, 11, sy, sx, 0, 0);
@@ -479,7 +477,7 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	btf(field, buffer);
 	
 	set_field_buffer(field[C_FIXED], 0, "[ choose ]");
-	print_house(field, cdata, ui);
+	print_house(field, cdata, ui, ui->conf_hsys);
 
 	set_current_field(form, field[C_HSYS]);
 	set_field_back(field[C_HSYS], COLOR_PAIR (M_COLOR) | A_REVERSE);
@@ -487,6 +485,7 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 
 	wrefresh(ui->config_win);
 	
+	int hs = ui->conf_hsys;
 	int done = 0, ch = 0;
 	while (!done && (ch = wgetch(ui->config_win)))
 	{
@@ -507,8 +506,8 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 				
 				else if (current_field(form) == field[C_HSYS])
 				{
-					ui->conf_hsys = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys));
-					print_house(field, cdata, ui);
+					hs = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys));
+					print_house(field, cdata, ui, hs);
 				}
 				else if (current_field(form) == field[C_FIXED])
 				{
@@ -586,6 +585,7 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 		form_driver(form, REQ_VALIDATION);
 	}
 	ftb(ui, field, buffer);
+	snprintf(buffer[C_HSYS], MAXBUF, "%d", hs);
 	config_set(cdata, ui, planet, buffer);
 	
 	config_write(buffer);
