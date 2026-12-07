@@ -74,7 +74,7 @@ void ui_init(struct ui *ui)
 		"carter", "polich", "aries" },
 		
 		.oname = {
-		"transits", "synastry", "dodekatemoria", "fixed stars" }
+		"transits", "synastry", "fixed stars", "dodekatemoria", "antiscia", "contra-antiscia" }
 	};
 	
 	int se[12] = { 
@@ -89,8 +89,8 @@ void ui_init(struct ui *ui)
 	'F', 'T', 'N' };
 	memcpy(ui->hsys, hsys, sizeof hsys);
 	
-	int outer[4] = {
-	TRANSIT, SYNASTRY, TWELFTH, FIXED };
+	int outer[ONAME_MAX] = {
+	TRANSIT, SYNASTRY, FIXED, TWELFTH, ANTISCIA, CANTISCIA };
 	memcpy(ui->outer, outer, sizeof outer);
 	
 	ui->cc = 1;
@@ -335,7 +335,7 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		planet_init(planet, ui->cc, pxx);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 		
-		int chart = (tmp == TRANSIT || tmp == SYNASTRY || tmp == FIXED) ? OUTERWHEEL : ui->cc;
+		int chart = (tmp >= TRANSIT) ? OUTERWHEEL : ui->cc;
 		
 		cdata[chart]->t_cusp = cdata[ui->cc]->cusp[0];
 		cdata[chart]->owf = tmp;

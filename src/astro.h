@@ -59,8 +59,16 @@
 #define DOD_SIGN 23
 #define DOD_DEGREE 24
 #define DOD_MIN 25
-#define DRAWF 26
-#define MAXPXX 27
+#define ANT 26
+#define ANT_SIGN 27
+#define ANT_DEGREE 28
+#define ANT_MIN 29
+#define CANT 30
+#define CANT_SIGN 31
+#define CANT_DEGREE 32
+#define CANT_MIN 33
+#define DRAWF 34
+#define MAXPXX 35
 
 #define SPXXMAX (23 + 33) // struct member count
 #define PLLIM 23
