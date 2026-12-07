@@ -159,7 +159,7 @@ void config_init(struct cdata *cdata, struct ui *ui, double **planet)
 	free(buffer);
 }
 
-static void config_write(struct cdata *cdata, struct ui *ui, char **buffer)
+static void config_write(char **buffer)
 {
 	char config_path[MAXPATH] = {0};
 	path_check(config_path, "config");
@@ -588,7 +588,7 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	ftb(ui, field, buffer);
 	config_set(cdata, ui, planet, buffer);
 	
-	config_write(cdata, ui, buffer);
+	config_write(buffer);
 	
 	cleanup:
 	unpost_form(form);
