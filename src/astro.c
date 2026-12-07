@@ -177,6 +177,7 @@ int main(int argc, char *argv[])
 			planet[c][DRAWF] = TRUE;
 		}
 		planet_init(planet, i, pxx);
+		cdata[i]->df = FALSE;
 		cdata[i]->owf = SINGLE;
 		cdata[i]->hsys = 'W';
 		set_localtime(cdata[i]);

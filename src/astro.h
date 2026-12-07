@@ -166,6 +166,7 @@ struct cdata {
 	bool lt; // LMT flag
 	bool dt; // dst reverse
 	int rt; // realtime flag
+	int df; // drawn chart flag
 	int owf; // outer wheel flag
 	int hsys; // house system
 	int hidx; // house sys index

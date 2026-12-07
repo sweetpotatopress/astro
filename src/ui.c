@@ -147,6 +147,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	switch(ch)
 	{
 		case '\n':
+			cdata[ui->cc]->df = TRUE;
 			animate_chart(cdata, pxx, ui, planet, zodiac);
 			break;
 		case 9: // tab
@@ -171,6 +172,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			wheel_init(ui->main_win, ui, 0, 0, 0);
 			break;
 		case 'R':
+			cdata[ui->cc]->df = FALSE;
 			cdata_clear(cdata[ui->cc]);
 			ecst_init(planet, cdata[ui->cc]->se);
 			planet_init(planet, ui->cc, pxx);
@@ -181,13 +183,16 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			owf_single(cdata, pxx, ui, planet);
 			break;
 		case 'i':
+			cdata[ui->cc]->df = TRUE;
 			in_cdata(cdata, pxx, ui, planet, zodiac);
 			ecst_init(planet, cdata[ui->cc]->se);
 			break;
 		case 'w':
+			cdata[ui->cc]->df = TRUE;
 			save_chart(cdata[ui->cc], ui);
 			break;
 		case 'e':
+			cdata[ui->cc]->df = TRUE;
 			load_chart(cdata[ui->cc], ui);
 			ecst_init(planet, cdata[ui->cc]->se);
 			break;
@@ -198,7 +203,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 		case 'c':
 			if ((config_menu(cdata[ui->cc], ui, planet)) == 0)
 			{
-				for (int i = 0; i < DATAMAX; ++i)
+				for (int i = 0; i < OUTERWHEEL; ++i)
 				{
 					planet_init(planet, i, pxx);
 					config_init(cdata[i], ui, planet);
