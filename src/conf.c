@@ -275,7 +275,7 @@ static void rebuild(struct side *s, char *head)
 	wrefresh(s->win);
 }
 
-static void fixed_star_choose(struct ui *ui, double **planet, char *buffer)
+static void fixedstar_menu(struct ui *ui, double **planet, char *buffer)
 {
 	struct side left = {0}, right = {0};
 	int a = 0;
@@ -511,7 +511,7 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 				}
 				else if (current_field(form) == field[C_FIXED])
 				{
-					fixed_star_choose(ui, planet, buffer[C_FIXED]);
+					fixedstar_menu(ui, planet, buffer[C_FIXED]);
 					set_current_field(form, field[C_FIXED]);
 					pos_form_cursor(form);
 					wrefresh(ui->main_win);
