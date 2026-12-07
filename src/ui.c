@@ -203,6 +203,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 					planet_init(planet, i, pxx);
 					config_init(cdata[i], ui, planet);
 				}
+				planet_init(planet, ui->cc, pxx);
 			}
 			break;
 		case 'h':
