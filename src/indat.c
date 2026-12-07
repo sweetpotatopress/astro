@@ -57,6 +57,15 @@ static void setfield_localtime(FIELD *field[], struct cdata *cdata)
 	set_field_buffer(field[SECOND], 0, buff);
 }
 
+static void mon_cmp(struct ui *ui, char *buffer)
+{
+	for (int i = 1; i <= 12; ++i)
+	{
+		if ((strcmp(ui->sym.month[i], buffer)) == 0)
+			snprintf(buffer, MAXBUF, "%d", i);
+	}
+}
+
 static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIELD *field[])
 {
 	char *endptr = NULL;
@@ -103,6 +112,7 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 			break;
 			
 		case MONTH:
+			mon_cmp(ui, buffer);
 			iret = strtol(buffer, &endptr, 10);
 			if (errno != ERANGE && iret != -1)
 				cdata->mon = (int)iret;
@@ -238,9 +248,8 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	field_opts_off(field[YEAR], O_AUTOSKIP);
 	starty += 2;
 	
-	field[MONTH] = new_field(1, 3, starty, startx, 0, 0);
+	field[MONTH] = new_field(1, 4, starty, startx, 0, 0);
 	set_field_back(field[MONTH], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(field[MONTH], TYPE_INTEGER, 0, 1, 12);
 	field_opts_off(field[MONTH], O_AUTOSKIP);
 	starty += 2;
 	
