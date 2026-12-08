@@ -31,8 +31,10 @@ tab			live update animation
 
 t			transits
 			synastry
-			dodekatemoria
 			fixed stars
+			dodekatemoria
+			antiscia
+			contra-antiscia
 
 h			choose house system
 
