@@ -72,7 +72,7 @@ void string_color(WINDOW *win, int y, int x, char *str, int color)
 
 static void pp_counts(struct cdata *cdata, int *max_count)
 {
-	if (cdata->owf < FIXED)
+	if (cdata->owf != FIXED)
 	{
 		max_count[PP_PL_MAX] = 12;
 		max_count[PP_AN_MAX] = 16;
@@ -505,6 +505,7 @@ void draw_chart(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	mvwvline(win, 0, ui->win_w - bar_end, ':', 1);
 	
 	mvwprintw(win, 0, ui->win_w - (bar_end - 2), "%d :", ui->cc);
+	
 	if (cdata->dt == TRUE)
 	{
 		wattron(win, COLOR_PAIR(WATER));

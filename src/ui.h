@@ -24,10 +24,10 @@
 #define SINGLE 1
 #define TRANSIT 2
 #define SYNASTRY 3
-#define TWELFTH 4
-#define ANTISCIA 5
-#define CANTISCIA 6
-#define FIXED 7
+#define FIXED 4
+#define TWELFTH 5
+#define ANTISCIA 6
+#define CANTISCIA 7
 
 #define LWINY 40
 #define LWINX 33
