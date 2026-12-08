@@ -343,7 +343,7 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		if (tmp == SYNASTRY)
 			set_timezone(cdata[chart]->timezone);
 		
-		if (ui->cc != chart)
+		if (ui->cc != chart && tmp > SYNASTRY)
 			cp_struct(cdata[chart], cdata[ui->cc]);
 			
 		planet_init(planet, chart, pxx);
@@ -358,14 +358,15 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		wheel_cycx(ui);
 		wnoutrefresh(ui->main_win);
 	}
-	else if (ui->rf == TRUE)
-		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-	else
+	else if (cdata[ui->cc]->owf < TRANSIT && ui->rf == FALSE)
 	{
 		wheel_cycx(ui);
 		wheel_init(ui->main_win, ui, 0, 0, 0);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	}
+	if (ui->rf == TRUE)
+		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+		
 	if (ui->right_trig == TRUE)
 		top_panel(ui->right_panel);
 	if (ui->left_trig == TRUE)
