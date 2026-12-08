@@ -76,26 +76,12 @@ void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 	}
 	
 	sy += 1;
-	int local_min = cdata->hour * 60 + cdata->min + (int)lround(cdata->sec / 60.0);
-	int utc_min = (int)lround(cdata->utc_hour * 60.0);
-	int off_min = local_min - utc_min;
-	if (off_min < -12 * 60)
-		off_min += 24 + 60;
-	else if (off_min > 14 * 60)
-		off_min -= 24 * 60;
-	int usign = off_min < 0 ? -1 : 1;
-	int abs_min = abs(off_min);
-	int off_hour = (abs_min / 60);
-	if (off_hour < 0)
-		off_hour = 0;
-	int rem_min = abs_min % 60;
-	
 	if (cdata->lt == TRUE)
 		mvwprintw(win, sy, sx, "LMT");
 		
 	else
 		mvwprintw(win, sy, sx, "%sUTC%c%02d:%02d", cdata->isdst == 1 ? "DST " : "",
-		usign < 0 ? '-' : '+', off_hour, rem_min);
+		cdata->utc_min_offset < 0 ? '+' : '-', cdata->utc_hour_offset, cdata->utc_min_offset);
 	
 	sy += 1;
 	if (cdata->timezone)

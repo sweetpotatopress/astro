@@ -177,6 +177,22 @@ void calculate_utc(struct cdata *cdata)
 	cdata->utc_year = tm_utc->tm_year + 1900;
 	cdata->utc_mon = tm_utc->tm_mon + 1;
 	cdata->utc_mday = tm_utc->tm_mday;
+	
+	int local_min = cdata->hour * 60 + cdata->min + (int)lround(cdata->sec / 60.0);
+	int utc_min = (int)lround(cdata->utc_hour * 60.0);
+	int off_min = local_min - utc_min;
+	if (off_min < -12 * 60)
+		off_min += 24 + 60;
+	else if (off_min > 14 * 60)
+		off_min -= 24 * 60;
+	int abs_min = abs(off_min);
+	int off_hour = (abs_min / 60);
+	if (off_hour < 0)
+		off_hour = 0;
+	int rem_min = abs_min % 60;
+	
+	cdata->utc_hour_offset = off_hour;
+	cdata->utc_min_offset = rem_min;
 }
 
 void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x)
