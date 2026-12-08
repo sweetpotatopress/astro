@@ -157,6 +157,8 @@ struct cdata {
 	double dlat;
 	double dlon;
 	double utc_hour; //0.0 .. 23.999999;
+	int utc_hour_offset;
+	int utc_min_offset;
 	double jd_ut;
 	int sec;
 	int min;
