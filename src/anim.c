@@ -261,6 +261,7 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	
 	if (ret == TRANSIT)
 	{
+		cdata[OUTERWHEEL]->owf = ret;
 		transit(cdata, pxx, ui, planet, zodiac);
 		owf_single(cdata, pxx, ui, planet);
 	}
