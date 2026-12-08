@@ -56,6 +56,8 @@ void degree_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int y, int x,
 		deg = CANT_DEGREE;
 		min = CANT_MIN;
 	}
+	if (sign > 11)
+		sign = 11;
 	
 	wattron(win, COLOR_PAIR(ui->sign_elem[sign]));
 	mvwprintw(win, y, x, "%.0f*%02.0f",
