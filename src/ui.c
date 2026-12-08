@@ -255,6 +255,27 @@ void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao)
 	ui->ar = ((ui->radius / 2) + 6) + ao;
 }
 
+void cp_struct(struct cdata *dst, struct cdata *src)
+{
+	dst->sec = src->sec;
+	dst->min = src->min;
+	dst->hour = src->hour;
+	dst->mday = src->mday;
+	dst->mon = src->mon;
+	dst->year = src->year;
+	dst->isdst = src->isdst;
+	dst->wday = src->wday;
+	dst->dlat = src->dlat;
+	dst->dlon = src->dlon;
+	dst->gflag = src->gflag;
+	dst->dt = src->dt;
+	dst->lt = src->lt;
+	snprintf(dst->state, MAXBUF, "%s", src->state);
+	snprintf(dst->country, MAXBUF, "%s", src->country);
+	snprintf(dst->timezone, MAXBUF, "%s", src->timezone);
+	snprintf(dst->chart_name, MAXBUF, "%s", src->chart_name);
+}
+
 void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, bool x)
 {
 	if (x == TRUE)
@@ -302,27 +323,6 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 	}
 }
 
-void cp_struct(struct cdata *dst, struct cdata *src)
-{
-	dst->sec = src->sec;
-	dst->min = src->min;
-	dst->hour = src->hour;
-	dst->mday = src->mday;
-	dst->mon = src->mon;
-	dst->year = src->year;
-	dst->isdst = src->isdst;
-	dst->wday = src->wday;
-	dst->dlat = src->dlat;
-	dst->dlon = src->dlon;
-	dst->gflag = src->gflag;
-	dst->dt = src->dt;
-	dst->lt = src->lt;
-	snprintf(dst->state, MAXBUF, "%s", src->state);
-	snprintf(dst->country, MAXBUF, "%s", src->country);
-	snprintf(dst->timezone, MAXBUF, "%s", src->timezone);
-	snprintf(dst->chart_name, MAXBUF, "%s", src->chart_name);
-}
-
 void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	if (cdata[ui->cc]->owf >= TRANSIT)
@@ -364,7 +364,7 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		wheel_init(ui->main_win, ui, 0, 0, 0);
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	}
-	if (ui->rf == TRUE)
+	else if (ui->rf == TRUE)
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	if (cdata[ui->cc]->owf > SYNASTRY)
 		mvwprintw(ui->main_win, 2, COLS-20, "%s", ui->sym.oname[cdata[ui->cc]->owf-2]);
