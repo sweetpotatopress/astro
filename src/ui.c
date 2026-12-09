@@ -163,6 +163,9 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 		case 'z':
 			zodiacal_releasing(cdata, pxx, ui, planet, zodiac);
 			break;
+		case 'y':
+			firdaria(cdata[ui->cc], pxx[ui->cc], ui, planet);
+			break;
 		case 't':
 			outer_wheel(cdata, pxx, ui, planet, zodiac);
 			break;

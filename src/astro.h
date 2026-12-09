@@ -294,6 +294,7 @@ void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pla
 struct tm;
 void enanosleep(unsigned int ms);
 int sect(struct pxx *pxx);
+void firdaria(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet);
 void eclipse(double jd_ut, double *luna_eclipse, double *sol_eclipse);
 void retro_station(double jd_ut, double *planet[]);
 void solar_return(struct cdata *cdata, struct pxx *pxx);
