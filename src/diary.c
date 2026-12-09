@@ -20,15 +20,6 @@
 #include "astro.h"
 #include "ui.h"
 
-#define PLINE 2560
-#define OLINE (PLINE-1)
-#define PCOL 48
-#define CCOL (PCOL-3)
-#define NCOL (PCOL-2)
-#define OCOL (PCOL-1)
-
-#define PMAX (PLINE * PCOL)
-
 static char *file_extension = ".md";
 
 static void diary_path(char *full_path, int year, int mon, int mday)
@@ -108,40 +99,6 @@ static void end_line(char buf[PLINE][PCOL], int len[PLINE], int y)
 {
 	buf[y][len[y]] = '\n';
 	buf[y][len[y]+1] = '\0';
-}
-
-static void up_line(int *y)
-{
-	if (*y > 0)
-		(*y)--;
-}
-
-static void down_line(int *y)
-{
-	if (*y < OLINE)
-		(*y)++;
-}
-
-static void down_pad(struct ui *ui)
-{
-	if (ui->pad_y < OLINE - ui->scr_h - 1)
-	{
-		ui->pad_y += ui->inc;
-		ui->tl += ui->inc;
-		ui->bl += ui->inc;
-	}
-}
-
-static void up_pad(struct ui *ui)
-{
-	if (ui->pad_y >= 0) 
-	{
-		ui->pad_y -= ui->inc;
-		ui->tl -= ui->inc;
-		ui->bl -= ui->inc;
-	}
-	if (ui->pad_y < 0)
-		ui->pad_y = 0;
 }
 
 static void minus_len(int len[PLINE], int y)
@@ -572,30 +529,12 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	
 	char tz[MAXBUF];
 	memcpy(tz, cdata[ui->cc]->timezone, MAXBUF);
+	status_bar(ui, WATER, "diary");
 	
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
-	status_bar(ui, WATER, "diary");
 	wrefresh(ui->main_win);
-	
-	ui->pad = newpad(PLINE, PCOL);
-	wbkgdset(ui->pad,COLOR_PAIR(M_COLOR));
-	keypad(ui->pad, TRUE);
-	
-	// upper left corner in pad
-	ui->pad_y = 0; 
-	ui->pad_x = 0;
-	
-	// where on screen to start drawing
-	ui->scr_y = 2; 
-	ui->scr_x = COLS - PCOL;
-	
-	// height of displayed region
-	ui->scr_h = LINES - 4;
-	ui->scr_w = PCOL; // width
 
-	ui->inc = 4;
-	ui->tl = 0;
-	ui->bl = ui->scr_h;
+	init_pad(ui);
 	
 	if (ch == 'j')
 		diary_write(cdata[ui->cc], ui);

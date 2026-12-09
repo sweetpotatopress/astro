@@ -29,6 +29,9 @@
 #define ANTISCIA 6
 #define CANTISCIA 7
 
+#define RELEASE 0
+#define FIRDAR 1
+
 #define LWINY 40
 #define LWINX 33
 #define LWIN_Y 0
@@ -124,6 +127,7 @@ struct zxx {
 #define WEEK_MAX 7
 #define HNAME_MAX 12
 #define ONAME_MAX 6
+#define TLNAME_MAX 2
 
 #define CANCEL -1
 
@@ -138,7 +142,17 @@ struct ui_sym {
 	const char *week[WEEK_MAX];
 	const char *hname[HNAME_MAX];
 	const char *oname[ONAME_MAX];
+	const char *tlname[TLNAME_MAX];
 };
+
+#define PLINE 2560
+#define OLINE (PLINE-1)
+#define PCOL 48
+#define CCOL (PCOL-3)
+#define NCOL (PCOL-2)
+#define OCOL (PCOL-1)
+
+#define PMAX (PLINE * PCOL)
 
 struct ui {
 	WINDOW *main_win;
@@ -182,6 +196,7 @@ struct ui {
 	int sign_elem[12];
 	int hsys[11];
 	int outer[ONAME_MAX];
+	int timelord[TLNAME_MAX];
 	struct ui_sym sym;
 	WINDOW *pad;
 	
