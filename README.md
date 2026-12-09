@@ -51,9 +51,7 @@ f			aspect find
 s			solar return
 
 z			zodiacal releasing
-	k/j		up/down period
-	h/l		up/down layer
-	tab		switch lot
+			firdaria
 	
 c			config
 	tab		set current chart info to config
