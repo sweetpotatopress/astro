@@ -74,7 +74,10 @@ void ui_init(struct ui *ui)
 		"carter", "polich", "aries" },
 		
 		.oname = {
-		"transits", "synastry", "fixed stars", "dodekatemoria", "antiscia", "contra-antiscia" }
+		"transits", "synastry", "fixed stars", "dodekatemoria", "antiscia", "contra-antiscia" },
+		
+		.tlname = {
+		"zodiacal releasing", "firdaria" }
 	};
 	
 	int se[12] = { 
@@ -92,6 +95,10 @@ void ui_init(struct ui *ui)
 	int outer[ONAME_MAX] = {
 	TRANSIT, SYNASTRY, FIXED, TWELFTH, ANTISCIA, CANTISCIA };
 	memcpy(ui->outer, outer, sizeof outer);
+	
+	int timelord[TLNAME_MAX] = {
+	RELEASE, FIRDAR };
+	memcpy(ui->timelord, timelord, sizeof timelord);
 	
 	ui->cc = 1;
 	
@@ -161,10 +168,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			cdata[ui->cc]->gflag = !cdata[ui->cc]->gflag;
 			break;
 		case 'z':
-			zodiacal_releasing(cdata, pxx, ui, planet, zodiac);
-			break;
-		case 'y':
-			firdaria(cdata[ui->cc], pxx[ui->cc], ui, planet);
+			timelord_menu(cdata, pxx, ui, planet, zodiac);
 			break;
 		case 't':
 			outer_wheel(cdata, pxx, ui, planet, zodiac);
@@ -233,6 +237,124 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	wheel_arrange(cdata, pxx, ui, planet, zodiac);
 	doupdate();
 	return done;
+}
+
+void timelord_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+{
+	int ret = item_menu("timelord system", ui->sym.tlname, ui->timelord, ARR_COUNT(ui->timelord));
+	if (ret == CANCEL)
+		return;
+		
+	if (ret == RELEASE)
+		zodiacal_releasing(cdata, pxx, ui, planet, zodiac);
+	else if (ret == FIRDAR)
+		firdaria(cdata, pxx, ui, planet, zodiac);
+}
+
+void init_pad(struct ui *ui)
+{
+	ui->pad = newpad(PLINE, PCOL);
+	wbkgdset(ui->pad,COLOR_PAIR(M_COLOR));
+	keypad(ui->pad, TRUE);
+	
+	// upper left corner in pad
+	ui->pad_y = 0; 
+	ui->pad_x = 0;
+	
+	// where on screen to start drawing
+	ui->scr_y = 2; 
+	ui->scr_x = COLS - PCOL;
+	
+	// height of displayed region
+	ui->scr_h = LINES - 4;
+	ui->scr_w = PCOL; // width
+
+	ui->inc = 4;
+	ui->tl = 0;
+	ui->bl = ui->scr_h;
+}
+
+void up_line(int *y)
+{
+	if (*y > 0)
+		(*y)--;
+}
+
+void down_line(int *y)
+{
+	if (*y < OLINE)
+		(*y)++;
+}
+
+void down_pad(struct ui *ui)
+{
+	if (ui->pad_y < OLINE - ui->scr_h - 1)
+	{
+		ui->pad_y += ui->inc;
+		ui->tl += ui->inc;
+		ui->bl += ui->inc;
+	}
+}
+
+void up_pad(struct ui *ui)
+{
+	if (ui->pad_y >= 0) 
+	{
+		ui->pad_y -= ui->inc;
+		ui->tl -= ui->inc;
+		ui->bl -= ui->inc;
+	}
+	if (ui->pad_y < 0)
+		ui->pad_y = 0;
+}
+
+void pad_read(struct ui *ui)
+{
+	int y = 0;
+	
+	wmove(ui->pad, y, 0);
+	
+	prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+	curs_set(1);
+
+	int ch;
+	bool done = FALSE;
+	while (!done && (ch = wgetch(ui->pad)) != ERR)
+	{
+		if (y >= ui->bl)
+			down_pad(ui);
+		else if (y <= ui->tl)
+			up_pad(ui);
+	
+		switch(ch)
+		{
+			case CTRLE:
+				down_pad(ui);
+				y+= ui->inc;
+				break;
+			case CTRLY:
+				up_pad(ui);
+				y-= ui->inc;
+				break;
+			case KEY_DOWN: case 'j':
+				down_line(&y);
+				break;
+			case KEY_UP: case 'k':
+				up_line(&y);
+				break;
+			case '\n':
+				down_line(&y);
+				break;
+			case 'q': case 27:
+				done = TRUE;
+				break;
+		}
+		curs_set(1);
+	
+		wmove(ui->pad, y, 0);
+		prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+	}
+	curs_set(0);
 }
 
 void wheel_cycx(struct ui *ui)
@@ -384,7 +506,7 @@ int item_menu(char *head, const char **name, int *num, int count)
 	int ret = CANCEL;
 	
 	int header = 4;
-	int width = 20;
+	int width = 23;
 	int height = count + header;
 	
 	int sy = (LINES - height) / 2;

@@ -407,15 +407,16 @@ void cp_period(struct fperiod *period, struct cdata *cdata, int c)
 	period[c].hour = cdata->hour;
 }
 
-void firdaria(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet)
+void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	double base_degree = pxx->dsun[LONG];
-	int chart_sect = sect(pxx);
+	cp_struct(cdata[CPWHEEL], cdata[ui->cc]);
+	double base_degree = pxx[ui->cc]->dsun[LONG];
+	int chart_sect = sect(pxx[ui->cc]);
 	
 	struct tm temp = {0};
 	time_t t = 0;
 
-	cpt(cdata, &temp, &t, IN);
+	cpt(cdata[ui->cc], &temp, &t, IN);
 	
 	const int su = 10, ve = 8, me = 13, mo = 9, sa = 11, ju = 12, ma = 7, no = 3, so = 2;
 	
@@ -428,31 +429,34 @@ void firdaria(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 	const int *sp = (chart_sect == DAY_SECT) ? dp : np;
 	const int *ssp = (chart_sect == DAY_SECT) ? dt : nt;
 	
-	const char **sym = ui->sym.pl_sym;
+	const char **sym = ui->sym.pl_fname;
 	
 	int inc = 0, minc = 0;
 	
 	struct fperiod major[18] = {0};
 	struct fperiod minor[18][100] = {0};
-	int major_symbol[9];
-	int minor_symbol[9][9];
+	int major_symbol[15];
+	int minor_symbol[15][15];
 	
-	int n = 7;
+	int n = 14;
 	int y = 0;
 	
-	cp_period(major, cdata, 0);
+	init_pad(ui);
+	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
+	
+	cp_period(major, cdata[ui->cc], 0);
 	for (int i = 0; i <= n; ++i)
 	{
 		major_symbol[i] = ssp[inc];
-		cdata->year += sp[inc];
-		calc_return(cdata, base_degree);
-		pxx_init(cdata, pxx, ui, planet);
-		cp_period(major, cdata, i+1);
+		cdata[ui->cc]->year += sp[inc];
+		calc_return(cdata[ui->cc], base_degree);
+		pxx_init(cdata[ui->cc], pxx[ui->cc], ui, planet);
+		cp_period(major, cdata[ui->cc], i+1);
 		
-		struct cdata tmp = *cdata;
+		struct cdata tmp = *cdata[ui->cc];
 		
-		cpt(cdata, &temp, &t, OUT);
-		*cdata = tmp;
+		cpt(cdata[ui->cc], &temp, &t, OUT);
+		*cdata[ui->cc] = tmp;
 		
 		inc = (inc+1) % 9;
 	}
@@ -461,11 +465,14 @@ void firdaria(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 	
 	for (int i = 0; i < n; ++i)
 	{
-		mvwprintw(ui->main_win, y++, 40, "%s %d.%d.%d",
+		wattron(ui->pad, COLOR_PAIR (WATER));
+		mvwprintw(ui->pad, y++, 0, "%-18s %d.%d.%d",
 		sym[major_symbol[i]],
 		major[i].year,
 		major[i].mon,
 		major[i].mday);
+		wattroff(ui->pad, COLOR_PAIR (WATER));
+		mvwprintw(ui->pad, y++, 0, "----------------------------");
 		
 		double start = major[i].jd_ut;
 		double end = major[i+1].jd_ut;
@@ -478,27 +485,34 @@ void firdaria(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 				double minor_jd = start + j *step;
 				double hour = 0.0;
 				
-				swe_revjul(minor_jd, cdata->gflag, &cdata->year, &cdata->mon, &cdata->mday, &hour);
-				cpt(cdata, &temp, &t, IN);
-				cpt(cdata, &temp, &t, OUT);
+				swe_revjul(minor_jd, cdata[ui->cc]->gflag, &cdata[ui->cc]->year, &cdata[ui->cc]->mon, &cdata[ui->cc]->mday, &hour);
+				cpt(cdata[ui->cc], &temp, &t, IN);
+				cpt(cdata[ui->cc], &temp, &t, OUT);
 				
-				cp_period(minor[i], cdata, j);
+				cp_period(minor[i], cdata[ui->cc], j);
 				
 				minor_symbol[i][j] = ssp[minc];
 				
-				mvwprintw(ui->main_win, y++, 45, "%s/%s %d.%d.%d",
+				char sub_name[64];
+				snprintf(sub_name, sizeof sub_name, "%s/%s",
 				sym[major_symbol[i]],
-				sym[minor_symbol[i][j]],
+				sym[minor_symbol[i][j]]);
+				
+				mvwprintw(ui->pad, y++, 5, "%-18s %d.%d.%d",
+				sub_name,
 				minor[i][j].year,
 				minor[i][j].mon,
 				minor[i][j].mday);
 				
 				minc = (minc + 1) % 9;
 			}
+			y++;
 		}
 	}
-	wrefresh(ui->main_win);
-	getch();
+	
+	cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
+	pad_read(ui);
+	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 }
 	
 void ftrim(FIELD *field, char *buf)

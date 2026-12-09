@@ -294,7 +294,7 @@ void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pla
 struct tm;
 void enanosleep(unsigned int ms);
 int sect(struct pxx *pxx);
-void firdaria(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet);
+void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 void eclipse(double jd_ut, double *luna_eclipse, double *sol_eclipse);
 void retro_station(double jd_ut, double *planet[]);
 void solar_return(struct cdata *cdata, struct pxx *pxx);
@@ -310,6 +310,13 @@ void ftrim(FIELD *field, char *buf);
 // ui.c
 void ui_init(struct ui *ui);
 int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
+void timelord_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
+void init_pad(struct ui *ui);
+void up_line(int *y);
+void down_line(int *y);
+void down_pad(struct ui *ui);
+void up_pad(struct ui *ui);
+void pad_read(struct ui *ui);
 void wheel_cycx(struct ui *ui);
 void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao);
 void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, bool x);
