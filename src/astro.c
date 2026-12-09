@@ -96,6 +96,7 @@ void set_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 		
 	ecst_init(planet, cdata[ui->cc]->se);
 	planet_init(planet, ui->cc, pxx);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac);
 	
 	if (cdata[ui->cc]->rt)
 		realtime_chart(cdata, pxx, ui, planet, zodiac);
