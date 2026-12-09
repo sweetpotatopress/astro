@@ -225,6 +225,7 @@ void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x)
 	}
 }
 
+
 static int speed_sign(double speed)
 {
 	if (speed > 0.0)
@@ -387,6 +388,117 @@ static void calc_return(struct cdata *cdata, double base_degree)
 		if (fabs(diff) < JUL_SEC)
 			break;
 	}
+}
+
+struct fperiod {
+	double jd_ut;
+	int year;
+	int mon;
+	int mday;
+	int hour;
+};
+
+void cp_period(struct fperiod *period, struct cdata *cdata, int c)
+{
+	period[c].jd_ut = cdata->jd_ut;
+	period[c].year = cdata->year;
+	period[c].mon = cdata->mon;
+	period[c].mday = cdata->mday;
+	period[c].hour = cdata->hour;
+}
+
+void firdaria(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet)
+{
+	double base_degree = pxx->dsun[LONG];
+	int chart_sect = sect(pxx);
+	
+	struct tm temp = {0};
+	time_t t = 0;
+
+	cpt(cdata, &temp, &t, IN);
+	
+	const int su = 10, ve = 8, me = 13, mo = 9, sa = 11, ju = 12, ma = 7, no = 3, so = 2;
+	
+	const int dt[9] = { SE_SUN, SE_VENUS, SE_MERCURY, SE_MOON, SE_SATURN, SE_JUPITER, SE_MARS, SE_TRUE_NODE, SE_MEAN_NODE };
+	const int nt[9] = { SE_MOON, SE_SATURN, SE_JUPITER, SE_MARS, SE_TRUE_NODE, SE_MEAN_NODE, SE_SUN, SE_VENUS, SE_MERCURY };
+	
+	const int dp[9] = { su, ve, me, mo, sa, ju, ma, no, so };
+	const int np[9] = { mo, sa, ju, ma, no, so, su, ve, me };
+	
+	const int *sp = (chart_sect == DAY_SECT) ? dp : np;
+	const int *ssp = (chart_sect == DAY_SECT) ? dt : nt;
+	
+	const char **sym = ui->sym.pl_sym;
+	
+	int inc = 0, minc = 0;
+	
+	struct fperiod major[18] = {0};
+	struct fperiod minor[18][100] = {0};
+	int major_symbol[9];
+	int minor_symbol[9][9];
+	
+	int n = 7;
+	int y = 0;
+	
+	cp_period(major, cdata, 0);
+	for (int i = 0; i <= n; ++i)
+	{
+		major_symbol[i] = ssp[inc];
+		cdata->year += sp[inc];
+		calc_return(cdata, base_degree);
+		pxx_init(cdata, pxx, ui, planet);
+		cp_period(major, cdata, i+1);
+		
+		struct cdata tmp = *cdata;
+		
+		cpt(cdata, &temp, &t, OUT);
+		*cdata = tmp;
+		
+		inc = (inc+1) % 9;
+	}
+	
+	minc = 0;
+	
+	for (int i = 0; i < n; ++i)
+	{
+		mvwprintw(ui->main_win, y++, 40, "%s %d.%d.%d",
+		sym[major_symbol[i]],
+		major[i].year,
+		major[i].mon,
+		major[i].mday);
+		
+		double start = major[i].jd_ut;
+		double end = major[i+1].jd_ut;
+		double step = (end - start) / 7.0;
+		
+		if (step > 0.0 && sp[i%9] != no && sp[i%9] != so)
+		{
+			for (int j = 0; j < 7; ++j)
+			{
+				double minor_jd = start + j *step;
+				double hour = 0.0;
+				
+				swe_revjul(minor_jd, cdata->gflag, &cdata->year, &cdata->mon, &cdata->mday, &hour);
+				cpt(cdata, &temp, &t, IN);
+				cpt(cdata, &temp, &t, OUT);
+				
+				cp_period(minor[i], cdata, j);
+				
+				minor_symbol[i][j] = ssp[minc];
+				
+				mvwprintw(ui->main_win, y++, 45, "%s/%s %d.%d.%d",
+				sym[major_symbol[i]],
+				sym[minor_symbol[i][j]],
+				minor[i][j].year,
+				minor[i][j].mon,
+				minor[i][j].mday);
+				
+				minc = (minc + 1) % 9;
+			}
+		}
+	}
+	wrefresh(ui->main_win);
+	getch();
 }
 	
 void ftrim(FIELD *field, char *buf)
