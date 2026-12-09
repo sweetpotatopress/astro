@@ -574,7 +574,7 @@ void pl_dayhour(WINDOW *win, struct cdata *cdata, int y, int x)
 	double minutes_since = (now - interval_start) * 24.0 * 60.0;
 	double minutes_left = (interval_end - now) * 24.0 * 60.0;
 	
-	mvwprintw(win, y, x, ": %s: %s  %02.f:%02.f",
+	mvwprintw(win, y, x, ": %s: %s: %02.f: %02.f",
 	pl[first_planet], pl[pl_idx], minutes_since, minutes_left);
 }
 	
