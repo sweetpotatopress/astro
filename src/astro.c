@@ -185,6 +185,7 @@ int main(int argc, char *argv[])
 		ecst_init(planet, cdata[i]->se);
 		cdata[i]->dt = FALSE;
 		cdata[i]->gflag = SE_GREG_CAL;
+		cdata[i]->last_jd_ut = cdata[i]->jd_ut;
 	}
 	
 	planet_init(planet, ui->cc, pxx);

@@ -530,52 +530,57 @@ static void sun_event(double start_jd, int event_flag, double geopos[3], double 
 
 void pl_dayhour(WINDOW *win, struct cdata *cdata, int y, int x)
 {
-	double now = cdata->jd_ut;
-	double geopos[3] = { cdata->dlon, cdata->dlat, 0.0 };
-	
-	double sunrise, sunset, next_sunrise;
 	const char *pl[7] = { "sa", "ju", "ma", "su", "ve", "me", "mo" };
 	const int weekday_ruler[7] = { 3, 6, 2, 5, 1, 4, 0 };
 	
-	sun_event(now-1, SE_CALC_RISE, geopos, &sunrise);
-	sun_event(sunrise+0.001, SE_CALC_SET, geopos, &sunset);
-	sun_event(sunset+0.001, SE_CALC_RISE, geopos, &next_sunrise);
-	
-	double day_hour = (sunset - sunrise) / 12.0;
-	double night_hour = (next_sunrise - sunset) / 12.0;
-	
-	int sunrise_weekday = cdata->wday;
-	if (now < sunrise)
-		sunrise_weekday = (sunrise_weekday + 6) % 7;
-	
-	int first_planet = weekday_ruler[sunrise_weekday];
-	int hour_index;
-	double interval_start, interval_end;
-	
-	if (now < sunset)
+	if (fabs(cdata->last_jd_ut - cdata->jd_ut) > (1 / 1440.0))
 	{
-		hour_index = (int)((now - sunrise) / day_hour);
-		if (hour_index > 11) hour_index = 11;
+		double now = cdata->jd_ut;
+		cdata->last_jd_ut = now;
+		double geopos[3] = { cdata->dlon, cdata->dlat, 0.0 };
 		
-		interval_start = sunrise + hour_index * day_hour;
-		interval_end = interval_start + day_hour;
-	}
-	else
-	{
-		int night_index = (int)((now - sunset) / night_hour);
-		if (night_index > 11) night_index = 11;
+		double sunrise, sunset, next_sunrise;
+	
+		sun_event(now-1, SE_CALC_RISE, geopos, &sunrise);
+		sun_event(sunrise+0.001, SE_CALC_SET, geopos, &sunset);
+		sun_event(sunset+0.001, SE_CALC_RISE, geopos, &next_sunrise);
 		
-		hour_index = 12 + night_index;
-		interval_start = sunset + night_index * night_hour;
-		interval_end = interval_start + night_hour;
+		double day_hour = (sunset - sunrise) / 12.0;
+		double night_hour = (next_sunrise - sunset) / 12.0;
+		
+		int sunrise_weekday = cdata->wday;
+		if (now < sunrise)
+			sunrise_weekday = (sunrise_weekday + 6) % 7;
+		
+		cdata->first_planet = weekday_ruler[sunrise_weekday];
+		int hour_index;
+		double interval_start, interval_end;
+		
+		if (now < sunset)
+		{
+			hour_index = (int)((now - sunrise) / day_hour);
+			if (hour_index > 11) hour_index = 11;
+			
+			interval_start = sunrise + hour_index * day_hour;
+			interval_end = interval_start + day_hour;
+		}
+		else
+		{
+			int night_index = (int)((now - sunset) / night_hour);
+			if (night_index > 11) night_index = 11;
+			
+			hour_index = 12 + night_index;
+			interval_start = sunset + night_index * night_hour;
+			interval_end = interval_start + night_hour;
+		}
+		
+		cdata->pl_idx = (cdata->first_planet + hour_index) % 7;
+		cdata->minutes_since = (now - interval_start) * 24.0 * 60.0;
+		cdata->minutes_left = (interval_end - now) * 24.0 * 60.0;
 	}
-	
-	int pl_idx = (first_planet + hour_index) % 7;
-	double minutes_since = (now - interval_start) * 24.0 * 60.0;
-	double minutes_left = (interval_end - now) * 24.0 * 60.0;
-	
+		
 	mvwprintw(win, y, x, ": %s: %s: %02.f: %02.f",
-	pl[first_planet], pl[pl_idx], minutes_since, minutes_left);
+	pl[cdata->first_planet], pl[cdata->pl_idx], cdata->minutes_since, cdata->minutes_left);
 }
 	
 void ftrim(FIELD *field, char *buf)
