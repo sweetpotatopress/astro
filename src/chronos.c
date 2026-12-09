@@ -519,6 +519,7 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
 	pad_read(ui);
 	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
+	delwin(ui->pad);
 }
 	
 void ftrim(FIELD *field, char *buf)
