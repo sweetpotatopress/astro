@@ -280,7 +280,9 @@ static void draw_zo_line(WINDOW *win, struct cdata * cdata, struct ui *ui, chtyp
 static void draw_zo_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int radius, chtype ch)
 {
 	const double pi = acos(-1.0);
-	const int steps = 360;
+	int steps = radius * 8;
+	if (steps < 360)
+		steps = 360;
 
 	for (int i = 0; i < steps; i++)
 	{
