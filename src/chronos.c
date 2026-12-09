@@ -466,13 +466,13 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	for (int i = 0; i < n; ++i)
 	{
 		wattron(ui->pad, COLOR_PAIR (WATER));
-		mvwprintw(ui->pad, y++, 0, "%-18s %d.%s.%d",
+		mvwprintw(ui->pad, y++, 2, "%-18s %d.%s.%d",
 		sym[major_symbol[i]],
 		major[i].year,
 		ui->sym.month[major[i].mon],
 		major[i].mday);
 		wattroff(ui->pad, COLOR_PAIR (WATER));
-		mvwprintw(ui->pad, y++, 0, "----------------------------");
+		mvwprintw(ui->pad, y++, 0, "-------------------------------");
 		
 		if (sp[i%9] != no && sp[i%9] != so)
 		{
