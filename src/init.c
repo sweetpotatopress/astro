@@ -329,7 +329,7 @@ void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pla
 	pxx_init(cdata, pxx, ui, planet);
 	draw_chart(ui->main_win, cdata, pxx, ui, planet);
 	cc_data(ui->main_win, cdata, ui);
-	
+
 	if (ui->left_trig > 0)
 	{
 		left_table(cdata, pxx, ui, planet, zodiac);

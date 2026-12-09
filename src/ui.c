@@ -883,7 +883,8 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 	
 	++starty;
 	mvwprintw(ui->left_win, starty, startx, 
-	"moon phase: %s", ui->sym.moon[cdata->moonphase]);
+	"moon: %s", ui->sym.moon[cdata->moonphase]);
+	pl_dayhour(ui->left_win, cdata, starty, 19);
 }
 
 void right_table(struct cdata *cdata, struct ui *ui, double *planet[])
