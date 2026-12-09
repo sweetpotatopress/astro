@@ -108,6 +108,10 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 {
 	nodelay(ui->main_win, TRUE);
 	status_bar(ui, FIRE, "*live");
+	
+	set_localtime(cdata[ui->cc]);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	doupdate();
 		
 	int ch = 0;
 	while ((ch = wgetch(ui->main_win)))
