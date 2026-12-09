@@ -474,40 +474,46 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 		wattroff(ui->pad, COLOR_PAIR (WATER));
 		mvwprintw(ui->pad, y++, 0, "----------------------------");
 		
-		double start = major[i].jd_ut;
-		double end = major[i+1].jd_ut;
-		double step = (end - start) / 7.0;
-		
-		if (step > 0.0 && sp[i%9] != no && sp[i%9] != so)
+		if (sp[i%9] != no && sp[i%9] != so)
 		{
-			for (int j = 0; j < 7; ++j)
+			double start = major[i].jd_ut;
+			double end = major[i+1].jd_ut;
+			double step = (end - start) / 7.0;
+			if (step > 0.0)
 			{
-				double minor_jd = start + j *step;
-				double hour = 0.0;
+				minc = i % 9;
 				
-				swe_revjul(minor_jd, cdata[ui->cc]->gflag, &cdata[ui->cc]->year, &cdata[ui->cc]->mon, &cdata[ui->cc]->mday, &hour);
-				cpt(cdata[ui->cc], &temp, &t, IN);
-				cpt(cdata[ui->cc], &temp, &t, OUT);
-				
-				cp_period(minor[i], cdata[ui->cc], j);
-				
-				minor_symbol[i][j] = ssp[minc];
-				
-				char sub_name[64];
-				snprintf(sub_name, sizeof sub_name, "%s/%s",
-				sym[major_symbol[i]],
-				sym[minor_symbol[i][j]]);
-				
-				mvwprintw(ui->pad, y++, 5, "%-18s %d.%d.%d",
-				sub_name,
-				minor[i][j].year,
-				minor[i][j].mon,
-				minor[i][j].mday);
-				
-				minc = (minc + 1) % 9;
+				for (int j = 0; j < 7; ++j)
+				{
+					double minor_jd = start + j *step;
+					double hour = 0.0;
+					
+					swe_revjul(minor_jd, cdata[ui->cc]->gflag, &cdata[ui->cc]->year, &cdata[ui->cc]->mon, &cdata[ui->cc]->mday, &hour);
+					cpt(cdata[ui->cc], &temp, &t, IN);
+					cpt(cdata[ui->cc], &temp, &t, OUT);
+					
+					cp_period(minor[i], cdata[ui->cc], j);
+					
+					minor_symbol[i][j] = ssp[minc];
+					
+					char sub_name[64];
+					snprintf(sub_name, sizeof sub_name, "%s/%s",
+					sym[major_symbol[i]],
+					sym[minor_symbol[i][j]]);
+					
+					mvwprintw(ui->pad, y++, 5, "%-18s %d.%d.%d",
+					sub_name,
+					minor[i][j].year,
+					minor[i][j].mon,
+					minor[i][j].mday);
+					
+					minc = (minc + 1) % 9;
+					while (sp[minc] == no || sp[minc] == so)
+						minc = (minc + 1) % 9;
+				}
 			}
-			y++;
 		}
+		y++;
 	}
 	
 	cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
