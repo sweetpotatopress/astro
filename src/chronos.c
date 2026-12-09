@@ -466,10 +466,10 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	for (int i = 0; i < n; ++i)
 	{
 		wattron(ui->pad, COLOR_PAIR (WATER));
-		mvwprintw(ui->pad, y++, 0, "%-18s %d.%d.%d",
+		mvwprintw(ui->pad, y++, 0, "%-18s %d.%s.%d",
 		sym[major_symbol[i]],
 		major[i].year,
-		major[i].mon,
+		ui->sym.month[major[i].mon],
 		major[i].mday);
 		wattroff(ui->pad, COLOR_PAIR (WATER));
 		mvwprintw(ui->pad, y++, 0, "----------------------------");
@@ -501,10 +501,10 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 					sym[major_symbol[i]],
 					sym[minor_symbol[i][j]]);
 					
-					mvwprintw(ui->pad, y++, 5, "%-18s %d.%d.%d",
+					mvwprintw(ui->pad, y++, 5, "%-18s %d.%s.%d",
 					sub_name,
 					minor[i][j].year,
-					minor[i][j].mon,
+					ui->sym.month[minor[i][j].mon],
 					minor[i][j].mday);
 					
 					minc = (minc + 1) % 9;
