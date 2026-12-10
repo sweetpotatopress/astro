@@ -15,7 +15,6 @@
 #include <ncurses.h>
 #include <strings.h>
 #include <form.h>
-#include <errno.h>
 #include <time.h>
 #include "swephexp.h"
 #include "astro.h"
@@ -68,11 +67,6 @@ static void mon_cmp(struct ui *ui, char *buffer)
 
 static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIELD *field[])
 {
-	char *endptr = NULL;
-	long iret;
-	double dret;
-	errno = 0;
-	
 	FIELD *current = current_field(form);
 	int index = field_index(current);
 	
@@ -104,52 +98,28 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 			break;
 			
 		case YEAR:
-			iret = strtol(buffer, &endptr, 10);
-			if (errno != ERANGE)
-				cdata->year = (int)iret;
-			else
-				cdata->year = 1970;
+			cdata->year = estrtol(buffer, 1970);
 			break;
 			
 		case MONTH:
 			mon_cmp(ui, buffer);
-			iret = strtol(buffer, &endptr, 10);
-			if (errno != ERANGE && iret != -1)
-				cdata->mon = (int)iret;
-			else
-				cdata->mon = 1;
+			cdata->mon = estrtol(buffer, 1);
 			break;
 			
 		case DAY: 
-			iret = strtol(buffer, &endptr, 10);
-			if (errno != ERANGE && iret != -1)
-				cdata->mday = (int)iret;
-			else
-				cdata->mday = 1;
+			cdata->mday = estrtol(buffer, 1);
 			break;
 			
 		case HOUR:
-			iret = strtol(buffer, &endptr, 10);
-			if (errno != ERANGE && iret != -1 && iret <= 12) 
-				cdata->hour = (int)iret;
-			else
-				cdata->hour = 1;
+			cdata->hour = estrtol(buffer, 1);
 			break;
 			
 		case MINUTE:
-			iret = strtol(buffer, &endptr, 10);
-			if (errno != ERANGE && iret != -1)
-				cdata->min = (int)iret;
-			else
-				cdata->min = 1;
+			cdata->min = estrtol(buffer, 1);
 			break;
 			
 		case SECOND:
-			iret = strtol(buffer, &endptr, 10);
-			if (errno != ERANGE && iret != -1)
-				cdata->sec = (int)iret;
-			else
-				cdata->sec = 1;
+			cdata->sec = estrtol(buffer, 1);
 			break;
 		
 		case AMPM:
@@ -166,19 +136,11 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 			break;
 			
 		case LATITUDE:
-			dret = strtod(buffer, &endptr);
-			if (errno != ERANGE)
-				cdata->dlat = dret;
-			else
-				cdata->dlat = 0.0;
+			cdata->dlat = estrtod(buffer, 0.0);
 			break;
 			
 		case LONGITUDE:
-			dret = strtod(buffer, &endptr);
-			if (errno != ERANGE)
-				cdata->dlon = dret;
-			else
-				cdata->dlon = 0.0;
+			cdata->dlon = estrtod(buffer, 0.0);
 			break;
 		
 		case HOUSESYS:
