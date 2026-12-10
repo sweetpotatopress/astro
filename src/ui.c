@@ -648,38 +648,23 @@ void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 
 static int bound_check(int sign, int degree)
 {
-	const int ari[] =
-	{ 5, 11, 19, 24, 29 };
-	const int tau[] =
-	{ 7, 13, 21, 26, 29 };
-	const int gem[] =
-	{ 5, 11, 16, 24, 29 };
-	const int can[] =
-	{ 6, 12, 18, 25, 29 };
-	const int leo[] =
-	{ 5, 10, 17, 23, 29 };
-	const int vir[] =
-	{ 6, 16, 20, 27, 29 };
-	const int lib[] =
-	{ 5, 10, 18, 25, 29 };
-	const int sco[] =
-	{ 6, 10, 18, 23, 29 };
-	const int sag[] =
-	{ 11, 16, 20, 25, 29 };
-	const int cap[] =
-	{ 6, 13, 21, 25, 29 };
-	const int aqu[] = 
-	{ 6, 12, 19, 24, 29 };
-	const int pis[] = 
-	{ 11, 15, 18, 27, 29 };
-	
-	const int *z[] = {
-	ari, tau, gem, can,
-	leo, vir, lib, sco,
-	sag, cap, aqu, pis };
-	
+	static const int bounds[12][5] = {
+		{ 5, 11, 19, 24, 29 }, // ari
+		{ 7, 13, 21, 26, 29 }, // tau
+		{ 5, 11, 16, 24, 29 }, // gem
+		{ 6, 12, 18, 25, 29 }, // can
+		{ 5, 10, 17, 23, 29 }, // leo
+		{ 6, 16, 20, 27, 29 }, // vir
+		{ 5, 10, 18, 25, 29 }, // lib
+		{ 6, 10, 18, 23, 29 }, // sco
+		{ 11, 16, 20, 25, 29 }, // sag
+		{ 6, 13, 21, 25, 29 }, // cap
+		{ 6, 12, 19, 24, 29 }, // aqu
+		{ 11, 15, 18, 27, 29 } // pis
+	};
+		
 	for (int i = 0; i < 5; ++i)
-		if (degree <= z[sign][i])
+		if (degree <= bounds[sign][i])
 			return i + BOUND0;
 	return -1;
 }
