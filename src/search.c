@@ -184,7 +184,7 @@ struct cdata **search_result, ITEM **item_result, size_t search_count)
 
 void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM *cdata_form, char *search)
 {
-	char db_path[MAXBUF] = {0};
+	char db_path[MAXPATH] = {0};
 	path_check(db_path, "city-db");
 	
 	FILE *fp = fopen(db_path, "r");
