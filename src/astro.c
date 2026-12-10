@@ -14,6 +14,7 @@
 
 #include <unistd.h>
 #include <time.h>
+#include <errno.h>
 #include <ncurses.h>
 #include <panel.h>
 #include "swephexp.h"
@@ -63,6 +64,28 @@ char *xstrtok(char *s, const char *delim)
 	if (*p)
 		*p++ = 0;
 	return start;
+}
+
+int estrtol(const char *s, int fallback)
+{
+	char *end;
+	errno = 0;
+	long v = strtol(s, &end, 10);
+	
+	if (s == end || errno == ERANGE || v < INT_MIN || v > INT_MAX || v == -1)
+		return fallback;
+	return (int)v;
+}
+
+int estrtod(const char *s, double fallback)
+{
+	char *end;
+	errno = 0;
+	double v = strtod(s, &end);
+	
+	if (s == end || errno == ERANGE)
+		return fallback;
+	return v;
 }
 
 void norm360(double *n)
