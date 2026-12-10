@@ -14,7 +14,6 @@
 
 #include <time.h>
 #include <form.h>
-#include <errno.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
