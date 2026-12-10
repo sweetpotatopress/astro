@@ -100,41 +100,15 @@ void path_check(char *path, const char *s)
 void datadir_check(void)
 {
 	char path[MAXPATH] = {0};
+	char *check[] = { "local_dir", "share_dir", "config_dir", "config_home", "data_home", "charts", "diary" };
 	
-	path_check(path, "local_dir");
-	if (access(path, F_OK) == -1)
-		if (mkdir(path, 0755) == -1)
-			ERR_EXIT("ERR: local_dir mkdir");
-			
-	path_check(path, "share_dir");
-	if (access(path, F_OK) == -1)
-		if (mkdir(path, 0755) == -1)
-			ERR_EXIT("ERR: share_dir mkdir");
-			
-	path_check(path, "config_dir");
-	if (access(path, F_OK) == -1)
-		if (mkdir(path, 0755) == -1)
-			ERR_EXIT("ERR: config_dir mkdir");
-	
-	path_check(path, "config_home");
-	if (access(path, F_OK) == -1)
-		if (mkdir(path, 0755) == -1)
-			ERR_EXIT("ERR: config_home mkdir");
-			
-	path_check(path, "data_home");
-	if (access(path, F_OK) == -1)
-		if (mkdir(path, 0755) == -1)
-			ERR_EXIT("ERR: data_home mkdir");
-	
-	path_check(path, "charts");
-	if (access(path, F_OK) == -1)
-		if (mkdir(path, 0755) == -1)
-			ERR_EXIT("ERR: charts mkdir");
-			
-	path_check(path, "diary");
-	if (access(path, F_OK) == -1)
-		if (mkdir(path, 0755) == -1)
-			ERR_EXIT("ERR: diary mkdir");
+	for (int i = 0; i < ARR_COUNT(check); ++i)
+	{
+		path_check(path, check[i]);
+		if (access(path, F_OK) == -1)
+			if (mkdir(path, 0755) == -1)
+				ERR_EXIT("ERR: datadir_check () mkdir");
+	}
 	
 	path_check(path, "ephe");
 	if (access(path, F_OK) == -1)
@@ -539,61 +513,13 @@ static void save_file_name(struct cdata *cdata, char *path)
 		delwin(win);
 }
 
-void add_hgj(char *buffer, char *path)
-{
-	FILE *fp = fopen(path, "r+b");
-	if (fp == NULL)
-		ERR_EXIT("ERR: load_chart_data path fopen");
-		
-	if (fgets(buffer, MAXBUF, fp) != NULL)
-	{
-		int comma_count = 0;
-		for(int i = 0; buffer[i] != '\0'; ++i)
-		{
-			if (buffer[i] == ',')
-				++comma_count;
-		}
-		
-		const char *extra = NULL;
-		if (comma_count == 11)
-			extra = ",87,1";
-		else if (comma_count == 12)
-			extra = ",1";
-			
-		if (extra)
-		{
-			char *nl = strchr(buffer, '\n');
-			
-			if (nl)
-			{
-				long nl_pos = (long)(nl - buffer);
-				fseek(fp, nl_pos, SEEK_SET);
-				fputs(extra, fp);
-				fputc('\n', fp);
-			}
-			else
-			{
-				fseek(fp, 0, SEEK_END);
-				fputs(extra, fp);
-			} 
-		}
-	}
-	fclose(fp);
-}
-	
 void load_chart_data(struct cdata *cdata, char *path)
 {
 	char buffer[MAXBUF] = {0};
 	char field[FMAX][MAXBUF] = {0};
 	
-	char *endptr = NULL;
-	long lret;
-	double dret;
-	errno = 0;
 	int count = 0;
 	
-	add_hgj(buffer, path);
-
 	FILE *fp = fopen(path, "r");
 	if (fp == NULL)
 		ERR_EXIT("ERR: load_chart_data path fopen");
@@ -615,78 +541,21 @@ void load_chart_data(struct cdata *cdata, char *path)
 	memcpy(cdata->state, field[FSTATE], strlen(field[FSTATE]) + 1);
 	memcpy(cdata->country, field[FCOUNTRY], strlen(field[FCOUNTRY]) + 1);
 					
-	lret = strtol(field[FYEAR], &endptr, 10);
-	if (errno != ERANGE)
-		cdata->year = (int)lret;
-	else
-		cdata->year = 1970;
-	errno = 0;
-							
-	lret = strtol(field[FMONTH], &endptr, 10);
-	if (errno != ERANGE && lret != -1)
-		cdata->mon = (int)lret;
-	else
-		cdata->mon = 1;
-	errno = 0;
-							
-	lret = strtol(field[FDAY], &endptr, 10);
-	if (errno != ERANGE && lret != -1)
-		cdata->mday = (int)lret;
-	else
-		cdata->mday = 1;
-	errno = 0;
-							
-	lret = strtol(field[FHOUR], &endptr, 10);
-	if (errno != ERANGE && lret != -1) 
-		cdata->hour = (int)lret;
-	else
-		cdata->hour = 1;
-	errno = 0;
-								
-	lret = strtol(field[FMIN], &endptr, 10);
-	if (errno != ERANGE && lret != -1)
-		cdata->min = (int)lret;
-	else
-		cdata->min = 1;
-	errno = 0;
-					
-	lret = strtol(field[FSEC], &endptr, 10);
-	if (errno != ERANGE && lret != -1)
-		cdata->sec = (int)lret;
-	else
-		cdata->sec = 0;
-	errno = 0;
-							
+	cdata->year = estrtol(field[FYEAR], 1970);
+	cdata->mon = estrtol(field[FMONTH], 1);
+	cdata->mday = estrtol(field[FDAY], 1);
+	cdata->hour = estrtol(field[FHOUR], 1);
+	cdata->min = estrtol(field[FMIN], 1);
+	cdata->sec = estrtol(field[FSEC], 0);
+	
 	set_timezone(field[FTZ]);
 	memcpy(cdata->timezone, field[FTZ], strlen(field[FTZ]) + 1);
 						
-	dret = strtod(field[FLAT], &endptr);
-	if (errno != ERANGE)
-		cdata->dlat = dret;
-	else
-		cdata->dlat = 0.0;
-	errno = 0;
+	cdata->dlat = estrtod(field[FLAT], 0.0);
+	cdata->dlon = estrtod(field[FLON], 0.0);
 						
-	dret = strtod(field[FLON], &endptr);
-	if (errno != ERANGE)
-		cdata->dlon = dret;
-	else
-		cdata->dlon = 0.0;
-	errno = 0;
-	
-	lret = strtol(field[FHSYS], &endptr, 10);
-	if (errno != ERANGE && lret != -1)
-		cdata->hsys = (int)lret;
-	else
-		cdata->hsys = 'W';
-	errno = 0;
-	
-	lret = strtol(field[FCALENDAR], &endptr, 10);
-	if (errno != ERANGE && lret != -1)
-		cdata->gflag = (int)lret;
-	else
-		cdata->gflag = SE_GREG_CAL;
-	errno = 0;
+	cdata->hsys = estrtol(field[FHSYS], 'W');
+	cdata->gflag = estrtol(field[FCALENDAR], SE_GREG_CAL);
 	
 	fclose(fp);
 }
