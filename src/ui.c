@@ -506,7 +506,7 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	else if (ui->rf == TRUE)
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	if (cdata[ui->cc]->owf > SYNASTRY)
-		mvwprintw(ui->main_win, 2, COLS-20, "%s", ui->sym.oname[cdata[ui->cc]->owf-2]);
+		mvwprintw(ui->main_win, 2, COLS-20, "%s", ui->sym.oname[cdata[ui->cc]->owf-1]);
 		
 	if (ui->right_trig == TRUE)
 		top_panel(ui->right_panel);
