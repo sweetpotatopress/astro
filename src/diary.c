@@ -15,7 +15,6 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <stdlib.h>
-#include <errno.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"

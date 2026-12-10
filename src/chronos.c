@@ -14,7 +14,6 @@
 
 #include <math.h>
 #include <time.h>
-#include <errno.h>
 #include <unistd.h>
 #include <ncurses.h>
 #include "swephexp.h"
