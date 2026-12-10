@@ -12,6 +12,8 @@ iana timezone database
 build `make`  
 install `doas make install`
 
+reccommended terminal size: 48 x 145 +
+
 ##### KEYBINDS  
 ```
 i			input chart data  
@@ -29,14 +31,6 @@ enter		animate chart
 tab			live update animation
 0...9		chart number
 
-t			transits
-			synastry
-			fixed stars
-			dodekatemoria
-			antiscia
-			contra-antiscia
-
-h			choose house system
 
 w			save chart  
 	m		make dir  
@@ -46,13 +40,23 @@ w			save chart
 e		 	load chart  
 	l/enter	choose  
 	esc		cancel  
+	
+t (outer wheel menu)
+			transits
+			synastry
+			fixed stars
+			dodekatemoria
+			antiscia
+			contra-antiscia
+			
+z (time lord menu)
+			zodiacal releasing
+			firdaria
 
+h			house system menu
 f			aspect find
 s			solar return
 
-z			zodiacal releasing
-			firdaria
-	
 c			config
 	tab		set current chart info to config
 	enter	set config default
