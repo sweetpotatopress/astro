@@ -283,11 +283,14 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 		flushinp();
 		enanosleep(10);
 		
-		s = current_item(menu);
-		iret = item_index(s);
-		fill_cdata(cdata[ui->cc], tmp[iret]);
-		wheel_arrange(cdata, pxx, ui, planet, zodiac);
-		doupdate();
+		if (ch == 'j' || ch == 'k')
+		{
+			s = current_item(menu);
+			iret = item_index(s);
+			fill_cdata(cdata[ui->cc], tmp[iret]);
+			wheel_arrange(cdata, pxx, ui, planet, zodiac);
+			doupdate();
+		}
 	}
 	unpost_menu(menu);
 	free_menu(menu);
