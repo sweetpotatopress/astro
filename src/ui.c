@@ -718,13 +718,12 @@ static void dignity_check(int *zodiac[], double *planet[], int result[PLMAX][CAL
 
 static void mutual_reception(WINDOW *win, int starty, int planet, int result[PLMAX][CALMAX])
 {
-	for (int ipl = 0; ipl < PLMAX; ++ipl)
+	for (int c = CRULER; c < CALMAX; ++c)
 	{
-		for (int c = CRULER; c < CALMAX; ++c)
-		{
-			if (result[planet][c] == ipl && result[ipl][c] == planet && ipl != planet)
-				string_color(win, starty, 4 + (c*4), "+", AIR);
-		}
+		int ipl = result[planet][c];
+		
+		if (ipl >= 0 && ipl < PLMAX && ipl != planet && result[ipl][c] == planet)
+			string_color(win, starty, 4 + (c*4), "+", AIR);
 	}
 }
 
