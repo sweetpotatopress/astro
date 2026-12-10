@@ -433,8 +433,6 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				break;
 			case 'd':
 				cdata[chart]->dt = !cdata[chart]->dt;
-				new_chart(cdata[chart], pxx[chart], ui, planet, zodiac);
-				doupdate();
 				break;
 		}
 		
