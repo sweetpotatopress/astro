@@ -77,7 +77,7 @@ int estrtol(const char *s, int fallback)
 	return (int)v;
 }
 
-int estrtod(const char *s, double fallback)
+double estrtod(const char *s, double fallback)
 {
 	char *end;
 	errno = 0;
