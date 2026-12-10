@@ -184,13 +184,13 @@ size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc)
 			if (name[j][0] == '[')
 				n = 1;
 				
-			if (atoi(name[j]+n) > atoi(name[j+1]+n))
+			if (estrtol(name[j]+n, 0) > estrtol(name[j+1]+n, 0))
 			{
 				char *tmp = name[j];
 				name[j] = name[j+1];
 				name[j+1] = tmp;
 			}
-			if (atoi(desc[j]+n) > atoi(desc[j+1]+n))
+			if (estrtol(desc[j]+n, 0) > estrtol(desc[j+1]+n, 0))
 			{
 				char *tmp = desc[j];
 				desc[j] = desc[j+1];

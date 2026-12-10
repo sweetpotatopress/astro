@@ -311,15 +311,15 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 			sec[1] = buf[7];
 			sec[2] = '\0';
 			
-			ct[c]->hour = atoi(hour);
+			ct[c]->hour = estrtol(hour, 1);
 			if (buf[8] == 'P')
 			{
 				ct[c]->hour += 12;
 				if (ct[c]->hour == 24)
 					ct[c]->hour = 12;
 			}
-			ct[c]->min = atoi(min);
-			ct[c]->sec = atoi(sec);
+			ct[c]->min = estrtol(min, 0);
+			ct[c]->sec = estrtol(sec, 0);
 			ct[c]->y = ly;
 			s = FALSE;
 			c++;
@@ -348,7 +348,7 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 	(*last)++;
 	memcpy(date, last, strlen(last) + 1);
 	*last = '\0';
-	int file = atoi(date) + sign;
+	int file = estrtol(date, 1) + sign;
 	
 	while(TRUE)
 	{
