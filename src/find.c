@@ -121,7 +121,7 @@ static void meantosouth(double *xx)
 }
 
 static int find_aspect(WINDOW *win, struct cdata *cdata, struct tmp **tmp,
-double d, double u, int p0, int p1, int r0, int r1, int orb, int a, char **list)
+double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char **list)
 {
 	werase(win);
 	wrefresh(win);
@@ -485,8 +485,9 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		pl_name(ui, p0);
 		pl_name(ui, p1);
 		
-		cdata[ui->cc]->year = atoi(r0);
-		idx = find_aspect(win, cdata[ui->cc], tmp, du[0], du[1], atoi(p0), atoi(p1), atoi(r0), atoi(r1), atoi(orb), atoi(a), list);
+		cdata[ui->cc]->year = estrtol(r0, 1970);
+		idx = find_aspect(win, cdata[ui->cc], tmp, du[0], du[1], 
+		estrtol(p0, SE_SUN), estrtol(p1, SE_MOON), estrtol(r0, 1970), estrtol(r1, 1970), estrtod(orb, 1.0), estrtod(a, 0.0), list);
 	}
 			
 	unpost_form(form);
