@@ -74,7 +74,7 @@ void ui_init(struct ui *ui)
 		"carter", "polich", "aries" },
 		
 		.oname = {
-		"transits", "synastry", "fixed stars", "dodekatemoria", "antiscia", "contra-antiscia" },
+		"single", "transits", "synastry", "fixed stars", "dodekatemoria", "antiscia", "contra-antiscia" },
 		
 		.tlname = {
 		"zodiacal releasing", "firdaria" }
@@ -93,7 +93,7 @@ void ui_init(struct ui *ui)
 	memcpy(ui->hsys, hsys, sizeof hsys);
 	
 	int outer[ONAME_MAX] = {
-	TRANSIT, SYNASTRY, FIXED, TWELFTH, ANTISCIA, CANTISCIA };
+	SINGLE, TRANSIT, SYNASTRY, FIXED, TWELFTH, ANTISCIA, CANTISCIA };
 	memcpy(ui->outer, outer, sizeof outer);
 	
 	int timelord[TLNAME_MAX] = {

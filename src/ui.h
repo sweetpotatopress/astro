@@ -126,7 +126,7 @@ struct zxx {
 #define MONTH_MAX 13
 #define WEEK_MAX 7
 #define HNAME_MAX 12
-#define ONAME_MAX 6
+#define ONAME_MAX 7
 #define TLNAME_MAX 2
 
 #define CANCEL -1
