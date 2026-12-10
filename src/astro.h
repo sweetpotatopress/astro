@@ -161,10 +161,10 @@ struct cdata {
 	int utc_min_offset;
 	double jd_ut;
 	double last_jd_ut;
-	double minutes_since;
-	double minutes_left;
-	int first_planet;
-	int pl_idx;
+	double plhour_last;
+	double plhour_next;
+	int plday_idx;
+	int plhour_idx;
 	int sec;
 	int min;
 	int hour;
