@@ -206,24 +206,6 @@ void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 	ecst_init(planet, cdata[OUTERWHEEL]->se);
 }
 
-static void dodekatemoria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
-{
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
-	doupdate();
-}
-
-static void antiscia(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
-{
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
-	doupdate();
-}
-
-static void fixed_stars(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
-{
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
-	doupdate();
-}
-
 void owf_single(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet)
 {
 	cdata[ui->cc]->owf = SINGLE;
@@ -241,7 +223,7 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	if (ret == CANCEL)
 		return;
 		
-	if (cdata[ui->cc]->owf == ret)
+	if (ret == SINGLE || cdata[ui->cc]->owf == ret)
 	{
 		owf_single(cdata, pxx, ui, planet);
 		return;
@@ -260,13 +242,11 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		synastry(cdata, pxx, ui, planet, zodiac);
 		owf_single(cdata, pxx, ui, planet);
 	}
-	else if (ret == TWELFTH)
-		dodekatemoria(cdata, pxx, ui, planet, zodiac);
-	
-	else if (ret == FIXED)
-		fixed_stars(cdata, pxx, ui, planet, zodiac);
-	else if (ret == ANTISCIA || ret == CANTISCIA)
-		antiscia(cdata, pxx, ui, planet, zodiac);
+	else if (ret == TWELFTH || ret == FIXED || ret == ANTISCIA || ret == CANTISCIA)
+	{
+		wheel_arrange(cdata, pxx, ui, planet, zodiac);
+		doupdate();
+	}
 }
 
 static int daycount(int month, int year)
