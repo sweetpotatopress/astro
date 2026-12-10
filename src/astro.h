@@ -248,6 +248,8 @@ void *ecalloc(size_t n, size_t size);
 void *erealloc(void *p, size_t size);
 char *xstrdup(const char *s);
 char *xstrtok(char *s, const char *delim);
+int estrtol(const char *s, int fallback);
+int estrtod(const char *s, double fallback);
 void norm360(double *n);
 // conf.c
 void config_init(struct cdata *cdata, struct ui *ui, double **planet);

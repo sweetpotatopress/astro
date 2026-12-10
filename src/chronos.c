@@ -662,19 +662,11 @@ void solar_return(struct cdata *cdata, struct pxx *pxx)
 	
 	if (!c)
 	{
-		char *endptr = NULL;
-		long iret;
-		errno = 0;
-		
 		char *sr_year = field_buffer(sr_field[0], 0);
 		
 		ftrim(sr_field[0], sr_year);
 		
-		iret = strtol(sr_year, &endptr, 10);
-		if (errno != ERANGE)
-			cdata->year = (int)iret;
-		else
-			cdata->year = 1970;
+		cdata->year = estrtol(sr_year, 1970);
 	}
 
 	werase(sr_subwin);

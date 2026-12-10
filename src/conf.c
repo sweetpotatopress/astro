@@ -96,49 +96,23 @@ static void config_set(struct cdata *cdata, struct ui *ui, double **planet, char
 	
 	planet_defaults(planet, buffer[C_FIXED]);
 	
-	char *endptr = NULL;
-	double dret;
-	long lret;
-	errno = 0;
-
-	dret = strtod(buffer[C_LATITUDE], &endptr);
-	if (errno != ERANGE)
-	{
-		ui->conf_dlat = dret;
-		if (cdata->df == FALSE)
-			cdata->dlat = dret;
-	}
-	errno = 0;
+	ui->conf_dlat = estrtod(buffer[C_LATITUDE], 0);
+	if (cdata->df == FALSE)
+		cdata->dlat = estrtod(buffer[C_LATITUDE], 0);
 	
-	dret = strtod(buffer[C_LONGITUDE], &endptr);
-	if (errno != ERANGE)
-	{
-		ui->conf_dlon = dret;
-		if (cdata->df == FALSE)
-			cdata->dlon = dret;
-	}
-	errno = 0;
+	ui->conf_dlon = estrtod(buffer[C_LONGITUDE], 0);
+	if (cdata->df == FALSE)
+		cdata->dlon = estrtod(buffer[C_LONGITUDE], 0);
 	
-	lret = strtol(buffer[C_HSYS], &endptr, 10);
-	if (errno != ERANGE)
-	{
-		if (lret <= 0)
-			lret = 87;
-		ui->conf_hsys = (int)lret;
-		if (cdata->df == FALSE)
-			cdata->hsys = (int)lret;
-	}
-	errno = 0;
+	ui->conf_hsys = estrtol(buffer[C_HSYS], 87);
+	if (ui->conf_hsys<= 0)
+		ui->conf_hsys = 87;
+	if (cdata->df == FALSE)
+		cdata->hsys = ui->conf_hsys;
 	
-	lret = strtol(buffer[C_ASP], &endptr, 10);
-	if (errno != ERANGE)
-		ui->aspect_trig = (int)lret;
-	errno = 0;
+	ui->aspect_trig = estrtol(buffer[C_ASP], 0);
 	
-	lret = strtol(buffer[C_SIZE], &endptr, 10);
-	if (errno != ERANGE)
-		ui->lht = (int)lret;
-	errno = 0;
+	ui->lht = estrtol(buffer[C_SIZE], 0);
 }
 
 void config_init(struct cdata *cdata, struct ui *ui, double **planet)
