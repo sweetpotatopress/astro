@@ -376,6 +376,7 @@ static void calc_return(struct cdata *cdata, double base_degree)
 		
 		time_t step = 
 			fabs(diff) > 2.0 ? 86400 :
+			fabs(diff) > 0.5 ? 21600 :
 			fabs(diff) > 0.1 ? 3600 :
 			fabs(diff) > 0.002 ? 60 : 1;
 			

@@ -123,7 +123,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	int ts = 4;
 	
 	wmove(ui->pad, y, len[y]);
-	prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+	pad_refresh(ui);
 	curs_set(1);
 	int ch;
 	bool done = FALSE;
@@ -242,7 +242,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			mvwprintw(ui->pad, ty, 0, "%s", buf[ty]);
 	
 		wmove(ui->pad, y, len[y]);
-		prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+		pad_refresh(ui);
 	}
 	curs_set(0);
 	
@@ -453,7 +453,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	wheel_arrange(cdata, pxx, ui, planet, zodiac);
 	status_bar(ui, WATER, "diary");
 	wrefresh(ui->main_win);
-	prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+	pad_refresh(ui);
 	curs_set(1);
 
 	int ch;
@@ -511,7 +511,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 		status_bar(ui, WATER, "diary");
 	
 		wmove(ui->pad, y, 0);
-		prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+		pad_refresh(ui);
 	}
 	curs_set(0);
 	

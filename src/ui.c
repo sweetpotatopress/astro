@@ -308,13 +308,18 @@ void up_pad(struct ui *ui)
 		ui->pad_y = 0;
 }
 
+void pad_refresh(struct ui *ui)
+{
+	prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+}
+
 void pad_read(struct ui *ui)
 {
 	int y = 0;
 	
 	wmove(ui->pad, y, 0);
 	
-	prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+	pad_refresh(ui);
 	curs_set(1);
 
 	int ch;
@@ -352,7 +357,7 @@ void pad_read(struct ui *ui)
 		curs_set(1);
 	
 		wmove(ui->pad, y, 0);
-		prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+		pad_refresh(ui);
 	}
 	curs_set(0);
 }

@@ -323,6 +323,7 @@ void up_line(int *y);
 void down_line(int *y);
 void down_pad(struct ui *ui);
 void up_pad(struct ui *ui);
+void pad_refresh(struct ui *ui);
 void pad_read(struct ui *ui);
 void wheel_cycx(struct ui *ui);
 void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao);
