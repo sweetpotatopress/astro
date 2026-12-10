@@ -12,7 +12,7 @@ iana timezone database
 build `make`  
 install `doas make install`
 
-reccommended terminal size: 48 x 145 +
+recommended terminal size: 48x145+
 
 ##### KEYBINDS  
 ```
@@ -30,7 +30,6 @@ enter		animate chart
 
 tab			live update animation
 0...9		chart number
-
 
 w			save chart  
 	m		make dir  
