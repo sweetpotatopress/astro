@@ -265,16 +265,18 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 	
 	ITEM *s = NULL;
 	
-	int ch, done = 0, iret = 0;
+	int ch, done = 0, iret = 0, up = 0;
 	while(!done && (ch = wgetch(win)))
 	{
 		switch(ch)
 		{
 			case 'j': case KEY_DOWN:
 				menu_driver(menu, REQ_DOWN_ITEM);
+				up = TRUE;
 				break;
 			case 'k': case KEY_UP:
 				menu_driver(menu, REQ_UP_ITEM);
+				up = TRUE;
 				break;
 			case 'q': case 27:
 				done = 1;
@@ -283,13 +285,14 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 		flushinp();
 		enanosleep(10);
 		
-		if (ch == 'j' || ch == 'k')
+		if (up)
 		{
 			s = current_item(menu);
 			iret = item_index(s);
 			fill_cdata(cdata[ui->cc], tmp[iret]);
 			wheel_arrange(cdata, pxx, ui, planet, zodiac);
 			doupdate();
+			up = FALSE;
 		}
 	}
 	unpost_menu(menu);
