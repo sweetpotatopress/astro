@@ -72,7 +72,7 @@ int estrtol(const char *s, int fallback)
 	errno = 0;
 	long v = strtol(s, &end, 10);
 	
-	if (s == end || errno == ERANGE || v < INT_MIN || v > INT_MAX || v == -1)
+	if (s == end || errno == ERANGE || v < INT_MIN || v > INT_MAX)
 		return fallback;
 	return (int)v;
 }
