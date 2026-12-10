@@ -494,7 +494,8 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 			cc_data(ui->main_win, cdata[chart], ui);
 						
 		cdata[ui->cc]->owf = tmp;
-		wheel_cycx(ui);
+		if (ui->rf == FALSE)
+			wheel_cycx(ui);
 		wnoutrefresh(ui->main_win);
 	}
 	else if (cdata[ui->cc]->owf < TRANSIT && ui->rf == FALSE)
