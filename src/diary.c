@@ -366,13 +366,9 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 	memcpy(year, last, strlen(last)+1);
 	*last = '\0';
 	
-	(*day)++;
-	(*month)++;
-	(*year)++;
-	int day_n = estrtol(day, 1) + sign;
-	int month_n = estrtol(month, 1);
-	int year_n = estrtol(year, 1970);
-	
+	int day_n = estrtol(day+1, 1) + sign;
+	int month_n = estrtol(month+1, 1);
+	int year_n = estrtol(year+1, 1970); 
 	int base = year_n;
 	
 	while(TRUE)
