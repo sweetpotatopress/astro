@@ -112,6 +112,14 @@ static void add_len(int len[PLINE], int y, int c)
 		len[y] += c;
 }
 
+static void center_pad(struct ui *ui, int y)
+{
+	while (y >= ui->bl)
+		down_pad(ui);
+	while (y <= ui->tl)
+		up_pad(ui);
+}
+
 static void diary_write(struct cdata *cdata, struct ui *ui)
 {
 	int my = 0;
@@ -129,11 +137,8 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	bool done = FALSE;
 	while (!done && (ch = wgetch(ui->pad)) != ERR)
 	{
-		if (y >= ui->bl)
-			down_pad(ui);
-		else if (y <= ui->tl)
-			up_pad(ui);
-	
+		center_pad(ui, y);
+		
 		wf = FALSE;
 		if (ch > 31 && ch < 127)
 		{
@@ -418,7 +423,9 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 			*c = *cm;
 			*y = ct[*cm]->y;
 		}
-		ui->pad_y = 0;
+		
+		center_pad(ui, *y);
+	
 		load_chart_data(cdata, path);
 		return TRUE;
 	}
@@ -506,10 +513,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	bool done = FALSE;
 	while (!done && (ch = wgetch(ui->pad)) != ERR)
 	{
-		if (y >= ui->bl)
-			down_pad(ui);
-		else if (y <= ui->tl)
-			up_pad(ui);
+		center_pad(ui, y);
 	
 		switch(ch)
 		{
