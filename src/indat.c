@@ -104,15 +104,15 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 			break;
 			
 		case HOUR:
-			cdata->hour = estrtol(buffer, 1);
+			cdata->hour = estrtol(buffer, 12);
 			break;
 			
 		case MINUTE:
-			cdata->min = estrtol(buffer, 1);
+			cdata->min = estrtol(buffer, 0);
 			break;
 			
 		case SECOND:
-			cdata->sec = estrtol(buffer, 1);
+			cdata->sec = estrtol(buffer, 0);
 			break;
 		
 		case AMPM:
