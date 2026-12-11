@@ -88,13 +88,6 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 	{
 		case CITY:
 			city_search(cdata, ui, field, form, buffer);
-			touchwin(ui->main_win);
-			wnoutrefresh(ui->main_win);
-			if (ui->left_trig > 0)
-				top_panel(ui->left_panel);
-			update_panels();
-			doupdate();
-			
 			break;
 			
 		case YEAR:
@@ -309,6 +302,7 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 				{
 					form_driver(form, REQ_VALIDATION);
 					field_to_member(cdata[ui->cc], ui, form, field);
+					wheel_arrange(cdata, pxx, ui, planet, zodiac);
 				}
 				if (index == HOUSESYS)
 				{
