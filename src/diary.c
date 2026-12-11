@@ -342,32 +342,73 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 {
 	char cp[MAXPATH];
 	char np[MAXPATH];
-	char date[128];
+	
+	char day[128];
+	char month[128];
+	char year[128];
+	
 	memcpy(cp, path, MAXPATH);
+	
 	char *last = strrchr(cp, '/');
-	(*last)++;
-	memcpy(date, last, strlen(last) + 1);
+	memcpy(day, last, strlen(last) + 1);
 	*last = '\0';
-	int file = estrtol(date, 1) + sign;
+	
+	last = strrchr(cp, '/');
+	memcpy(month, last, strlen(last)+1);
+	*last = '\0';
+	
+	last = strrchr(cp, '/');
+	memcpy(year, last, strlen(last)+1);
+	*last = '\0';
+	
+	(*day)++;
+	(*month)++;
+	(*year)++;
+	int day_n = estrtol(day, 1) + sign;
+	int month_n = estrtol(month, 1);
+	int year_n = estrtol(year, 1970);
 	
 	while(TRUE)
 	{
-		int n = snprintf(np, MAXPATH, "%s/%02d%s", cp, file, file_extension);
+		int n = snprintf(np, MAXPATH, "%s/%d/%d/%02d%s", cp, year_n, month_n, day_n, file_extension);
 		if (n > MAXPATH)
 			ERR_EXIT("ERR: diary.c next_page snprintf");
-		if (access(np, R_OK) == 0 || file <= 1 || file >= 31)
+			
+		if (access(np, R_OK) == 0)
 			break;
-		memcpy(cp, path, MAXPATH);
-		last = strrchr(cp, '/');
-		*last = '\0';
-		file += sign;
+			
+		day_n += sign;
+		if (day_n < 1)
+		{
+			day_n = 31;
+			month_n += sign;
+		}
+		else if (day_n > 31)
+		{
+			day_n = 1;
+			month_n += sign;
+		}
+		
+		if (month_n < 1)
+		{
+			month_n = 12;
+			year_n += sign;
+		}
+		else if (month_n > 12)
+		{
+			month_n = 1;
+			year_n += sign;
+		}
+		
+		if (year_n > 3000 || year_n < 1800)
+			break;
 	}
 		
 	if (access(np, R_OK) == 0)
 	{
 		werase(ui->pad);
 		memcpy(path, np, MAXPATH);
-		snprintf(cdata->chart_name, MAXBUF, "%02d%s", file, file_extension);
+		snprintf(cdata->chart_name, MAXBUF, "%d/%d/%02d%s", year_n, month_n, day_n, file_extension);
 		*cm = diary_to_pad(ui, ct, path);
 		*c = 0;
 		*y = ct[0]->y;
