@@ -419,19 +419,9 @@ static void save_file_name(struct cdata *cdata, char *path)
 		}
 		wrefresh(win);
 	}
-	
-	char *filename = field_buffer(save_field[0], 0);
 	char fn[MAXBUF] = {0};
 	char newpath[MAXPATH] = {0};
-	int len = 0;
-	
-	field_info(save_field[0], NULL, &len, NULL, NULL, NULL, NULL);
-	
-	snprintf(fn, MAXBUF, "%s", filename);
-	
-	while (len > 0 && fn[len - 1] == ' ')
-		len--;
-	fn[len] = '\0';
+	ftrim(save_field[0], fn);
 	
 	snprintf(newpath, MAXPATH, "%s/%s", path, fn);
 	
@@ -439,7 +429,7 @@ static void save_file_name(struct cdata *cdata, char *path)
 	{
 		werase(win);
 		mvwprintw(win, 1, 1,
-		"overwrite:'%s'?\n -o--(y/n)-o:", filename);
+		"overwrite:'%s'?\n -o--(y/n)-o:", fn);
 		box(win, 0, 0);
 		wrefresh(win);
 		done = FALSE;
