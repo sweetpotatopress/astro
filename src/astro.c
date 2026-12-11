@@ -200,7 +200,7 @@ int main(int argc, char *argv[])
 	
 	planet_init(planet, ui->cc, pxx);
 	wheel_init(ui->main_win, ui, 0, 0, 0);
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 	doupdate();
 	
 	int ch = 0;
