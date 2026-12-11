@@ -260,7 +260,7 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 	
 	post_menu(menu);
 	fill_cdata(cdata[ui->cc], tmp[0]);
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "find");
 	doupdate();
 	
 	ITEM *s = NULL;
@@ -290,7 +290,7 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 			s = current_item(menu);
 			iret = item_index(s);
 			fill_cdata(cdata[ui->cc], tmp[iret]);
-			wheel_arrange(cdata, pxx, ui, planet, zodiac);
+			wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "find");
 			doupdate();
 			up = FALSE;
 		}

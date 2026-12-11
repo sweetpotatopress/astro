@@ -285,7 +285,7 @@ int item_menu(char *head, const char **name, int *num, int count);
 void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui);
 void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
-void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
+void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int color, char *status);
 void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 void owf_single(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet);
 // init.c
@@ -330,7 +330,6 @@ void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao);
 void set_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, bool x);
 void cp_struct(struct cdata *dst, struct cdata *src);
-void status_bar(struct ui *ui, int c, char *str);
 void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
 void right_table(struct cdata *cdata, struct ui *ui, double **planet);

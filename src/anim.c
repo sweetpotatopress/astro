@@ -106,17 +106,16 @@ void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	nodelay(ui->main_win, TRUE);
-	status_bar(ui, FIRE, "*live");
 	
 	set_localtime(cdata[ui->cc]);
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac, FIRE, "*live");
 	doupdate();
 		
 	int ch = 0;
 	while ((ch = wgetch(ui->main_win)))
 	{
 		set_localtime(cdata[ui->cc]);
-		wheel_arrange(cdata, pxx, ui, planet, zodiac);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac, FIRE, "*live");
 		
 		wnoutrefresh(ui->main_win);
 	
@@ -148,7 +147,6 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 			if((ch = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys))) != CANCEL)
 				cdata[ui->cc]->hsys = ch;
 		}
-		status_bar(ui, FIRE, "*live");
 		doupdate();
 	}
 	wmove(ui->main_win, 0, COLS - 14);
@@ -186,7 +184,7 @@ static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doub
 	
 	cp_struct(cdata[OUTERWHEEL], cdata[key]);
 
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 	doupdate();
 	
 	getch();
@@ -243,7 +241,7 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	}
 	else if (ret == TWELFTH || ret == FIXED || ret == ANTISCIA || ret == CANTISCIA)
 	{
-		wheel_arrange(cdata, pxx, ui, planet, zodiac);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 		doupdate();
 	}
 }
@@ -262,7 +260,7 @@ static int daycount(int month, int year)
 static void print_inc(WINDOW *win, struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
 int sy, int sx, const char *label, int advance)
 {
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 		
 	wmove(win, sy, sx);
 	wclrtoeol(win);

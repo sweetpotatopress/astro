@@ -234,7 +234,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			done = 1;
 			break;
 	}
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 	doupdate();
 	return done;
 }
@@ -393,7 +393,7 @@ void set_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 		
 	ecst_init(planet, cdata[ui->cc]->se);
 	planet_init(planet, ui->cc, pxx);
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
+	wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 	
 	if (cdata[ui->cc]->rt)
 		realtime_chart(cdata, pxx, ui, planet, zodiac);
@@ -453,7 +453,7 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 			hide_panel(ui->left_panel);
 			hide_panel(ui->right_panel);
 		}
-		wheel_arrange(cdata, pxx, ui, planet, zodiac);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 	}
 
 	if (x == FALSE)
@@ -463,11 +463,11 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 		ui->right_trig = ui->old_r;
 		wheel_cycx(ui);
 		wheel_init(ui->main_win, ui, 0, 0, 0);
-		wheel_arrange(cdata, pxx, ui, planet, zodiac);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 	}
 }
 
-void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int color, char *status)
 {
 	if (cdata[ui->cc]->owf >= TRANSIT)
 	{
@@ -513,6 +513,8 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
 	if (cdata[ui->cc]->owf > SYNASTRY)
 		mvwprintw(ui->main_win, 2, COLS-20, "%s", ui->sym.oname[cdata[ui->cc]->owf-1]);
+		
+	string_color(ui->main_win, 0, COLS-14, status, color);
 		
 	if (ui->right_trig == TRUE)
 		top_panel(ui->right_panel);
@@ -601,11 +603,6 @@ int item_menu(char *head, const char **name, int *num, int count)
 	return ret; 
 }
 
-void status_bar(struct ui *ui, int c, char *str)
-{
-	string_color(ui->main_win, 0, COLS-14, str, c);
-}
-
 void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch)
 {
 	int up = 0;
@@ -643,7 +640,7 @@ void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	if (up)
 	{
 		if (cdata[ui->cc]->owf >= TRANSIT)
-			wheel_arrange(cdata, pxx, ui, planet, zodiac);
+			wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 		else
 		{
 			new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);

@@ -450,8 +450,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	
 	wmove(ui->pad, y, 0);
 	
-	wheel_arrange(cdata, pxx, ui, planet, zodiac);
-	status_bar(ui, WATER, "diary");
+	wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 	wrefresh(ui->main_win);
 	pad_refresh(ui);
 	curs_set(1);
@@ -477,11 +476,11 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 				break;
 			case 'l':
 				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, dif, 1);
-				wheel_arrange(cdata, pxx, ui, planet, zodiac);
+				wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 				break;
 			case 'h':
 				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, dif, -1);
-				wheel_arrange(cdata, pxx, ui, planet, zodiac);
+				wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 				break;
 			case KEY_DOWN: case 'j':
 				down_line(&y);
@@ -508,7 +507,6 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 				break;
 		}
 		curs_set(1);
-		status_bar(ui, WATER, "diary");
 	
 		wmove(ui->pad, y, 0);
 		pad_refresh(ui);
@@ -527,7 +525,6 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	
 	char tz[MAXBUF];
 	memcpy(tz, cdata[ui->cc]->timezone, MAXBUF);
-	status_bar(ui, WATER, "diary");
 	
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 	wrefresh(ui->main_win);
