@@ -71,50 +71,32 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 	int index = field_index(current);
 	
 	char buffer[MAXBUF] = {0};
-	char *f = field_buffer(current, 0);
-	int len = 0;
-	field_info(current, NULL, &len, NULL, NULL, NULL, NULL);
-	
-	if (len <= 0)
-		buffer[0] = '\0';
-	
-	memcpy(buffer, f, (size_t)len);
-	
-	while(len > 0 && buffer[len - 1] == ' ')
-		--len;
-	buffer[len] = '\0';
+	ftrim(current, buffer);
 	
 	switch(index)
 	{
 		case CITY:
 			city_search(cdata, ui, field, form, buffer);
 			break;
-			
 		case YEAR:
 			cdata->year = estrtol(buffer, 1970);
 			break;
-			
 		case MONTH:
 			mon_cmp(ui, buffer);
 			cdata->mon = estrtol(buffer, 1);
 			break;
-			
 		case DAY: 
 			cdata->mday = estrtol(buffer, 1);
 			break;
-			
 		case HOUR:
 			cdata->hour = estrtol(buffer, 12);
 			break;
-			
 		case MINUTE:
 			cdata->min = estrtol(buffer, 0);
 			break;
-			
 		case SECOND:
 			cdata->sec = estrtol(buffer, 0);
 			break;
-		
 		case AMPM:
 			if ((!strcasecmp(buffer, "p") || !strcasecmp(buffer, "pm"))
 			&& cdata->hour != 12)
@@ -122,20 +104,16 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 			if (cdata->hour >= 24)
 				cdata->hour = 0;
 			break;
-			
 		case TIMEZONE:
 			set_timezone(buffer);
 			memcpy(cdata->timezone, buffer, strlen(buffer) + 1);
 			break;
-			
 		case LATITUDE:
 			cdata->dlat = estrtod(buffer, 0.0);
 			break;
-			
 		case LONGITUDE:
 			cdata->dlon = estrtod(buffer, 0.0);
 			break;
-		
 		case HOUSESYS:
 			break;
 		case CALENDAR:
