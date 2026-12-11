@@ -352,64 +352,56 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 
 static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct **ct, int *c, int *cm, int *y, int sign)
 {
-	char cp[MAXPATH];
 	char np[MAXPATH];
-	
-	char day[128];
-	char month[128];
-	char year[128];
-	
+	char cp[MAXPATH];
 	memcpy(cp, path, MAXPATH);
 	
-	char *last = strrchr(cp, '/');
-	memcpy(day, last, strlen(last) + 1);
-	*last = '\0';
+	char buf[3][128] = {0};
+	char *p;
+	for (int i = 0; i < 3; ++i)
+	{
+		p = strrchr(cp, '/');
+		memcpy(buf[i], p, strlen(p) + 1);
+		*p = '\0';
+	}
 	
-	last = strrchr(cp, '/');
-	memcpy(month, last, strlen(last)+1);
-	*last = '\0';
-	
-	last = strrchr(cp, '/');
-	memcpy(year, last, strlen(last)+1);
-	*last = '\0';
-	
-	int day_n = estrtol(day+1, 1) + sign;
-	int month_n = estrtol(month+1, 1);
-	int year_n = estrtol(year+1, 1970); 
-	int base = year_n;
+	int day = estrtol(buf[0]+1, 1) + sign;
+	int month = estrtol(buf[1]+1, 1);
+	int year = estrtol(buf[2]+1, 1970); 
+	int base = year;
 	
 	while(TRUE)
 	{
-		int n = snprintf(np, MAXPATH, "%s/%d/%d/%02d%s", cp, year_n, month_n, day_n, file_extension);
+		int n = snprintf(np, MAXPATH, "%s/%d/%d/%02d%s", cp, year, month, day, file_extension);
 		if (n > MAXPATH)
 			ERR_EXIT("ERR: diary.c next_page snprintf");
 			
 		if (access(np, R_OK) == 0)
 			break;
 			
-		day_n += sign;
-		if (day_n < 1)
+		day += sign;
+		if (day < 1)
 		{
-			day_n = 31;
-			month_n += sign;
+			day = 31;
+			month += sign;
 		}
-		else if (day_n > 31)
+		else if (day > 31)
 		{
-			day_n = 1;
-			month_n += sign;
+			day = 1;
+			month += sign;
 		}
 		
-		if (month_n < 1)
+		if (month < 1)
 		{
-			month_n = 12;
-			year_n += sign;
+			month = 12;
+			year += sign;
 		}
-		else if (month_n > 12)
+		else if (month > 12)
 		{
-			month_n = 1;
-			year_n += sign;
+			month = 1;
+			year += sign;
 		}
-		if (abs(year_n - base) > 7)
+		if (abs(year - base) > 7)
 			break;
 	}
 		
@@ -417,7 +409,7 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 	{
 		werase(ui->pad);
 		memcpy(path, np, MAXPATH);
-		snprintf(cdata->chart_name, MAXBUF, "%d/%d/%02d%s", year_n, month_n, day_n, file_extension);
+		snprintf(cdata->chart_name, MAXBUF, "%d/%d/%02d%s", year, month, day, file_extension);
 		*cm = diary_to_pad(ui, ct, path);
 		*c = 0;
 		*y = ct[0]->y;
