@@ -368,6 +368,8 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 	int month_n = estrtol(month, 1);
 	int year_n = estrtol(year, 1970);
 	
+	int base = year_n;
+	
 	while(TRUE)
 	{
 		int n = snprintf(np, MAXPATH, "%s/%d/%d/%02d%s", cp, year_n, month_n, day_n, file_extension);
@@ -399,8 +401,7 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 			month_n = 1;
 			year_n += sign;
 		}
-		
-		if (year_n > 3000 || year_n < 1800)
+		if (abs(year_n - base) > 7)
 			break;
 	}
 		
@@ -412,6 +413,11 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 		*cm = diary_to_pad(ui, ct, path);
 		*c = 0;
 		*y = ct[0]->y;
+		if (sign < 0)
+		{
+			*c = *cm;
+			*y = ct[*cm]->y;
+		}
 		ui->pad_y = 0;
 		load_chart_data(cdata, path);
 		return TRUE;
@@ -548,6 +554,8 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 				break;
 		}
 		curs_set(1);
+		enanosleep(10);
+		flushinp();
 	
 		wmove(ui->pad, y, 0);
 		pad_refresh(ui);
