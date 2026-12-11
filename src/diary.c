@@ -293,10 +293,17 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 	if (!fp)
 		ERR_EXIT("ERR: read_diary fopen");
 	ssize_t n;
-	mvwprintw(ui->pad, 0, 0, "%.*s", PCOL, path);
+	
+	char *cp = path;
+	for (int i = 0; i < 5; ++i, ++cp)
+		cp = strchr(cp, '/');
+	cp--;
+	
+	mvwprintw(ui->pad, 0, 0, "%.*s", PCOL, cp);
 
 	bool s = FALSE;
 	int c = 0;
+	n = getline(&buf, &bm, fp);
 	while ((n = getline(&buf, &bm, fp)) != -1)
 	{
 		mvwprintw(ui->pad, ly, 0, "%s", buf);
