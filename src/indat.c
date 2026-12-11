@@ -302,7 +302,6 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 				{
 					form_driver(form, REQ_VALIDATION);
 					field_to_member(cdata[ui->cc], ui, form, field);
-					wheel_arrange(cdata, pxx, ui, planet, zodiac);
 				}
 				if (index == HOUSESYS)
 				{
