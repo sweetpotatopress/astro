@@ -335,7 +335,7 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 {
 	int height = 47;
 	int width = 43;
-	int sy = 0;
+	int sy = 2;
 	int sx = (COLS - width);
 	
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
@@ -380,19 +380,18 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 		mvwprintw(win, 1, width - 17, "[tab] %s", ln[sign_switch]);
 		
 		// highlight current layer
-		mvwhline(win, 2, 1, ACS_HLINE, width - 2);
-		mvwhline(win, 24, 1, ACS_HLINE, width - 2);
+		mvwhline(win, 2, 1, '-', width - 2);
+		mvwhline(win, 24, 1, '-', width - 2);
 		
 		wattron(win, COLOR_PAIR(current_layer+3));
 		
-		mvwhline(win, 2, 1, ACS_HLINE, (current_layer +1) * 21);
+		mvwhline(win, 2, 1, '-', (current_layer +1) * 21);
 		if (current_layer > ZMONTH)
-			mvwhline(win, 24, 1, ACS_HLINE, width - 20);
+			mvwhline(win, 24, 1,'-', width - 20);
 		wattroff(win, COLOR_PAIR(current_layer+3));
 		
-		mvwhline(win, 2, 1, ACS_HLINE, (current_layer * 20));
+		mvwhline(win, 2, 1, '-', (current_layer * 20));
 
-		box(win, 0, 0);
 		wnoutrefresh(win);
 		update_panels();
 		doupdate();
