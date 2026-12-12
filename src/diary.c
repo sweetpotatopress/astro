@@ -127,7 +127,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	
 	char buf[PLINE][PCOL] = {0};
 	int len[PLINE] = {0};
-	bool wf = FALSE;
+	bool word = FALSE;
 	int ts = 4;
 	
 	wmove(ui->pad, y, len[y]);
@@ -139,13 +139,12 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	{
 		center_pad(ui, y);
 		
-		wf = FALSE;
+		word = FALSE;
 		if (ch > 31 && ch < 127)
 		{
 			buf[y][len[y]] = ch;
 			add_len(len, y, 1);
-			if (ch > 31)
-				wf = TRUE;
+			word = TRUE;
 		}
 		if (y > my)
 			my = y;
@@ -196,7 +195,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				done = TRUE;
 				break;
 		}
-		if (len[y] == CCOL && wf == TRUE)
+		if (len[y] == CCOL && word == TRUE)
 		{
 			int i, c = 0;
 			for (i = PCOL; !isblank((unsigned char)buf[y][i-1]); i--, c++)
