@@ -172,9 +172,6 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 			down_line(y);
 			add_len(len, *y, word_len);
 			*x = word_len;
-
-			if (len[*y] >= CCOL)
-				move_word_down(buf, len, y, x, my);
 		}
 		else
 			add_len(len, *y+1, word_len);
@@ -182,10 +179,10 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	else
 	{
 		(*my)++;
-		for (int j = *my; j > *y; j--)
+		for (int i = *my; i > *y; i--)
 		{
-			memcpy(buf[j+1], buf[j], PCOL);
-			len[j+1] = len[j];
+			memcpy(buf[i+1], buf[i], PCOL);
+			len[i+1] = len[i];
 		}
 		memset(buf[*y+1], 0, PCOL);
 		len[*y+1] = 0;
@@ -213,16 +210,14 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 		
 		if (ch > 31 && ch < 127)
 		{
-			if (x < len[y] && len[y] < CCOL)
-			{
-				for (int i = len[y]+1; i > x; --i)
-					buf[y][i] = buf[y][i-1];
-			}
+			for (int i = len[y]+1; i > x; --i)
+				buf[y][i] = buf[y][i-1];
+				
 			buf[y][x] = ch;
 			add_len(len, y, 1);
 			add_x(&x);
 			
-			if (len[y] >= CCOL)
+			if (len[y] == CCOL)
 			{
 				move_word_down(buf, len, &y, &x, &my);
 			}
