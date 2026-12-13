@@ -94,10 +94,10 @@ static void save_diary(struct cdata *cdata, struct ui *ui, char *buf, int size)
 	fclose(fp);
 }
 
-static void end_line(char buf[PLINE][PCOL], int y)
+static void end_line(char buf[PLINE][PCOL], int y, int len)
 {
-	buf[y][NCOL] = '\n';
-	buf[y][OCOL] = '\0';
+	buf[y][len] = '\n';
+	buf[y][len+1] = '\0';
 }
 
 static void minus_len(int len[PLINE], int y)
@@ -132,18 +132,30 @@ static void center_pad(struct ui *ui, int y)
 		up_pad(ui);
 }
 
-//static void copy_line_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *my)
-//{
-//	(*my)--;
-//	if (len[y-1] == 0 && y > 0)
-//	{
-//		for (int j = *my; j > y; j--)
-//		{
-//			memcpy(buf[j-1], buf[j], PCOL);
-//			len[j-1] = len[j];
-//		}
-//	}
-//}
+static void copy_line_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *my)
+{
+	for (int i = y; i < *my; ++i)
+	{
+		memcpy(buf[i], buf[i+1], PCOL);
+		len[i] = len[i+1];
+	}
+	
+	memset(buf[*my], 0, PCOL);
+	len[*my] = 0;
+	--(*my);
+}
+
+static void copy_line_down(char buf[PLINE][PCOL], int len[PLINE], int y, int *my)
+{
+	for (int i = *my; i > y; i--)
+	{
+		memcpy(buf[i+1], buf[i], PCOL);
+		len[i+1] = len[i];
+	}
+	memset(buf[y+1], 0, PCOL);
+	len[y+1] = 0;
+	(*my)++;
+}
 
 static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x, int *my)
 {
@@ -155,38 +167,33 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 		--word_start;
 		++word_len;
 	}
-	if (len[*y+1] + word_len < CCOL)
-	{
-		for (int i = len[*y]+1; i >= word_len; --i)
-			buf[*y+1][i] = buf[*y+1][i-word_len];
+	if (word_len >= CCOL-1)
+		return;
 		
-		int n = 0;
-		for (int i = word_start; i < CCOL; i++, n++)
-		{
-			buf[*y+1][n] = buf[*y][i];
-			buf[*y][i] = ' ';
-			minus_len(len, *y);
-		}
-		if (*x == CCOL)
-		{
-			down_line(y);
-			add_len(len, *y, word_len);
-			*x = word_len;
-		}
-		else
-			add_len(len, *y+1, word_len);
+	int shift = word_len+1;
+	
+	if (len[*y+1] + shift > CCOL)
+		copy_line_down(buf, len, *y, my);
+	
+	for (int i = len[*y]+1; i >= shift; --i)
+		buf[*y+1][i] = buf[*y+1][i-shift];
+	
+	buf[*y+1][word_len] = ' ';
+	
+	for (int n = 0; n < word_len; ++n)
+	{
+		buf[*y+1][n] = buf[*y][word_start + n];
+		buf[*y][word_start+n] = ' ';
+		minus_len(len, *y);
+	}
+	if (*x == CCOL)
+	{
+		down_line(y);
+		add_len(len, *y, shift);
+		*x = word_len;
 	}
 	else
-	{
-		(*my)++;
-		for (int i = *my; i > *y; i--)
-		{
-			memcpy(buf[i+1], buf[i], PCOL);
-			len[i+1] = len[i];
-		}
-		memset(buf[*y+1], 0, PCOL);
-		len[*y+1] = 0;
-	}
+		add_len(len, *y+1, shift);
 }
 
 static void diary_write(struct cdata *cdata, struct ui *ui)
@@ -245,6 +252,9 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					x = len[y];
 				break;
 			case KEY_UP:
+				if (y == my && len[y] == 0)
+					my--;
+	
 				up_line(&y);
 				if (x > len[y])
 					x = len[y];
@@ -258,6 +268,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					x = len[y];
 				break;
 			case '\n':
+				copy_line_down(buf, len, y, &my);
 				down_line(&y);
 				x = len[y];
 				break;
@@ -275,6 +286,13 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			case 127: case 8: case KEY_BACKSPACE:
 				if (y == 0 && len[y] == 0)
 					break;
+				if (len[y] <= 1)
+				{
+					copy_line_up(buf, len, y, &my);
+					up_line(&y);
+					x = len[y];
+					break;
+				}
 				if (x == 0)
 				{
 					up_line(&y);
@@ -303,36 +321,33 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 		}
 	
 		my = (my < y) ? y : my;
-		for (int i = my; i > 0; --i)
-			end_line(buf, i);
+			
+		end_line(buf, y, len[y]);
 			
 		werase(ui->pad);
 		for (int ty = 0; ty <= my; ty++)
 			mvwprintw(ui->pad, ty, 0, "%s", buf[ty]);
 	
-		mvwprintw(ui->pad, 10, 0, "x: %d, y: %d, len[y]: %d ", x, y, len[y]);
+		mvwprintw(ui->pad, 10, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, len[y], my);
 		wmove(ui->pad, y, x);
 		pad_refresh(ui);
 	}
 	curs_set(0);
 	
-	for(int j = 0; j <= my; ++j)
+	char buf1[PMAX] = {0};
+	size_t n = 0;
+	
+	for (int line = 0; line <= my && n < PMAX-1; ++line)
 	{
-		if (buf[j][0] == '\n' && buf[j+1][0] < 31)
-			buf[j][0] = '\0';
+		size_t line_len = strlen(buf[line]);
+		size_t room = PMAX -1 - n;
+		
+		if (line_len > room)
+			line_len = room;
+		memcpy(buf1+n, buf[line], line_len);
+		n += line_len;
 	}
 	
-	char buf1[PMAX] = {0};
-	int n = 0;
-	for (int ty = 0; ty <= my; ++ty)
-	{
-		for(int z = 0; n < (PCOL + (PCOL * y)); ++n, ++z)
-		{
-			if (buf[ty][z] == '\0')
-				break;
-			buf1[n] = buf[ty][z];
-		}
-	}
 	buf1[n] = '\0';
 	
 	save_diary(cdata, ui, buf1, n);
