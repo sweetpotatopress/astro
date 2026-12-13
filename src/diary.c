@@ -147,48 +147,48 @@ static void center_pad(struct ui *ui, int y)
 
 static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x, int *my)
 {
-	int word_start, c = 0;
-	for (word_start = PCOL; !isblank((unsigned char)buf[*y][word_start-1]); word_start--, c++)
+	int word_start = CCOL;
+	int word_len = 0;
+	
+	while (!isblank((unsigned char)buf[*y][word_start-1]))
 	{
-		if (c == CCOL)
-			break;
+		--word_start;
+		++word_len;
 	}
-	if (c < CCOL)
+	if (len[*y+1] + word_len < CCOL)
 	{
-		if (len[*y+1] + c < NCOL)
-		{
-			for (int f = 0; f < c; ++f)
-			{
-				for (int i = len[*y]+1; i > 0; --i)
-				{
-					buf[*y+1][i] = buf[*y+1][i-1];
-					buf[*y+1][i-1] = 'x';
-				}
-			}
-			
-			int n = 0;
-			for (int i = word_start; i < CCOL; i++, n++)
-			{
-				buf[*y+1][n] = buf[*y][i];
-				buf[*y][i] = ' ';
-				minus_len(len, *y);
-			}
-			*x = c;
-			down_line(y);
-			add_len(len, *y, c);
-		}
+		for (int i = len[*y]+1; i >= word_len; --i)
+			buf[*y+1][i] = buf[*y+1][i-word_len];
 		
-		else
+		int n = 0;
+		for (int i = word_start; i < CCOL; i++, n++)
 		{
-			(*my)++;
-			for (int j = *my; j > *y; j--)
-			{
-				memcpy(buf[j+1], buf[j], PCOL);
-				len[j+1] = len[j];
-			}
-			memset(buf[*y+1], 0, PCOL);
-			len[*y+1] = 0;
+			buf[*y+1][n] = buf[*y][i];
+			buf[*y][i] = ' ';
+			minus_len(len, *y);
 		}
+		if (*x == CCOL)
+		{
+			down_line(y);
+			add_len(len, *y, word_len);
+			*x = word_len;
+
+			if (len[*y] >= CCOL)
+				move_word_down(buf, len, y, x, my);
+		}
+		else
+			add_len(len, *y+1, word_len);
+	}
+	else
+	{
+		(*my)++;
+		for (int j = *my; j > *y; j--)
+		{
+			memcpy(buf[j+1], buf[j], PCOL);
+			len[j+1] = len[j];
+		}
+		memset(buf[*y+1], 0, PCOL);
+		len[*y+1] = 0;
 	}
 }
 
