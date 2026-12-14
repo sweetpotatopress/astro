@@ -234,7 +234,12 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			add_len(len, y, 1);
 			add_x(&x);
 			
-			if (len[y] == CCOL)
+			if (x == CCOL && ch == 32)
+			{
+				down_line(&y);
+				x = len[y];
+			}
+			else if (len[y] == CCOL)
 				move_word_down(buf, len, &y, &x, &my);
 		}
 
