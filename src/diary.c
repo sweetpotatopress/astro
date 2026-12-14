@@ -170,7 +170,7 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	if (word_len >= CCOL-1)
 		return;
 		
-	int shift = word_len+1;
+	int shift = word_len + (isblank((unsigned char)buf[*y+1][0]) ? 0 : 1);
 	
 	if (len[*y+1] + shift > CCOL)
 		copy_line_down(buf, len, *y, my);
@@ -183,14 +183,17 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	for (int n = 0; n < word_len; ++n)
 	{
 		buf[*y+1][n] = buf[*y][word_start + n];
-		buf[*y][word_start+n] = ' ';
+		buf[*y][word_start+n] = '\0';
 		minus_len(len, *y);
 	}
-	if (*x == CCOL)
+	if (*x == CCOL || *x >= word_start)
 	{
 		down_line(y);
 		add_len(len, *y, shift);
-		*x = word_len;
+		if (*x >= word_start)
+			*x = (*x - word_start);
+		else
+			*x = word_len;
 	}
 	else
 		add_len(len, *y+1, shift);
@@ -228,12 +231,6 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			{
 				move_word_down(buf, len, &y, &x, &my);
 			}
-			if (x == CCOL)
-			{
-				down_line(&y);
-				if (x > len[y])
-					x = len[y];
-			}
 		}
 
 		if (y > my)
@@ -254,7 +251,6 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			case KEY_UP:
 				if (y == my && len[y] == 0)
 					my--;
-	
 				up_line(&y);
 				if (x > len[y])
 					x = len[y];
