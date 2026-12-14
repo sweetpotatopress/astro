@@ -276,7 +276,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				x = len[y];
 				break;
 			case '\t':
-				if (len[y]+ts < NCOL)
+				if (len[y]+ts < CCOL)
 				{
 					for (int i = 0; i < ts; ++i)
 					{
@@ -343,14 +343,9 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	for (int line = 0; line <= my && n < PMAX-1; ++line)
 	{
 		size_t line_len = strlen(buf[line]);
-		size_t room = PMAX -1 - n;
-		
-		if (line_len > room)
-			line_len = room;
 		memcpy(buf1+n, buf[line], line_len);
 		n += line_len;
 	}
-	
 	buf1[n] = '\0';
 	
 	save_diary(cdata, ui, buf1, n);
