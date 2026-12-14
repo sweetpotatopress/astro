@@ -100,10 +100,10 @@ static void end_line(char buf[PLINE][PCOL], int y, int len)
 	buf[y][len+1] = '\0';
 }
 
-static void minus_len(int len[PLINE], int y)
+static void minus_len(int len[PLINE], int y, int c)
 {
-	if (len[y] > 0)
-		--len[y];	
+	if ((len[y] - c) > 0)
+		len[y] -= c;
 }
 
 static void add_len(int len[PLINE], int y, int c)
@@ -182,10 +182,9 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	
 	// copy word to dst
 	for (int i = 0; i < word_len; ++i)
-	{
 		buf[*y+1][i] = buf[*y][word_start + i];
-		minus_len(len, *y);
-	}
+	minus_len(len, *y, word_len);
+	
 	// remove word from src
 	for (int i = word_start; i < len[*y] - word_len; ++i)
 		buf[*y][i] = buf[*y][i + word_len];
@@ -309,7 +308,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				{
 					len[y] = 0;
 					up_line(&y);
-					minus_len(len, y);
+					minus_len(len, y, 1);
 					x = len[y];
 					break;
 				}
