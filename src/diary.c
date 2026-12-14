@@ -175,19 +175,26 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	if (len[*y+1] + shift > CCOL)
 		copy_line_down(buf, len, *y, my);
 	
+	// create space for word
 	for (int i = len[*y]+1; i >= shift; --i)
 		buf[*y+1][i] = buf[*y+1][i-shift];
-	
 	buf[*y+1][word_len] = ' ';
 	
-	for (int n = 0; n < word_len; ++n)
+	// copy word to dst
+	for (int i = 0; i < word_len; ++i)
 	{
-		buf[*y+1][n] = buf[*y][word_start + n];
-		buf[*y][word_start+n] = '\0';
+		buf[*y+1][i] = buf[*y][word_start + i];
 		minus_len(len, *y);
 	}
+	// remove word from src
+	for (int i = word_start; i < len[*y] - word_len; ++i)
+		buf[*y][i] = buf[*y][i + word_len];
+		
+	(*my)++;
+	
 	if (*x == CCOL || *x >= word_start)
 	{
+		end_line(buf, *y, len[*y]);
 		down_line(y);
 		add_len(len, *y, shift);
 		if (*x >= word_start)
