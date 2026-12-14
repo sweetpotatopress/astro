@@ -235,13 +235,9 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			add_x(&x);
 			
 			if (len[y] == CCOL)
-			{
 				move_word_down(buf, len, &y, &x, &my);
-			}
 		}
 
-		if (y > my)
-			my = y;
 		switch(ch)
 		{
 			case CTRLE:
@@ -322,7 +318,6 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				done = TRUE;
 				break;
 		}
-	
 		my = (my < y) ? y : my;
 			
 		end_line(buf, y, len[y]);
