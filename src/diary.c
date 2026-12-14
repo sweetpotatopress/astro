@@ -102,8 +102,10 @@ static void end_line(char buf[PLINE][PCOL], int y, int len)
 
 static void minus_len(int len[PLINE], int y, int c)
 {
-	if ((len[y] - c) > 0)
+	if ((len[y] - c) >= 0)
 		len[y] -= c;
+	else
+		len[y] = 0;
 }
 
 static void add_len(int len[PLINE], int y, int c)
@@ -174,7 +176,7 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	
 	if (len[*y+1] + shift > CCOL)
 		copy_line_down(buf, len, *y, my);
-	
+		
 	// create space for word
 	for (int i = len[*y]+1; i >= shift; --i)
 		buf[*y+1][i] = buf[*y+1][i-shift];
