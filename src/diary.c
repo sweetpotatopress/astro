@@ -167,7 +167,7 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 		--word_start;
 		++word_len;
 	}
-	if (word_len >= CCOL-1)
+	if (word_len >= CCOL-1 || word_len == 0)
 		return;
 		
 	int shift = word_len + (isblank((unsigned char)buf[*y+1][0]) ? 0 : 1);
@@ -189,7 +189,8 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	for (int i = word_start; i < len[*y] - word_len; ++i)
 		buf[*y][i] = buf[*y][i + word_len];
 		
-	(*my)++;
+	if (*y+1 > *my)
+		(*my)++;
 	
 	if (*x == CCOL || *x >= word_start)
 	{
