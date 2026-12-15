@@ -333,7 +333,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 		for (int ty = 0; ty <= my; ty++)
 			mvwprintw(ui->pad, ty, 0, "%s", buf[ty]);
 	
-		mvwprintw(ui->pad, 10, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, len[y], my);
+		// mvwprintw(ui->pad, 10, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, len[y], my);
 		wmove(ui->pad, y, x);
 		pad_refresh(ui);
 	}
