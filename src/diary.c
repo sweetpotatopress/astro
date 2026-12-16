@@ -147,16 +147,6 @@ static void copy_line_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *my)
 	--(*my);
 }
 
-static void copy_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *x)
-{
-	memcpy(buf[y-1]+len[y-1], buf[y], len[y]);
-	*x = len[y-1];
-	add_len(len, y-1, len[y]);
-	minus_len(len, y, len[y]);
-	end_line(buf, y-1, len[y-1]);
-	end_line(buf, y, len[y]);
-}
-
 static void copy_line_down(char buf[PLINE][PCOL], int len[PLINE], int y, int *my)
 {
 	for (int i = *my; i > y; i--)
@@ -169,13 +159,27 @@ static void copy_line_down(char buf[PLINE][PCOL], int len[PLINE], int y, int *my
 	(*my)++;
 }
 
-static void copy_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int y, int x, int idx)
+static void copy_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x)
 {
-	memcpy(buf[y+1], buf[y]+idx, PCOL-idx);
-	add_len(len, y+1, len[y]-x);
-	minus_len(len, y, len[y]-x);
-	end_line(buf, y, len[y]);
-	end_line(buf, y+1, len[y+1]);
+	memcpy(buf[*y-1]+len[*y-1], buf[*y], len[*y]);
+	*x = len[*y-1];
+	add_len(len, *y-1, len[*y]);
+	minus_len(len, *y, len[*y]);
+	end_line(buf, *y-1, len[*y-1]);
+	end_line(buf, *y, len[*y]);
+	
+	up_line(y);
+}
+
+static void copy_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int x, int idx)
+{
+	memcpy(buf[*y+1], buf[*y]+idx, PCOL-idx);
+	add_len(len, *y+1, len[*y]-x);
+	minus_len(len, *y, len[*y]-x);
+	end_line(buf, *y, len[*y]);
+	end_line(buf, *y+1, len[*y+1]);
+	
+	down_line(y);
 }
 
 static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x, int *my)
@@ -294,8 +298,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				break;
 			case '\n':
 				copy_line_down(buf, len, y, &my);
-				copy_line_seg_down(buf, len, y, x, x);
-				down_line(&y);
+				copy_line_seg_down(buf, len, &y, x, x);
 				x = 0;
 				break;
 			case '\t':
@@ -321,8 +324,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				}
 				if (x == 0 && y > 0 && len[y] + len[y-1] < CCOL)
 				{
-					copy_line_seg_up(buf, len, y, &x);
-					up_line(&y);
+					copy_line_seg_up(buf, len, &y, &x);
 					break;
 				}
 				else if (x == 0)
@@ -403,7 +405,7 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 	ssize_t n;
 	
 	char *cp = path;
-	for (int i = 0; i < 5; ++i, ++cp)
+	for (int i = 0; i < 3; ++i, ++cp)
 		cp = strchr(cp, '/');
 	cp--;
 	
