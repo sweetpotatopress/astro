@@ -159,16 +159,36 @@ static void copy_line_down(char buf[PLINE][PCOL], int len[PLINE], int y, int *my
 	(*my)++;
 }
 
-static void copy_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x)
+static bool copy_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *x)
 {
-	memcpy(buf[*y-1]+len[*y-1], buf[*y], len[*y]);
-	*x = len[*y-1];
-	add_len(len, *y-1, len[*y]);
-	minus_len(len, *y, len[*y]);
-	end_line(buf, *y-1, len[*y-1]);
-	end_line(buf, *y, len[*y]);
+	char tmp[PCOL] = {0};
+	memcpy(tmp, buf[y], sizeof tmp);
+	tmp[CCOL - len[y-1]] = '\0';
+	size_t size = len[y];
 	
-	up_line(y);
+	if (len[y] + len[y-1] > CCOL)
+	{
+		char *last = strrchr(tmp, ' ');
+		if (!last)
+			return FALSE;
+		size = (size_t)(last - tmp)+1;
+	
+		tmp[size] = '\0';
+		for (size_t i = 0; i <= len[y] - size; i++)
+			buf[y][i] = buf[y][i+size];
+	}
+	
+	if (len[y-1] + size >= CCOL)
+		return FALSE;
+	
+	memcpy(buf[y-1]+len[y-1], tmp, strlen(tmp)+1);
+	*x = len[y-1];
+	add_len(len, y-1, size);
+	minus_len(len, y, size);
+	end_line(buf, y-1, len[y-1]);
+	end_line(buf, y, len[y]);
+	
+	return TRUE;
 }
 
 static void copy_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int x, int idx)
@@ -322,16 +342,12 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					x = len[y];
 					break;
 				}
-				if (x == 0 && y > 0 && len[y] + len[y-1] < CCOL)
+				if (x == 0 && y > 0)
 				{
-					copy_line_seg_up(buf, len, &y, &x);
-					break;
-				}
-				else if (x == 0)
-				{
-
+					bool f = copy_line_seg_up(buf, len, y, &x);
 					up_line(&y);
-					x = len[y];
+					if (f == FALSE)
+						x = len[y];
 					break;
 				}
 				minus_x(&x);
