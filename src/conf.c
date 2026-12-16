@@ -391,7 +391,7 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	ui->config_win = newwin(CWINY, CWINX, CWIN_Y, CWIN_X);
 	ui->config_subwin = derwin(ui->config_win, CWINY-4, CWINX-2, 3, 1);
 	
-	char *header = "conf - [tab]fill [space]toggle [enter]set -";
+	char *header = "defaults: [tab]fill [space]toggle [enter]set";
 	
 	mvwin(ui->config_win, (LINES - CWINY), (COLS - CWINX));
 	wresize(ui->config_win, CWINY, CWINX);
