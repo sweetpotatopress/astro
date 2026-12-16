@@ -164,6 +164,7 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 	char tmp[PCOL] = {0};
 	memcpy(tmp, buf[y], sizeof tmp);
 	size_t size = len[y];
+	bool seg = FALSE;
 	
 	if (len[y] + len[y-1] > CCOL)
 	{
@@ -176,6 +177,7 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 		tmp[size] = '\0';
 		for (size_t i = 0; i <= len[y] - size; i++)
 			buf[y][i] = buf[y][i+size];
+		seg = TRUE;
 	}
 	
 	if (len[y-1] + size >= CCOL)
@@ -188,8 +190,8 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 	end_line(buf, y-1, len[y-1]);
 	end_line(buf, y, len[y]);
 	
-	if (len[y] == 0)
-		--(*my);
+	if (seg == FALSE && y < *my)
+		copy_line_up(buf, len, y, my);
 	
 	return TRUE;
 }
@@ -338,7 +340,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			case 127: case 8: case KEY_BACKSPACE:
 				if (y == 0 && len[y] == 0)
 					break;
-				if (len[y] <= 1)
+				if (len[y] <= 0)
 				{
 					copy_line_up(buf, len, y, &my);
 					up_line(&y);
@@ -382,7 +384,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 		for (int ty = 0; ty <= my; ty++)
 			mvwprintw(ui->pad, ty, 0, "%s", buf[ty]);
 	
-		mvwprintw(ui->pad, 10, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, len[y], my);
+		//mvwprintw(ui->pad, 10, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, len[y], my);
 		wmove(ui->pad, y, x);
 		pad_refresh(ui);
 	}
