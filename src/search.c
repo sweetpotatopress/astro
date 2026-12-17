@@ -182,6 +182,21 @@ struct cdata **search_result, ITEM **item_result, size_t search_count)
 	}
 }
 
+static int compare_cities(const void *a, const void *b)
+{
+	const struct cdata *ca = *(const struct cdata * const *)a;
+	const struct cdata *cb = *(const struct cdata * const *)b;
+	
+	size_t la = strlen(ca->city);
+	size_t lb = strlen(cb->city);
+	
+	if (la < lb)
+		return -1;
+	if (la > lb)
+		return 1;
+	return strcmp(ca->city, cb->city);
+}
+
 void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM *cdata_form, char *search)
 {
 	char db_path[MAXPATH] = {0};
@@ -259,6 +274,8 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 		goto cleanup;
 	}
 	
+	qsort(search_result, search_count, sizeof(*search_result), compare_cities);
+	
 	for (size_t i = 0; i < search_count; ++i)
 	{
 		full_result[i] = ecalloc(1,MAXBUF);
@@ -271,22 +288,6 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 			search_result[i]->latitude,
 			search_result[i]->longitude);
 			
-	}
-		
-	for (int i = 0; i < (int)search_count-1; i++)
-	{
-		for (int j = 0; j < (int)search_count-1; j++)
-		{
-			if (strlen(search_result[j]->city) > strlen(search_result[j+1]->city))
-			{
-				struct cdata *m = search_result[j];
-				search_result[j] = search_result[j+1];
-				search_result[j+1] = m;
-				char *tmp = full_result[j];
-				full_result[j] = full_result[j+1];
-				full_result[j+1] = tmp;
-			}
-		}
 	}
 	
 	for (size_t i = 0; i < search_count; i++)
