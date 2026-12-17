@@ -174,6 +174,7 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 		char *last = strrchr(tmp, ' ');
 		if (!last)
 			return FALSE;
+		
 		size = (size_t)(last - tmp)+1;
 	
 		tmp[size] = '\0';
@@ -190,9 +191,6 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 	minus_len(len, y, size);
 	end_line(buf, y-1, len[y-1]);
 	end_line(buf, y, len[y]);
-	
-	if (seg == FALSE && y < *my)
-		copy_line_up(buf, len, y, my);
 	
 	return TRUE;
 }
@@ -252,7 +250,10 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 			*x = word_len;
 	}
 	else
+	{
 		add_len(len, *y+1, shift);
+		end_line(buf, *y+1, len[*y+1]);
+	}
 }
 
 static void diary_write(struct cdata *cdata, struct ui *ui)
