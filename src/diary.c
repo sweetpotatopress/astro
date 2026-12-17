@@ -426,45 +426,27 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 	
 	mvwprintw(ui->pad, 0, 0, "%.*s", PCOL, cp);
 
-	bool s = FALSE;
+	int hour, min, sec;
+	char ampm[3];
+	
 	int c = 0;
 	n = getline(&buf, &bm, fp);
 	while ((n = getline(&buf, &bm, fp)) != -1)
 	{
 		mvwprintw(ui->pad, ly, 0, "%s", buf);
-		
-		if (s == TRUE)
-		{
-			char hour[3];
-			char min[3];
-			char sec[3];
-			hour[0] = buf[0];
-			hour[1] = buf[1];
-			hour[2] = '\0';
-			min[0] = buf[3];
-			min[1] = buf[4];
-			min[2] = '\0';
-			sec[0] = buf[6];
-			sec[1] = buf[7];
-			sec[2] = '\0';
 			
-			ct[c]->hour = estrtol(hour, 1);
-			if (buf[8] == 'P')
-			{
-				ct[c]->hour += 12;
-				if (ct[c]->hour == 24)
-					ct[c]->hour = 12;
-			}
-			ct[c]->min = estrtol(min, 0);
-			ct[c]->sec = estrtol(sec, 0);
-			ct[c]->y = ly;
-			s = FALSE;
-			c++;
-		}
-			
-		if (buf[0] == '-' && buf[1] == ' ' && buf[2] == '-' && buf[3] == ' ' && buf[4] == '-')
+		if (sscanf(buf, "%2d:%2d:%2d%2s", &hour, &min, &sec, ampm) == 4) 
 		{
-			s = TRUE;
+		    if (strcmp(ampm, "PM") == 0 && hour < 12)
+		        hour += 12;
+		    else if (strcmp(ampm, "AM") == 0 && hour == 12)
+		        hour = 0;
+		        
+		    ct[c]->hour = hour;
+		    ct[c]->min = min;
+		    ct[c]->sec = sec;
+		    ct[c]->y = ly;
+		    c++;
 		}
 			
 		ly++;
@@ -472,6 +454,7 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 			wresize(ui->pad, bm, PCOL);
 	}
 	free(buf);
+	fclose(fp);
 	return c-1;
 }
 
