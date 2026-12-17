@@ -110,7 +110,7 @@ static void minus_len(int len[PLINE], int y, int c)
 
 static void add_len(int len[PLINE], int y, int c)
 {
-	if ((len[y] + c) >= CCOL)
+	if ((len[y] + c) <= CCOL)
 		len[y] += c;
 }
 
