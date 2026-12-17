@@ -110,7 +110,7 @@ static void minus_len(int len[PLINE], int y, int c)
 
 static void add_len(int len[PLINE], int y, int c)
 {
-	if ((len[y] + c) < NCOL)
+	if ((len[y] + c) >= CCOL)
 		len[y] += c;
 }
 
@@ -191,9 +191,9 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 	return TRUE;
 }
 
-static void move_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int x, int idx)
+static void move_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int x)
 {
-	memcpy(buf[*y+1], buf[*y]+idx, PCOL-idx);
+	memcpy(buf[*y+1], buf[*y]+x, PCOL-x);
 	add_len(len, *y+1, len[*y]-x);
 	minus_len(len, *y, len[*y]-x);
 	end_line(buf, *y, len[*y]);
@@ -213,7 +213,7 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 		--word_start;
 		
 	int word_len = len[*y] - word_start;
-	if (word_len == CCOL-1)
+	if (word_len >= CCOL-1)
 		return;
 		
 	int shift = word_len + (isblank((unsigned char)buf[*y+1][0]) ? 0 : 1);
@@ -269,6 +269,10 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	while (!done && (ch = wgetch(ui->pad)) != ERR)
 	{
 		center_pad(ui, y);
+		if (x < 0)
+			x = 0;
+		if (x > len[y])
+			x = len[y];
 		
 		if (ch > 31 && ch < 127)
 		{
@@ -318,20 +322,21 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					break;
 				case '\n':
 					copy_line_down(buf, len, y, &my);
-					move_line_seg_down(buf, len, &y, x, x);
+					move_line_seg_down(buf, len, &y, x);
 					x = 0;
 					break;
 				case '\t':
-					if (len[y]+ts < CCOL)
+					if (len[y]+ts <= CCOL)
 					{
+						memmove(&buf[y][x+ts], &buf[y][x], len[y]-x);
 						for (int i = 0; i < ts; ++i)
-							buf[y][len[y]+i] = ' ';
+							buf[y][x+i] = ' ';
 						add_len(len, y, ts);
 						add_x(&x, ts);
 					}
 					break;
 				case 127: case 8: case KEY_BACKSPACE:
-					if (y == 0 && len[y] == 0)
+					if (y == 0 && len[y] == 0 && x == 0)
 						break;
 					if (len[y] <= 0)
 					{
