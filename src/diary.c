@@ -166,7 +166,9 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 	size_t size = len[y];
 	bool seg = FALSE;
 	
-	if (len[y] + len[y-1] > CCOL)
+	*x = len[y-1];
+	
+	if (len[y] + len[y-1] >= CCOL)
 	{
 		tmp[CCOL - len[y-1]] = '\0';
 		char *last = strrchr(tmp, ' ');
@@ -175,16 +177,15 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 		size = (size_t)(last - tmp)+1;
 	
 		tmp[size] = '\0';
-		for (size_t i = 0; i <= len[y] - size; i++)
-			buf[y][i] = buf[y][i+size];
+		
+		memmove(&buf[y][0], &buf[y][size], (len[y] - size));
 		seg = TRUE;
 	}
 	
 	if (len[y-1] + size >= CCOL)
 		return FALSE;
 	
-	memcpy(buf[y-1]+len[y-1], tmp, strlen(tmp)+1);
-	*x = len[y-1];
+	memcpy(buf[y-1]+len[y-1], tmp, size);
 	add_len(len, y-1, size);
 	minus_len(len, y, size);
 	end_line(buf, y-1, len[y-1]);
@@ -209,15 +210,16 @@ static void move_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int *y, in
 
 static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x, int *my)
 {
+	if (*y < 0 || *y + 1 >= PLINE)
+		return;
+		
 	int word_start = CCOL;
-	int word_len = 0;
 	
-	while (!isblank((unsigned char)buf[*y][word_start-1]))
-	{
+	while (word_start > 0 && !isblank((unsigned char)buf[*y][word_start-1]))
 		--word_start;
-		++word_len;
-	}
-	if (word_len >= CCOL-1 || word_len == 0)
+		
+	int word_len = CCOL - word_start;
+	if (word_len == CCOL-1)
 		return;
 		
 	int shift = word_len + (isblank((unsigned char)buf[*y+1][0]) ? 0 : 1);
@@ -225,20 +227,17 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	if (len[*y+1] + shift > CCOL)
 		copy_line_down(buf, len, *y, my);
 		
-	// create space for word
-	for (int i = len[*y]+1; i >= shift; --i)
-		buf[*y+1][i] = buf[*y+1][i-shift];
-	buf[*y+1][word_len] = ' ';
+	// shift dst right by shift elements.
+	memmove(&buf[*y+1][shift], &buf[*y+1][0], (len[*y+1]));
+	
+	if (shift > word_len)
+		buf[*y+1][word_len] = ' ';
 	
 	// copy word to dst
-	for (int i = 0; i < word_len; ++i)
-		buf[*y+1][i] = buf[*y][word_start + i];
+	memcpy(buf[*y+1], &buf[*y][word_start], word_len);
+	
 	minus_len(len, *y, word_len);
 	
-	// remove word from src
-	for (int i = word_start; i < len[*y] - word_len; ++i)
-		buf[*y][i] = buf[*y][i + word_len];
-		
 	if (*y+1 > *my)
 		(*my)++;
 	
@@ -277,8 +276,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 		
 		if (ch > 31 && ch < 127)
 		{
-			for (int i = len[y]+1; i > x; --i)
-				buf[y][i] = buf[y][i-1];
+			memmove(&buf[y][x+1], &buf[y][x], (len[y] - x));
 				
 			buf[y][x] = ch;
 			add_len(len, y, 1);
@@ -347,7 +345,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					x = len[y];
 					break;
 				}
-				if (x == 0 && y > 0)
+				else if (x == 0 && y > 0)
 				{
 					bool f = move_line_seg_up(buf, len, y, &x, &my);
 					up_line(&y);
@@ -357,12 +355,8 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				}
 				minus_x(&x);
 
-				for (int j = x; j < NCOL; j++)
-				{
-					if (buf[y][j] == '\0')
-						break;
-					buf[y][j] = buf[y][j+1];
-				}
+				memmove(&buf[y][x], &buf[y][x+1], len[y] - x);
+				
 				if (len[y]-- <= 0)
 				{
 					len[y] = 0;
@@ -384,7 +378,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 		for (int ty = 0; ty <= my; ty++)
 			mvwprintw(ui->pad, ty, 0, "%s", buf[ty]);
 	
-		//mvwprintw(ui->pad, 10, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, len[y], my);
+		//mvwprintw(ui->pad, 15, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, len[y], my);
 		wmove(ui->pad, y, x);
 		pad_refresh(ui);
 	}
