@@ -193,7 +193,7 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 
 static void move_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int x)
 {
-	memcpy(buf[*y+1], buf[*y]+x, PCOL-x);
+	memcpy(buf[*y+1], buf[*y]+x, len[*y]-x);
 	add_len(len, *y+1, len[*y]-x);
 	minus_len(len, *y, len[*y]-x);
 	end_line(buf, *y, len[*y]);
@@ -306,7 +306,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 						x = len[y];
 					break;
 				case KEY_UP:
-					if (y == my && len[y] == 0)
+					if (y > 0 && y == my && len[y] == 0)
 						my--;
 					up_line(&y);
 					if (x > len[y])
