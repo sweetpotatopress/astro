@@ -164,7 +164,7 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 {
 	char tmp[PCOL] = {0};
 	memcpy(tmp, buf[y], sizeof tmp);
-	size_t size = len[y];
+	int size = len[y];
 	
 	*x = len[y-1];
 	
@@ -175,14 +175,12 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 		if (!last)
 			return FALSE;
 		
-		size = (size_t)(last - tmp)+1;
-		tmp[size] = '\0';
-		
-		memmove(&buf[y][0], &buf[y][size], (len[y] - size));
+		size = (last - tmp)+1;
 	}
-	
 	if (len[y-1] + size >= CCOL)
 		return FALSE;
+	if (size < len[y])
+		memmove(&buf[y][0], &buf[y][size], (len[y] - size));
 	
 	memcpy(buf[y-1]+len[y-1], tmp, size);
 	add_len(len, y-1, size);
@@ -283,87 +281,84 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			if (x == CCOL && ch == 32)
 			{
 				down_line(&y);
-				x = len[y];
+				x = 0;
 			}
 			else if (len[y] == CCOL)
 				move_word_down(buf, len, &y, &x, &my);
 		}
-		switch(ch)
+		else
 		{
-			case CTRLE:
-				down_pad(ui);
-				break;
-			case CTRLY:
-				up_pad(ui);
-				break;
-			case KEY_DOWN:
-				down_line(&y);
-				if (x > len[y])
-					x = len[y];
-				break;
-			case KEY_UP:
-				if (y == my && len[y] == 0)
-					my--;
-				up_line(&y);
-				if (x > len[y])
-					x = len[y];
-				break;
-			case KEY_LEFT:
-				minus_x(&x);
-				break;
-			case KEY_RIGHT:
-				add_x(&x, 1);
-				if (x > len[y])
-					x = len[y];
-				break;
-			case '\n':
-				copy_line_down(buf, len, y, &my);
-				move_line_seg_down(buf, len, &y, x, x);
-				x = 0;
-				break;
-			case '\t':
-				if (len[y]+ts < CCOL)
-				{
-					for (int i = 0; i < ts; ++i)
-						buf[y][len[y]+i] = ' ';
-					add_len(len, y, ts);
-					add_x(&x, ts);
-				}
-				break;
-			case 127: case 8: case KEY_BACKSPACE:
-				if (y == 0 && len[y] == 0)
+			switch(ch)
+			{
+				case CTRLE:
+					down_pad(ui);
 					break;
-				if (len[y] <= 0)
-				{
-					copy_line_up(buf, len, y, &my);
-					up_line(&y);
-					x = len[y];
+				case CTRLY:
+					up_pad(ui);
 					break;
-				}
-				else if (x == 0 && y > 0)
-				{
-					bool f = move_line_seg_up(buf, len, y, &x);
-					up_line(&y);
-					if (f == FALSE)
+				case KEY_DOWN:
+					down_line(&y);
+					if (x > len[y])
 						x = len[y];
 					break;
-				}
-				minus_x(&x);
-
-				memmove(&buf[y][x], &buf[y][x+1], len[y] - x);
-				
-				if (len[y]-- <= 0)
-				{
-					len[y] = 0;
+				case KEY_UP:
+					if (y == my && len[y] == 0)
+						my--;
 					up_line(&y);
-					minus_len(len, y, 1);
-					x = len[y];
+					if (x > len[y])
+						x = len[y];
 					break;
-				}
-				break;
-			case 27:
-				done = TRUE;
-				break;
+				case KEY_LEFT:
+					minus_x(&x);
+					break;
+				case KEY_RIGHT:
+					add_x(&x, 1);
+					if (x > len[y])
+						x = len[y];
+					break;
+				case '\n':
+					copy_line_down(buf, len, y, &my);
+					move_line_seg_down(buf, len, &y, x, x);
+					x = 0;
+					break;
+				case '\t':
+					if (len[y]+ts < CCOL)
+					{
+						for (int i = 0; i < ts; ++i)
+							buf[y][len[y]+i] = ' ';
+						add_len(len, y, ts);
+						add_x(&x, ts);
+					}
+					break;
+				case 127: case 8: case KEY_BACKSPACE:
+					if (y == 0 && len[y] == 0)
+						break;
+					if (len[y] <= 0)
+					{
+						copy_line_up(buf, len, y, &my);
+						up_line(&y);
+						x = len[y];
+						break;
+					}
+					else if (x == 0 && y > 0)
+					{
+						bool f = move_line_seg_up(buf, len, y, &x);
+						up_line(&y);
+						if (f == FALSE)
+							x = len[y];
+						break;
+					}
+					if (x > len[y])
+						x = len[y];
+					minus_x(&x);
+
+					memmove(&buf[y][x], &buf[y][x+1], len[y] - x);
+					minus_len(len, y, 1);
+					break;
+				case 27:
+					done = TRUE;
+					break;
+			}
 		}
 		my = (my < y) ? y : my;
 			
