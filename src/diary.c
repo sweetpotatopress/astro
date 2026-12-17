@@ -120,9 +120,10 @@ static void minus_x(int *x)
 		*x = 0;
 }
 
-static void add_x(int *x)
+static void add_x(int *x, int c)
 {
-	if (++*x > CCOL)
+	*x += c;
+	if (*x > CCOL)
 		*x = CCOL;
 }
 
@@ -159,12 +160,11 @@ static void copy_line_down(char buf[PLINE][PCOL], int len[PLINE], int y, int *my
 	(*my)++;
 }
 
-static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *x, int *my)
+static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *x)
 {
 	char tmp[PCOL] = {0};
 	memcpy(tmp, buf[y], sizeof tmp);
 	size_t size = len[y];
-	bool seg = FALSE;
 	
 	*x = len[y-1];
 	
@@ -176,11 +176,9 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 			return FALSE;
 		
 		size = (size_t)(last - tmp)+1;
-	
 		tmp[size] = '\0';
 		
 		memmove(&buf[y][0], &buf[y][size], (len[y] - size));
-		seg = TRUE;
 	}
 	
 	if (len[y-1] + size >= CCOL)
@@ -211,12 +209,12 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	if (*y < 0 || *y + 1 >= PLINE)
 		return;
 		
-	int word_start = CCOL;
+	int word_start = len[*y];
 	
 	while (word_start > 0 && !isblank((unsigned char)buf[*y][word_start-1]))
 		--word_start;
 		
-	int word_len = CCOL - word_start;
+	int word_len = len[*y] - word_start;
 	if (word_len == CCOL-1)
 		return;
 		
@@ -233,7 +231,6 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	
 	// copy word to dst
 	memcpy(buf[*y+1], &buf[*y][word_start], word_len);
-	
 	minus_len(len, *y, word_len);
 	
 	if (*y+1 > *my)
@@ -281,7 +278,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				
 			buf[y][x] = ch;
 			add_len(len, y, 1);
-			add_x(&x);
+			add_x(&x, 1);
 			
 			if (x == CCOL && ch == 32)
 			{
@@ -291,7 +288,6 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			else if (len[y] == CCOL)
 				move_word_down(buf, len, &y, &x, &my);
 		}
-
 		switch(ch)
 		{
 			case CTRLE:
@@ -316,7 +312,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				minus_x(&x);
 				break;
 			case KEY_RIGHT:
-				add_x(&x);
+				add_x(&x, 1);
 				if (x > len[y])
 					x = len[y];
 				break;
@@ -329,12 +325,10 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				if (len[y]+ts < CCOL)
 				{
 					for (int i = 0; i < ts; ++i)
-					{
 						buf[y][len[y]+i] = ' ';
-						add_x(&x);
-					}
+					add_len(len, y, ts);
+					add_x(&x, ts);
 				}
-				add_len(len, y, ts);
 				break;
 			case 127: case 8: case KEY_BACKSPACE:
 				if (y == 0 && len[y] == 0)
@@ -348,7 +342,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				}
 				else if (x == 0 && y > 0)
 				{
-					bool f = move_line_seg_up(buf, len, y, &x, &my);
+					bool f = move_line_seg_up(buf, len, y, &x);
 					up_line(&y);
 					if (f == FALSE)
 						x = len[y];
