@@ -70,7 +70,7 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 	FIELD *current = current_field(form);
 	int index = field_index(current);
 	
-	char buffer[MAXBUF] = {0};
+	char *buffer = field_buffer(field[index], 0);
 	ftrim(current, buffer);
 	
 	switch(index)
