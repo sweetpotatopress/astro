@@ -787,7 +787,7 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 			
 			const char *points[] = {
 			"as", "mc", "ds", "ic",
-			"fortune", "daimon", "neccessity", "eros", "courage", "victory", "nemesis"};
+			"fortune", "daimon", "necessity", "eros", "courage", "victory", "nemesis"};
 			
 			char point_buff[MAXBUF];
 			

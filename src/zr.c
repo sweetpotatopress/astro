@@ -24,7 +24,7 @@
 
 #define FORTUNE 0
 #define DAIMON 1
-#define NECCESSITY 2
+#define NECESSITY 2
 #define EROS 3
 #define COURAGE 4
 #define VICTORY 5
@@ -230,7 +230,7 @@ static struct node *create_root(struct cdata *cdata, struct pxx *pxx, struct ui 
 	} 
 	else if (sign_switch == FORTUNE)
 		sign = (int)pxx->dfor[SIGN];
-	else if (sign_switch == NECCESSITY)
+	else if (sign_switch == NECESSITY)
 		sign = (int)pxx->dnec[SIGN];
 	else if (sign_switch == EROS)
 		sign = (int)pxx->deros[SIGN];
@@ -375,7 +375,7 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 		wattroff(win, COLOR_PAIR(current_layer+3));
 		mvwprintw(win, 1, 5+11, "}");
 		
-		char *ln[12] = { "fortune", "daimon", "neccessity", "eros", "courage", "victory", "nemesis" };
+		char *ln[12] = { "fortune", "daimon", "necessity", "eros", "courage", "victory", "nemesis" };
 		
 		mvwprintw(win, 1, width - 17, "[tab] %s", ln[sign_switch]);
 		
