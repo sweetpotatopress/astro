@@ -419,7 +419,7 @@ static void save_file_name(struct cdata *cdata, char *path)
 		}
 		wrefresh(win);
 	}
-	char fn[MAXBUF] = {0};
+	char *fn = field_buffer(save_field[0], 0);
 	char newpath[MAXPATH] = {0};
 	ftrim(save_field[0], fn);
 	

@@ -581,13 +581,11 @@ void ftrim(FIELD *field, char *buf)
 {
 	int len = 0;
 	field_info(field, NULL, &len, NULL, NULL, NULL, NULL);
-	char *b = field_buffer(field, 0);
 	if (len <= 0)
 	{
 		buf[0] = '\0';
 		return;
 	}
-	memcpy(buf, b, (size_t)len);
 	while(len > 0 && buf[len - 1] == ' ')
 		--len;
 	buf[len] = '\0';
