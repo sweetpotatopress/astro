@@ -216,42 +216,41 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 		ERR_EXIT("ERR: city_search fopen");
 	
 	char *field[SMAX] = {0};
-	for (int i = 0; i < SMAX; ++i)
-		field[i] = ecalloc(MAXBUF, sizeof(*field[i]));
 	
 	size_t tmpmax = 16;
 	struct sr **result = ecalloc(tmpmax, sizeof(struct sr *));
-	
 	size_t search_count = 0;
 	
 	char buffer[MAXBUF] = {0};
 	while (fgets(buffer, sizeof(buffer), fp) != NULL)
 	{
-		for (int i = 0; i < SMAX; ++i)
-			field[i][0] = '\0';
-		    
 		size_t len = strlen(buffer);
 		if (len > 0 && buffer[len - 1] == '\n')
 			buffer[len - 1] = '\0';
+			
+		memset(field, 0, sizeof field);
 		
 		char *token = xstrtok(buffer, "\t");
 		int field_count = 0;
 	
 		while (token != NULL && field_count < SMAX)
 		{
-			memcpy(field[field_count], token, strlen(token) + 1);
-			field_count++;
+			field[field_count++] = token;
 			token = xstrtok(NULL, "\t");
 		}
 		
-		if (field[COUNTRYCODE] != NULL && field[TIMEZONE] != NULL &&
+		if (field_count > STIMEZONE &&
+		field[ASCIINAME] != NULL &&
+		field[COUNTRYCODE] != NULL &&
+		field[SSTATE] != NULL &&
+		field[SLAT] != NULL &&
+		field[SLON] != NULL &&
 		xstrcasestr(field[ASCIINAME], search) != NULL)
 		{
 			if(search_count >= tmpmax)
 			{
 				tmpmax *= 2;
-				struct sr **tmp = erealloc(result, tmpmax * sizeof(*result));
-				result = tmp;
+				result = erealloc(result, tmpmax * sizeof(*result));
 			}
 			
 			result[search_count] = ecalloc(1,sizeof(*result[search_count]));
@@ -273,7 +272,6 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	fclose(fp);
 	
 	char **full_result = ecalloc(search_count, sizeof(char *));
-	
 	ITEM **item_result = ecalloc(search_count, sizeof(ITEM *));
 		
 	if (search_count == 0)
@@ -287,7 +285,8 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	
 	for (size_t i = 0; i < search_count; ++i)
 	{
-		int size = snprintf(NULL, 0, "%-25.25s %.2s %-2.2s %-8s %-8s",
+		int size = snprintf(NULL, 0, 
+		"%-25.25s %.2s %-2.2s %-8s %-8s",
 			result[i]->city,
 			result[i]->country,
 			result[i]->state,
@@ -317,7 +316,8 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	for (size_t i = 0; i < search_count; ++i)
 	{
 		free(full_result[i]);
-		free_item(item_result[i]);
+		if (item_result[i] != NULL)
+			free_item(item_result[i]);
 	    free(result[i]->city);
 	    free(result[i]->state);
 	    free(result[i]->country);
@@ -326,8 +326,6 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	    free(result[i]->longitude);
 	    free(result[i]);
 	}
-	for (int i = 0; i < SMAX; ++i)
-		free(field[i]);
 	free(full_result);
 	free(item_result);
 	free(result);
