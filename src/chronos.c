@@ -181,7 +181,7 @@ void calculate_utc(struct cdata *cdata)
 	int utc_min = (int)lround(cdata->utc_hour * 60.0);
 	int off_min = local_min - utc_min;
 	if (off_min < -12 * 60)
-		off_min += 24 + 60;
+		off_min += 24 * 60;
 	else if (off_min > 14 * 60)
 		off_min -= 24 * 60;
 	int abs_min = abs(off_min);
