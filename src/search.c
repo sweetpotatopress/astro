@@ -37,18 +37,18 @@
 // [12]admin3 code, [13]admin4 code, [14]population, 
 // [15]elevation, [16]dem, [17]timezone, [18]modification date
 
-static char *xstrcasestr(const char *h, const char *n)
+static const char *xstrcasestr(const char *h, const char *n)
 {
 	size_t i, nl = strlen(n);
 	if (!nl)
-		return (char *)h;
+		return h;
 	for (; *h; h++)
 	{
 		for (i = 0; i < nl; i++)
 			if (tolower((unsigned char)h[i]) != tolower((unsigned char)n[i]))
 				break;
 		if (i == nl)
-			return (char *)h;
+			return h;
 	}
 	return NULL;
 }
@@ -162,9 +162,7 @@ struct sr **result, ITEM **item_result, size_t search_count)
 					set_field_buffer(cdata_field[LONGITUDE], 0, result[iret]->longitude);
 					
 					memcpy(cdata->city, result[iret]->city, strlen(result[iret]->city) + 1);
-					
 					memcpy(cdata->state, result[iret]->state, strlen(result[iret]->state) + 1);
-					
 					memcpy(cdata->country, result[iret]->country, strlen(result[iret]->country) + 1);
 					
 					werase(ui->search_win);
@@ -299,7 +297,6 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 		item_result[i] = new_item(full[i], NULL);
 	}
 	
-		
 	print_search_menu(cdata, ui, cdata_field, cdata_form, result, item_result, search_count);
 	
 	cleanup:
