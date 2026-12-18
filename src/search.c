@@ -128,7 +128,7 @@ struct sr **result, ITEM **item_result, size_t search_count)
 		ITEM *selected = NULL;
 		
 		int ch, iret, menu_done = 0, city_choice = 0;
-		while(!menu_done && (ch = wgetch(ui->search_win)))
+		while(!menu_done && (ch = wgetch(ui->search_win)) != ERR)
 		{
 			switch(ch)
 			{
