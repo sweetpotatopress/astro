@@ -1,4 +1,4 @@
-VERSION = 0.78.6
+VERSION = 0.78.7
 
 CC	= cc
 
