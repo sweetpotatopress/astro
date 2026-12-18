@@ -204,7 +204,7 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 			max_angle_step = fmin(max_angle, orb / 2.0);
 			
 		double step_sec;
-		if (fabs(rate) < 1e-9)
+		if (fabs(rate) > 1e-9)
 			step_sec = max_angle_step * day_sec / fabs(rate);
 		else
 			step_sec = max_step;
