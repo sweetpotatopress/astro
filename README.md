@@ -56,9 +56,9 @@ h			house system menu
 f			aspect find
 s			solar return
 
-c			config
-	tab		set current chart info to config
-	enter	set config default
+c			default config
+	tab		fill current chart info
+	enter	set default
 	space	toggle buttons
 	esc		cancel
 	
