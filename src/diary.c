@@ -284,6 +284,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 			
 			if (x == CCOL && ch == 32)
 			{
+				end_line(buf, y, len[y]);
 				down_line(&y);
 				x = 0;
 			}
