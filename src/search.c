@@ -80,7 +80,7 @@ static ITEM **item_range(ITEM **items, size_t item_count, size_t first, size_t l
 }
 
 static void print_search_menu(struct cdata *cdata, struct ui *ui, FIELD *cdata_field[], FORM *cdata_form,
-struct sr **search_result, ITEM **item_result, size_t search_count)
+struct sr **result, ITEM **item_result, size_t search_count)
 {
 	size_t page_max_item = 16;
 	size_t page_count = (search_count + page_max_item - 1) / page_max_item;
@@ -156,16 +156,16 @@ struct sr **search_result, ITEM **item_result, size_t search_count)
 					selected = current_item(city_menu);
 					iret = item_index(selected) + (int)first_page;
 					
-					set_field_buffer(cdata_field[CITY], 0, search_result[iret]->city);
-					set_field_buffer(cdata_field[TIMEZONE], 0, search_result[iret]->timezone);
-					set_field_buffer(cdata_field[LATITUDE], 0, search_result[iret]->latitude);
-					set_field_buffer(cdata_field[LONGITUDE], 0, search_result[iret]->longitude);
+					set_field_buffer(cdata_field[CITY], 0, result[iret]->city);
+					set_field_buffer(cdata_field[TIMEZONE], 0, result[iret]->timezone);
+					set_field_buffer(cdata_field[LATITUDE], 0, result[iret]->latitude);
+					set_field_buffer(cdata_field[LONGITUDE], 0, result[iret]->longitude);
 					
-					memcpy(cdata->city, search_result[iret]->city, strlen(search_result[iret]->city) + 1);
+					memcpy(cdata->city, result[iret]->city, strlen(result[iret]->city) + 1);
 					
-					memcpy(cdata->state, search_result[iret]->state, strlen(search_result[iret]->state) + 1);
+					memcpy(cdata->state, result[iret]->state, strlen(result[iret]->state) + 1);
 					
-					memcpy(cdata->country, search_result[iret]->country, strlen(search_result[iret]->country) + 1);
+					memcpy(cdata->country, result[iret]->country, strlen(result[iret]->country) + 1);
 					
 					werase(ui->search_win);
 					menu_done = 1;
@@ -190,7 +190,6 @@ struct sr **search_result, ITEM **item_result, size_t search_count)
 			break;
 	}
 }
-
 
 static int compare_cities(const void *a, const void *b)
 {
@@ -221,7 +220,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 		field[i] = ecalloc(MAXBUF, sizeof(*field[i]));
 	
 	size_t tmpmax = 16;
-	struct sr **search_result = ecalloc(tmpmax, sizeof(struct sr *));
+	struct sr **result = ecalloc(tmpmax, sizeof(struct sr *));
 	
 	size_t search_count = 0;
 	
@@ -251,22 +250,22 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 			if(search_count >= tmpmax)
 			{
 				tmpmax *= 2;
-				struct sr **tmp = erealloc(search_result, tmpmax * sizeof(*search_result));
-				search_result = tmp;
+				struct sr **tmp = erealloc(result, tmpmax * sizeof(*result));
+				result = tmp;
 			}
 			
-			search_result[search_count] = ecalloc(1,sizeof(*search_result[search_count]));
+			result[search_count] = ecalloc(1,sizeof(*result[search_count]));
 				
-			search_result[search_count]->city = xstrdup(field[ASCIINAME]);
-			search_result[search_count]->country = xstrdup(field[COUNTRYCODE]);
+			result[search_count]->city = xstrdup(field[ASCIINAME]);
+			result[search_count]->country = xstrdup(field[COUNTRYCODE]);
 			if (strcmp(field[COUNTRYCODE], "US") == 0)
-				search_result[search_count]->state = xstrdup(field[SSTATE]);
+				result[search_count]->state = xstrdup(field[SSTATE]);
 			else
-				search_result[search_count]->state = xstrdup("\0");
+				result[search_count]->state = xstrdup("\0");
 				
-			search_result[search_count]->timezone = xstrdup(field[STIMEZONE]);
-			search_result[search_count]->latitude = xstrdup(field[SLAT]);
-			search_result[search_count]->longitude = xstrdup(field[SLON]);
+			result[search_count]->timezone = xstrdup(field[STIMEZONE]);
+			result[search_count]->latitude = xstrdup(field[SLAT]);
+			result[search_count]->longitude = xstrdup(field[SLON]);
 	
 			++search_count;
 		}
@@ -284,43 +283,52 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 		goto cleanup;
 	}
 	
-	qsort(search_result, search_count, sizeof(*search_result), compare_cities);
+	qsort(result, search_count, sizeof(*result), compare_cities);
 	
 	for (size_t i = 0; i < search_count; ++i)
 	{
-		full_result[i] = ecalloc(1,MAXBUF);
+		int size = snprintf(NULL, 0, "%-25.25s %.2s %-2.2s %-8s %-8s",
+			result[i]->city,
+			result[i]->country,
+			result[i]->state,
+			result[i]->latitude,
+			result[i]->longitude);
+		
+		if (size < 0)
+			goto cleanup;
+		
+		full_result[i] = ecalloc(1,(size_t)size+1);
 	
-		snprintf(full_result[i], MAXBUF,
+		snprintf(full_result[i], (size_t)size+1,
 		"%-25.25s %.2s %-2.2s %-8s %-8s",
-			search_result[i]->city,
-			search_result[i]->country,
-			search_result[i]->state,
-			search_result[i]->latitude,
-			search_result[i]->longitude);
-			
+			result[i]->city,
+			result[i]->country,
+			result[i]->state,
+			result[i]->latitude,
+			result[i]->longitude);
 	}
 	
 	for (size_t i = 0; i < search_count; i++)
 		item_result[i] = new_item(full_result[i], NULL);
 		
-	print_search_menu(cdata, ui, cdata_field, cdata_form, search_result, item_result, search_count);
+	print_search_menu(cdata, ui, cdata_field, cdata_form, result, item_result, search_count);
 	
 	cleanup:
 	for (size_t i = 0; i < search_count; ++i)
 	{
 		free(full_result[i]);
 		free_item(item_result[i]);
-	    free(search_result[i]->city);
-	    free(search_result[i]->state);
-	    free(search_result[i]->country);
-	    free(search_result[i]->timezone);
-	    free(search_result[i]->latitude);
-	    free(search_result[i]->longitude);
-	    free(search_result[i]);
+	    free(result[i]->city);
+	    free(result[i]->state);
+	    free(result[i]->country);
+	    free(result[i]->timezone);
+	    free(result[i]->latitude);
+	    free(result[i]->longitude);
+	    free(result[i]);
 	}
 	for (int i = 0; i < SMAX; ++i)
 		free(field[i]);
 	free(full_result);
 	free(item_result);
-	free(search_result);
+	free(result);
 }
