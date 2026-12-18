@@ -321,10 +321,10 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 		}
 	}
 	unpost_menu(menu);
-	free_menu(menu);
 	set_menu_items(menu, NULL);
+	free_menu(menu);
 	
-	for (int i = 0; i <= idx; ++i)
+	for (int i = 0; i < idx; ++i)
 		free_item(item[i]);
 	free(item);
 }
