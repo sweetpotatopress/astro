@@ -128,21 +128,12 @@ static double wrap180(double angle)
 	return angle - 180.0;
 }
 
-static double aspect_error(double diff, double aspect, double rate, double *error_rate)
+static double aspect_error(double diff, double aspect)
 {
 	double err1 = wrap180(diff - aspect);
 	double err2 = wrap180(diff + aspect);
 	
-	if (fabs(err1) <= fabs(err2))
-	{
-		*error_rate = rate;
-		return err1;
-	}
-	else
-	{
-		*error_rate = -rate;
-		return err2;
-	}
+	return (fabs(err1) <= fabs(err2)) ? err1 : err2;
 }
 
 static int find_aspect(WINDOW *win, struct cdata *cdata, struct tmp **tmp,
@@ -181,6 +172,8 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 	}
 		
 	bool in_orb = FALSE;
+	double prev_error = 0.0;
+	bool have_prev = FALSE;
 	long iter = 0;
 	for(;;)
 	{
@@ -199,9 +192,8 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 	
 		double diff = (xx0[LONG] - xx1[LONG]);
 		double rate = xx0[LONG_S] - xx1[LONG_S];
-		double error_rate;
-		double error = aspect_error(diff, a, rate, &error_rate);
-		
+		double error = aspect_error(diff, a);
+	
 		const double tolerance = fabs(rate) / day_sec;
 		
 		if (cdata->year < r0 || cdata->year > r1)
@@ -210,6 +202,10 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		double max_angle_step = max_angle;
 		if (orb > 0.0)
 			max_angle_step = fmin(max_angle, orb / 2.0);
+			
+		bool crossing = have_prev && 
+		prev_error * error < 0.0 &&
+		fabs(prev_error) + fabs(error) <= max_angle_step;
 				
 		double step_sec;
 		if (fabs(rate) < 1e-9)
@@ -230,7 +226,7 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		xx0[LONG] > d && xx0[LONG] < u &&
 		xx1[LONG] > d && xx1[LONG] < u;
 		
-		if (hit && !in_orb)
+		if ((hit || crossing) && !in_orb)
 		{
 			if (c >= MAXBUF)
 				return c;
@@ -241,7 +237,7 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 			snprintf(list[c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
 			c++;
 		}
-		else if (fabs(error_rate) > 1e-9)
+		else if (fabs(rate) > 1e-9)
 		{
 			double correction_sec = (-error / rate) * day_sec;
 			if (correction_sec > 0.0 && correction_sec < step)
@@ -252,7 +248,9 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 			}
 		}
 		
-		in_orb = hit;
+		in_orb = hit || crossing;
+		prev_error = error;
+		have_prev = TRUE;
 		t+= step;
 		cpt(cdata, &temp, &t, OUT);
 		
