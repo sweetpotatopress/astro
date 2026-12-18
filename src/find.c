@@ -517,7 +517,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 			
 	unpost_form(form);
 	set_form_fields(form, NULL);
-	for (int i = 0; i < F_MAX; ++i)
+	for (int i = 0; i < F_NULL; ++i)
 		free_field(field[i]);
 	free_form(form);
 	
