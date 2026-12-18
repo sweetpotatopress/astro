@@ -381,7 +381,6 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	
 	char buf1[PMAX] = {0};
 	size_t n = 0;
-	
 	for (int line = 0; line <= my && n < PMAX-1; ++line)
 	{
 		size_t line_len = strlen(buf[line]);
@@ -391,7 +390,6 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	buf1[n] = '\0';
 	
 	save_diary(cdata, ui, buf1, n);
-	
 	delwin(ui->pad);
 }
 

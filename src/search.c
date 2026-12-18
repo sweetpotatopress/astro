@@ -53,6 +53,15 @@ static char *xstrcasestr(const char *h, const char *n)
 	return NULL;
 }
 
+struct sr {
+	char *city;
+	char *state;
+	char *country;
+	char *timezone;
+	char *latitude;
+	char *longitude;
+};
+
 static ITEM **item_range(ITEM **items, size_t item_count, size_t first, size_t last)
 {
 	if (first > item_count)
@@ -71,7 +80,7 @@ static ITEM **item_range(ITEM **items, size_t item_count, size_t first, size_t l
 }
 
 static void print_search_menu(struct cdata *cdata, struct ui *ui, FIELD *cdata_field[], FORM *cdata_form,
-struct cdata **search_result, ITEM **item_result, size_t search_count)
+struct sr **search_result, ITEM **item_result, size_t search_count)
 {
 	size_t page_max_item = 16;
 	size_t page_count = (search_count + page_max_item - 1) / page_max_item;
@@ -182,10 +191,11 @@ struct cdata **search_result, ITEM **item_result, size_t search_count)
 	}
 }
 
+
 static int compare_cities(const void *a, const void *b)
 {
-	const struct cdata *ca = *(const struct cdata * const *)a;
-	const struct cdata *cb = *(const struct cdata * const *)b;
+	const struct sr *ca = *(const struct sr * const *)a;
+	const struct sr *cb = *(const struct sr * const *)b;
 	
 	size_t la = strlen(ca->city);
 	size_t lb = strlen(cb->city);
@@ -211,7 +221,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 		field[i] = ecalloc(MAXBUF, sizeof(*field[i]));
 	
 	size_t tmpmax = 16;
-	struct cdata **search_result = ecalloc(tmpmax, sizeof(struct cdata *));
+	struct sr **search_result = ecalloc(tmpmax, sizeof(struct sr *));
 	
 	size_t search_count = 0;
 	
@@ -241,7 +251,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 			if(search_count >= tmpmax)
 			{
 				tmpmax *= 2;
-				struct cdata **tmp = erealloc(search_result, tmpmax * sizeof(*search_result));
+				struct sr **tmp = erealloc(search_result, tmpmax * sizeof(*search_result));
 				search_result = tmp;
 			}
 			
