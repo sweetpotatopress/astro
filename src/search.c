@@ -271,8 +271,8 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	}
 	fclose(fp);
 	
-	char **full_result = ecalloc(search_count, sizeof(char *));
-	ITEM **item_result = ecalloc(search_count, sizeof(ITEM *));
+	char (*full)[64] = ecalloc(search_count, sizeof *full);
+	ITEM **item_result = ecalloc(search_count, sizeof *item_result);
 		
 	if (search_count == 0)
 	{
@@ -285,7 +285,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	
 	for (size_t i = 0; i < search_count; ++i)
 	{
-		int size = snprintf(NULL, 0, 
+		int n = snprintf(full[i], sizeof full[i],
 		"%-25.25s %.2s %-2.2s %-8s %-8s",
 			result[i]->city,
 			result[i]->country,
@@ -293,29 +293,18 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 			result[i]->latitude,
 			result[i]->longitude);
 		
-		if (size < 0)
+		if (n < 0)
 			goto cleanup;
 		
-		full_result[i] = ecalloc(1,(size_t)size+1);
-	
-		snprintf(full_result[i], (size_t)size+1,
-		"%-25.25s %.2s %-2.2s %-8s %-8s",
-			result[i]->city,
-			result[i]->country,
-			result[i]->state,
-			result[i]->latitude,
-			result[i]->longitude);
+		item_result[i] = new_item(full[i], NULL);
 	}
 	
-	for (size_t i = 0; i < search_count; i++)
-		item_result[i] = new_item(full_result[i], NULL);
 		
 	print_search_menu(cdata, ui, cdata_field, cdata_form, result, item_result, search_count);
 	
 	cleanup:
 	for (size_t i = 0; i < search_count; ++i)
 	{
-		free(full_result[i]);
 		if (item_result[i] != NULL)
 			free_item(item_result[i]);
 	    free(result[i]->city);
@@ -326,7 +315,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	    free(result[i]->longitude);
 	    free(result[i]);
 	}
-	free(full_result);
+	free(full);
 	free(item_result);
 	free(result);
 }
