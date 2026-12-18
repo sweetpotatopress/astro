@@ -18,8 +18,8 @@
 #include <panel.h>
 #include <form.h>
 
-#define MAXBUF 1024
-#define MAXPATH 2048
+#define MAXBUF 256
+#define MAXPATH 1024
 #define MIN_YEAR -14098
 #define MAX_YEAR 14098
 
