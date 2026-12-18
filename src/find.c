@@ -194,7 +194,7 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		double rate = xx0[LONG_S] - xx1[LONG_S];
 		double error = aspect_error(diff, a);
 	
-		const double tolerance = fabs(rate) / day_sec;
+		const double tolerance = (fabs(rate) / day_sec) + 0.05;
 		
 		if (cdata->year < r0 || cdata->year > r1)
 			return c;
