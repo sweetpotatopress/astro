@@ -203,13 +203,9 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		if (orb > 0.0)
 			max_angle_step = fmin(max_angle, orb / 2.0);
 			
-		bool crossing = have_prev && 
-		prev_error * error < 0.0 &&
-		fabs(prev_error) + fabs(error) <= max_angle_step;
-				
 		double step_sec;
 		if (fabs(rate) < 1e-9)
-			step_sec = max_angle_step / fabs(rate) * day_sec;
+			step_sec = max_angle_step * day_sec / fabs(rate);
 		else
 			step_sec = max_step;
 		
@@ -221,6 +217,10 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		step = (time_t)llround(step_sec);
 		if (step < 1)
 			step = 1;
+			
+		bool crossing = have_prev && 
+		prev_error * error < 0.0 &&
+		fabs(prev_error) + fabs(error) <= max_angle_step;
 			
 		bool hit = fabs(error) <= orb + tolerance &&
 		xx0[LONG] > d && xx0[LONG] < u &&
