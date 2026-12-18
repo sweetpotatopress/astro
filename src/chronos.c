@@ -444,7 +444,7 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 	
 	cp_period(major, cdata[ui->cc], 0);
-	for (int i = 0; i <= n; ++i)
+	for (int i = 0; i < n; ++i)
 	{
 		major_symbol[i] = ssp[inc];
 		cdata[ui->cc]->year += sp[inc];
