@@ -302,6 +302,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					up_pad(ui);
 					break;
 				case KEY_DOWN:
+					end_line(buf, y, len[y]);
 					down_line(&y);
 					if (x > len[y])
 						x = len[y];
@@ -309,6 +310,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				case KEY_UP:
 					if (y > 0 && y == my && len[y] == 0)
 						my--;
+					end_line(buf, y, len[y]);
 					up_line(&y);
 					if (x > len[y])
 						x = len[y];
@@ -342,6 +344,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					if (len[y] <= 0)
 					{
 						copy_line_up(buf, len, y, &my);
+						end_line(buf, y, len[y]);
 						up_line(&y);
 						x = len[y];
 						break;
