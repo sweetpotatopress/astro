@@ -120,6 +120,31 @@ static void meantosouth(double *xx)
 	norm360(&xx[LONG]);
 }
 
+static double wrap180(double angle)
+{
+	angle = fmod(angle + 180, 360.0);
+	if (angle < 0.0)
+		angle += 360;
+	return angle - 180.0;
+}
+
+static double aspect_error(double diff, double aspect, double rate, double *error_rate)
+{
+	double err1 = wrap180(diff - aspect);
+	double err2 = wrap180(diff + aspect);
+	
+	if (fabs(err1) <= fabs(err2))
+	{
+		*error_rate = rate;
+		return err1;
+	}
+	else
+	{
+		*error_rate = -rate;
+		return err2;
+	}
+}
+
 static int find_aspect(WINDOW *win, struct cdata *cdata, struct tmp **tmp,
 double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char **list)
 {
@@ -127,21 +152,19 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 	wrefresh(win);
 	
 	struct tm temp = {0};
-	time_t t = 0, last = 0;
+	time_t t = 0;
 
 	cpt(cdata, &temp, &t, IN);
 	
 	int iflag = SEFLG_SWIEPH | SEFLG_SPEED;
 	double xx0[6], xx1[6];
 	char serr[AS_MAXCH];
-	double diff, diff_s;
-	time_t step;
+	time_t step = 1;
 	int c = 0;
 	
-	const double tolerance = 0.1;
 	const double day_sec = 86400.0;
 	const double max_angle = 0.5;
-	const double max_step = day_sec * 24.0;
+	const double max_step = day_sec;
 	const double min_step = 1.0;
 	
 	bool sn0 = FALSE;
@@ -157,6 +180,7 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		sn1 = TRUE;
 	}
 		
+	bool in_orb = FALSE;
 	long iter = 0;
 	for(;;)
 	{
@@ -173,63 +197,64 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		if (sn1 == TRUE)
 			meantosouth(xx1);
 	
-		diff = (xx0[LONG] - xx1[LONG]);
-		norm360(&diff);
-		diff_s = xx0[LONG_S] - xx1[LONG_S];
+		double diff = (xx0[LONG] - xx1[LONG]);
+		double rate = xx0[LONG_S] - xx1[LONG_S];
+		double error_rate;
+		double error = aspect_error(diff, a, rate, &error_rate);
+		
+		const double tolerance = fabs(rate) / day_sec;
 		
 		if (cdata->year < r0 || cdata->year > r1)
 			return c;
 	
-		if (diff <= (a + orb) + tolerance && diff >= (a - orb) - tolerance)
-		{
-			if (llabs((long long)(t - last)) > max_step && 
-			xx0[LONG] < u && xx0[LONG] > d && xx1[LONG] < u && xx1[LONG] > d)
-			{
-				if (c >= MAXBUF)
-					return c;
-				list[c] = ecalloc(1, MAXBUF);
-				tmp[c] = ecalloc(1, sizeof(*tmp[c]));
-				fill_tmp(tmp[c], cdata);
-				snprintf(list[c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
-				c++;
-				last = t;
-			}
-			
-			t+= max_step;
-			cpt(cdata, &temp, &t, OUT);
-		}
+		double max_angle_step = max_angle;
+		if (orb > 0.0)
+			max_angle_step = fmin(max_angle, orb / 2.0);
+				
+		double step_sec;
+		if (fabs(rate) < 1e-9)
+			step_sec = max_angle_step / fabs(rate) * day_sec;
 		else
+			step_sec = max_step;
+		
+		if (step_sec > max_step)
+			step_sec = max_step;
+		if (step_sec < min_step)
+			step_sec = min_step;
+				
+		step = (time_t)llround(step_sec);
+		if (step < 1)
+			step = 1;
+			
+		bool hit = fabs(error) <= orb + tolerance &&
+		xx0[LONG] > d && xx0[LONG] < u &&
+		xx1[LONG] > d && xx1[LONG] < u;
+		
+		if (hit && !in_orb)
 		{
-			double correction_sec = 0.0;
-			
-			if (fabs(diff) < max_angle && fabs(diff_s) > 1e-9)
-				correction_sec = -diff / diff_s * day_sec;
-			
-			if (correction_sec > 0.0 && correction_sec < max_step)
+			if (c >= MAXBUF)
+				return c;
+				
+			list[c] = ecalloc(1, MAXBUF);
+			tmp[c] = ecalloc(1, sizeof(*tmp[c]));
+			fill_tmp(tmp[c], cdata);
+			snprintf(list[c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
+			c++;
+		}
+		else if (fabs(error_rate) > 1e-9)
+		{
+			double correction_sec = (-error / rate) * day_sec;
+			if (correction_sec > 0.0 && correction_sec < step)
 			{
 				step = (time_t)llround(correction_sec);
 				if (step < 1)
 					step = 1;
-				t+= step;
 			}
-			else
-			{
-			double step_sec;
-				if (fabs(diff_s) < 1e-9)
-					step_sec = max_step;
-				else
-					step_sec = max_angle / fabs(diff_s) * day_sec;
-					
-				if (step_sec > max_step)
-					step_sec = max_step;
-				if (step_sec < min_step)
-					step_sec = min_step;
-				step = (time_t)llround(step_sec);
-				
-				t+= step;
-			}
-			cpt(cdata, &temp, &t, OUT);
 		}
+		
+		in_orb = hit;
+		t+= step;
+		cpt(cdata, &temp, &t, OUT);
 		
 		if (iter++ % 10000 == 0)
 		{
@@ -361,7 +386,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	set_field_back(field[F_ORB], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
 	field_opts_off(field[F_ORB], O_STATIC);
 	field_opts_off(field[F_ORB], O_AUTOSKIP);
-	set_field_buffer(field[F_ORB], 0, "1");
+	set_field_buffer(field[F_ORB], 0, "0");
 	set_field_type(field[F_ORB], TYPE_INTEGER, 0, 0, 360);
 	
 	field[F_FIND] = new_field(1, 8, 23, sb, 0, 0);
