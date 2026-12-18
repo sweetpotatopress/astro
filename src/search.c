@@ -62,42 +62,27 @@ struct sr {
 	char *longitude;
 };
 
-static ITEM **item_range(ITEM **items, size_t item_count, size_t first, size_t last)
-{
-	if (first > item_count)
-		first = item_count;
-	if (last > item_count)
-		last = item_count;
-		
-	size_t count = last - first;
-		
-	ITEM **range = ecalloc(count + 1, sizeof *range);
-		
-	for (size_t i = 0; i < count; ++i)
-		range[i] = items[first + i];
-	range[count] = NULL;
-	return range;
-}
-
 static void print_search_menu(struct cdata *cdata, struct ui *ui, FIELD *cdata_field[], FORM *cdata_form,
 struct sr **result, ITEM **item_result, size_t search_count)
 {
-	size_t page_max_item = 16;
-	size_t page_count = (search_count + page_max_item - 1) / page_max_item;
+	enum { PAGE_MAX_ITEMS = 16 };
+	size_t page_count = (search_count + PAGE_MAX_ITEMS - 1) / PAGE_MAX_ITEMS;
 	size_t cur_page = 0;
 	
 	for(;;)
 	{
-		size_t first_page = cur_page * page_max_item;
+		size_t first_page = cur_page * PAGE_MAX_ITEMS;
 		
 		size_t remaining = search_count - first_page;
-		size_t page_remaining_items = remaining < page_max_item ? remaining : page_max_item;
+		size_t page_visible = remaining < PAGE_MAX_ITEMS ? remaining : PAGE_MAX_ITEMS;
 		
-		size_t last_page = first_page + page_remaining_items;
+		ITEM *item_visible[PAGE_MAX_ITEMS+1];
 		
-		ITEM **item_visible = item_range(item_result, search_count, first_page, last_page);
+		for (size_t i = 0; i < page_visible; ++i)
+			item_visible[i] = item_result[first_page + i];
+		item_visible[page_visible] = NULL;
 		
-		int height = (int)page_max_item + 3;
+		int height = (int)PAGE_MAX_ITEMS + 3;
 		int width = 56;
 	
 		if (width > COLS)
@@ -182,7 +167,6 @@ struct sr **result, ITEM **item_result, size_t search_count)
 		free_menu(city_menu);
 		delwin(ui->search_subwin);
 		delwin(ui->search_win);
-		free(item_visible);
 		
 		if (city_choice)
 			break;
