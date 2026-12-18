@@ -211,7 +211,7 @@ static void node_generate_children(struct cdata *cdata, struct node *parent, str
 			bond_print = TRUE;
 			child_sign += 5;
 			if (child_sign > 11)
-				child_sign -= 11;
+				child_sign -= 12;
 		}
 	}
 }
@@ -244,9 +244,9 @@ static struct node *create_root(struct cdata *cdata, struct pxx *pxx, struct ui 
 		ERR_EXIT("ERR: zr create_root failed");
 
 	if (sign > 11)
-		sign -= 11;
+		sign -= 12;
 	if (sign < 0)
-		sign += 11;
+		sign += 12;
 
 	date_string(date, sizeof(date), ui, cdata->year, cdata->mon, cdata->mday, sign, FALSE);
 
@@ -353,7 +353,7 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 	if (!root)
 		ERR_EXIT("ERR: zr: failed to create root");
 		
-	struct node *parents[LAYER_MAX] = {0};
+	struct node *parents[LAYER_MAX+1] = {0};
 	int selected[LAYER_MAX] = {0};
 
 	parents[0] = root;
@@ -397,7 +397,7 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 		doupdate();
 	
 		int ch = wgetch(win);
-		if (isdigit(ch) && (ch - '0') < LAYER_MAX)
+		if (isdigit(ch) && (ch - '0') < LAYER_MAX && (ch - '0') > 0)
 		{
 			current_layer = (ch - '0') - 1;
 			move_selection(parents, selected, current_layer, 0);
