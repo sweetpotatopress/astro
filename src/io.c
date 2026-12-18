@@ -128,7 +128,7 @@ size_t file_count(const char *path, const int r)
 		while ((entry = readdir(dir)) != NULL)
 		if (strcmp(entry->d_name, ".") != 0 && strcmp(entry->d_name, "..") != 0)
 		{
-			char filepath[MAXBUF];
+			char filepath[MAXPATH];
 			snprintf(filepath, sizeof(filepath), "%s/%s", path, entry->d_name);
 			DIR *subdir = opendir(filepath);
 			if (subdir && r)
@@ -150,7 +150,7 @@ size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc)
 {
 	struct dirent *entry;
 	struct stat st;
-	char buf[MAXBUF] = {0};
+	char buf[MAXPATH] = {0};
 	DIR *dir = opendir(filepath);
 	if (!dir)
 		ERR_EXIT("ERR: name_to_item opendir failure");
@@ -162,8 +162,8 @@ size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc)
 		{
 			snprintf(buf, sizeof(buf), "%s/%s", filepath, entry->d_name);
 			
-			name[count] = ecalloc(1,MAXBUF);
-			desc[count] = ecalloc(1,MAXBUF);
+			name[count] = ecalloc(1,MAXPATH);
+			desc[count] = ecalloc(1,MAXPATH);
 		
 			if (stat(buf, &st) == -1)
 				ERR_EXIT("ERR: no stat 4 u");
