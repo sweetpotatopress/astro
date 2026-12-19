@@ -232,7 +232,7 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 		ui->fb_height = FB_HEIGHT + ui->fb_header;
 			
 	ui->fb_sy = (LINES - ui->fb_height) / 2;
-	ui->fb_sx = (COLS - ui->fb_width) / 2;
+	ui->fb_sx = (COLS - ui->fb_width);
 	
 	wresize(ui->fb_win, ui->fb_height, ui->fb_width);
 	wresize(ui->fb_subwin, ui->fb_height - ui->fb_header, ui->fb_width -2);
@@ -327,15 +327,13 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 	return ui->fb_save;
 }
 
-static void save_file_name(struct cdata *cdata, char *path)
+static void popup_string(char *path, char *s0, char *s1)
 {
-	struct stat buff;
-	
-	int height = 5;
+	int height = 7;
 	int width = 30;
 	
-	int starty = (LINES- height) / 2;
-	int startx = (COLS - width) / 2;
+	int starty = ((LINES - height) / 2 ) - height;
+	int startx = (COLS - width);
 	
 	WINDOW *win = newwin(height, width, starty, startx);
 	WINDOW *subwin = derwin(win, height - 2, width - 2, 0, 0);
@@ -344,25 +342,26 @@ static void save_file_name(struct cdata *cdata, char *path)
 	
 	keypad(win, TRUE);
 	
-	FIELD *save_field[2];
-	save_field[0] = new_field(1, 25, 2, 2, 0, 0);
-	set_field_back(save_field[0], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(save_field[0], O_STATIC);
-	field_opts_off(save_field[0], O_AUTOSKIP);
+	FIELD *field[2];
+	field[0] = new_field(1, 25, 4, 2, 0, 0);
+	set_field_back(field[0], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
+	field_opts_off(field[0], O_STATIC);
+	field_opts_off(field[0], O_AUTOSKIP);
 	
-	save_field[1] = NULL;
+	field[1] = NULL;
 	
-	FORM *save_form = new_form(save_field);
-	set_form_win(save_form, win);
-	set_form_sub(save_form, subwin);
+	FORM *form = new_form(field);
+	set_form_win(form, win);
+	set_form_sub(form, subwin);
 	
-	post_form(save_form);
+	post_form(form);
 	box(win, 0, 0);
-	mvwaddstr(win, 1, 1, "-o--filename?-o");
+	mvwaddstr(win, 1, 1, s0);
+	mvwaddstr(win, 2, 1, s1);
 	
-	set_current_field(save_form, save_field[0]);
+	set_current_field(form, field[0]);
 	wrefresh(win);
-	pos_form_cursor(save_form);
+	pos_form_cursor(form);
 	
 	bool done = FALSE;
 	int ch = 0;
@@ -371,17 +370,17 @@ static void save_file_name(struct cdata *cdata, char *path)
 		switch (ch)
 		{
 			case '\n':
-				form_driver(save_form, REQ_VALIDATION);
+				form_driver(form, REQ_VALIDATION);
 				done = TRUE;
 				break;
 			case KEY_BACKSPACE:
-				form_driver(save_form, REQ_DEL_PREV);
+				form_driver(form, REQ_DEL_PREV);
 				break;
 			case KEY_LEFT:
-				form_driver(save_form, REQ_LEFT_CHAR);
+				form_driver(form, REQ_LEFT_CHAR);
 				break;
 			case KEY_RIGHT:
-				form_driver(save_form, REQ_RIGHT_CHAR);
+				form_driver(form, REQ_RIGHT_CHAR);
 				break;
 			case 27:
 				done = TRUE;
@@ -392,62 +391,51 @@ static void save_file_name(struct cdata *cdata, char *path)
 				delwin(subwin);
 				delwin(win);
 				
-				unpost_form(save_form);
-				set_form_fields(save_form, NULL);
+				unpost_form(form);
+				set_form_fields(form, NULL);
 				for (int i = 0; i < 2; ++i)
-					free_field(save_field[i]);
-				free_form(save_form);
+					free_field(field[i]);
+				free_form(form);
 	
 				return;
 				break;
 			default:
-				form_driver(save_form, ch);
+				form_driver(form, ch);
 				break;
 		}
 		wrefresh(win);
 	}
-	char *fn = field_buffer(save_field[0], 0);
-	char newpath[MAXPATH] = {0};
-	ftrim(save_field[0], fn);
+	char *fn = field_buffer(field[0], 0);
+	ftrim(field[0], fn);
+	memcpy(path, fn, strlen(fn)+1);
 	
+	unpost_form(form);
+	werase(win);
+	wrefresh(win);
+	set_form_fields(form, NULL);
+	for (size_t j = 0; j < 2; ++j)
+		free_field(field[j]);
+	free_form(form);
+		
+	delwin(subwin);
+	delwin(win);
+}
+
+void save_file_name(struct cdata *cdata, char *path)
+{
+	char fn[MAXBUF];
+	popup_string(fn, "o- - - - filename? - - - -o", "  ");
+	
+	char newpath[MAXPATH] = {0};
 	snprintf(newpath, MAXPATH, "%s/%s", path, fn);
 	
-	if (stat(newpath, &buff) == 0)
+	if (access(newpath, F_OK) == 0)
 	{
-		werase(win);
-		mvwprintw(win, 1, 1,
-		"overwrite:'%s'?\n -o--(y/n)-o:", fn);
-		box(win, 0, 0);
-		wrefresh(win);
-		done = FALSE;
-		while (done == FALSE && (ch = getch()))
-		{
-			switch (ch)
-			{
-				case 'y':
-					werase(win);
-					mvwprintw(win, 2, 1, "overwritten!--o-");
-					box(win, 0, 0);
-					wrefresh(win);
-					delwin(subwin);
-					delwin(win);
-					sleep(1);
-					done = TRUE;
-					break;
-				case 'n': case 'q': case 27:
-					werase(win);
-					mvwprintw(win, 2, 1, "your file is safe >w<");
-					box(win, 0, 0);
-					wrefresh(win);
-					delwin(subwin);
-					delwin(win);
-					sleep(1);
-					return;
-					break;
-			}
-		}
+		popup_string(fn, "overwrite?", "-o--(y/n)-o:");
+		if (strcmp(fn, "y") != 0 && strcmp(fn, "yes") != 0)
+			return;
 	}
-	
+		
 	if (strlen(cdata->city) < 2)
 		strncpy(cdata->city, "0", MAXBUF);
 	if (strlen(cdata->state) < 2)
@@ -475,18 +463,7 @@ static void save_file_name(struct cdata *cdata, char *path)
 		cdata->hsys,
 		cdata->gflag);
 		
-		fclose(ifp);
-		unpost_form(save_form);
-		werase(win);
-		wrefresh(win);
-		
-		set_form_fields(save_form, NULL);
-		for (size_t j = 0; j < 2; ++j)
-			free_field(save_field[j]);
-		free_form(save_form);
-		
-		delwin(subwin);
-		delwin(win);
+	fclose(ifp);
 }
 
 void load_chart_data(struct cdata *cdata, char *path)
@@ -584,12 +561,24 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 					break;
 				back_dir(path, ui->fb_cur_dir);
 				break;
+			case 'd':
+				char del[MAXBUF], fn[MAXBUF];
+				snprintf(fn, MAXBUF, "delete \"%s\"?", selected);
+				popup_string(del, fn, "!!! type \"DELETE\" !!!");
+				if (strcmp(del, "DELETE") == 0)
+				{
+					int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+					if (n >= MAXPATH)
+						ERR_EXIT("ERR: load_chart_data newpath too long");
+					remove(ui->fb_newpath);
+				}
+				break;
 			case 'q': case 27:
 				menu_done = 1;
 				ui->fb_cancel = TRUE;
 				break;
 		}
-		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm')
+		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm' || ch == 'd')
 			rebuild_menu(ui, path, ls);
 			
 		box(ui->fb_win, 0, 0);
@@ -618,7 +607,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 		ui->fb_height = FB_HEIGHT + ui->fb_header;
 	
 	ui->fb_sy = (LINES - ui->fb_height) / 2;
-	ui->fb_sx = (COLS - ui->fb_width) / 2;
+	ui->fb_sx = (COLS - ui->fb_width);
 	ui->fb_save = 0;
 	
 	ui->fb_win = newwin(ui->fb_height, ui->fb_width, ui->fb_sy, ui->fb_sx);
