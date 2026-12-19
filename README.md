@@ -38,6 +38,7 @@ w			save chart
 	
 e		 	load chart  
 	l/enter	choose  
+	d		delete
 	esc		cancel  
 	
 t (outer wheel menu)
