@@ -353,10 +353,9 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
 					snprintf(ui->fb_cur_dir, MAXPATH, "/%s", selected);
 				}
-				free(ui->fb_selected);
 				ui->fb_selected = xstrdup(selected);
 				ui->fb_save = TRUE;
-				done = TRUE;;
+				done = TRUE;
 				break;
 			case 'l': case KEY_RIGHT:
 				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
@@ -407,6 +406,7 @@ void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
 	char s[MAXBUF];
 	snprintf(s, MAXBUF, "save to [%s]?", ui->fb_selected);
 	popup_input(ui, fn, s, "input file name");
+	free(ui->fb_selected);
 	if (strlen(fn) == 0 || fn[0] == '\0')
 		return;
 	
@@ -578,7 +578,6 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 	ui->fb_save = 0;
 	ui->fb_c = file_count(path, 1) + 1;
 	
-	ui->fb_selected = ecalloc(1, MAXBUF);
 	ui->name = ecalloc(ui->fb_c, sizeof *ui->name);
 	ui->fb_item = ecalloc(ui->fb_c, sizeof *ui->fb_item);
 	
@@ -638,7 +637,6 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 		free(ui->name[i].name);
 		free(ui->name[i].desc);
 	}
-	free(ui->fb_selected);
 	free(ui->name);
 	free(ui->fb_item);
 	free(ui->fb_base_dir);
