@@ -240,94 +240,7 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 	mvwin(ui->fb_subwin, ui->fb_sy, ui->fb_sx);
 }
 
-static int save_options(struct ui *ui, char *path, char *head, char ls)
-{
-	struct stat st;
-	const char *selected = NULL;
-	ITEM *cur = NULL;
-	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
-	
-	char *mdir = NULL;
-	int menu_done = 0, ch = 0;
-	while (!menu_done && (ch = wgetch(ui->fb_win)))
-	{
-		cur = current_item(ui->fb_menu);
-		selected = item_description(cur);
-	
-		switch(ch)
-		{
-			case 'j': case KEY_DOWN:
-				menu_driver(ui->fb_menu, REQ_DOWN_ITEM);
-				break;
-			case 'k': case KEY_UP:
-				menu_driver(ui->fb_menu, REQ_UP_ITEM);
-				break;
-			case '\n':
-				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
-				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
-				{
-					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
-					snprintf(ui->fb_cur_dir, MAXPATH, "/%s", selected);
-				}
-				mvwprintw(ui->fb_win, 1, 1, "save to %s?", ui->fb_cur_dir);
-				if ((ch = wgetch(ui->fb_win)) == '\n')
-				{
-					ui->fb_save = 1;
-					menu_done = 1;
-				}
-				else
-				{
-					mvwhline(ui->fb_win, 1, 1, ' ',  ui->fb_width - 2);
-					wrefresh(ui->fb_win);
-					mvwprintw(ui->fb_win, 1, 1, "canceled save");
-				}
-				break;
-			case 'l': case KEY_RIGHT:
-				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
-				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
-				{
-					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
-					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", selected);
-					break;
-				}
-				break;
-			case 'h': case KEY_LEFT: 
-				if (strcmp(path, ui->fb_base_dir) == 0)
-					break;
-				back_dir(path, ui->fb_cur_dir);
-				break;
-			case 'm':
-				mdir = ecalloc(1, 128);
-				
-				echo();
-				mvwprintw(ui->fb_win, 1, 1, "dir name?:");
-				mvwgetnstr(ui->fb_win, 1, 12, mdir, 127);
-				noecho();
-				
-				snprintf(ui->fb_newpath, MAXPATH, "%s/%s/", path, mdir);
-				
-				if (mkdir(ui->fb_newpath, 0755) == -1)
-					ERR_EXIT("ERR: menu mkdir fail");
-				
-				snprintf(ui->fb_cur_dir, MAXPATH, "%s/", mdir);
-				
-				free(mdir);
-				break;
-			case 'q': case 27:
-				menu_done = 1;
-				break;
-		}
-		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm')
-			rebuild_menu(ui, path, ls);
-			
-		box(ui->fb_win, 0, 0);
-		post_menu(ui->fb_menu);
-		doupdate();
-	}
-	return ui->fb_save;
-}
-
-static void popup_string(char *path, char *s0, char *s1)
+static void popup_input(char *path, char *s0, char *s1)
 {
 	int height = 7;
 	int width = 30;
@@ -378,14 +291,7 @@ static void popup_string(char *path, char *s0, char *s1)
 				form_driver(form, REQ_RIGHT_CHAR);
 				break;
 			case 27:
-				delwin(subwin);
-				delwin(win);
-				unpost_form(form);
-				set_form_fields(form, NULL);
-				for (int i = 0; i < 2; ++i)
-					free_field(field[i]);
-				free_form(form);
-				return;
+				goto cleanup;
 				break;
 			default:
 				form_driver(form, ch);
@@ -397,6 +303,7 @@ static void popup_string(char *path, char *s0, char *s1)
 	ftrim(field[0], fn);
 	memcpy(path, fn, strlen(fn)+1);
 	
+	cleanup:
 	unpost_form(form);
 	werase(win);
 	wrefresh(win);
@@ -408,17 +315,101 @@ static void popup_string(char *path, char *s0, char *s1)
 	delwin(win);
 }
 
+static int save_options(struct ui *ui, char *path, char *head, char ls)
+{
+	struct stat st;
+	const char *selected = NULL;
+	ITEM *cur = NULL;
+	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
+	
+	int menu_done = 0, ch = 0;
+	while (!menu_done && (ch = wgetch(ui->fb_win)))
+	{
+		cur = current_item(ui->fb_menu);
+		selected = item_description(cur);
+	
+		switch(ch)
+		{
+			case 'j': case KEY_DOWN:
+				menu_driver(ui->fb_menu, REQ_DOWN_ITEM);
+				break;
+			case 'k': case KEY_UP:
+				menu_driver(ui->fb_menu, REQ_UP_ITEM);
+				break;
+			case '\n':
+				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
+				{
+					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
+					snprintf(ui->fb_cur_dir, MAXPATH, "/%s", selected);
+				}
+				mvwprintw(ui->fb_win, 1, 1, "save to %s?", ui->fb_cur_dir);
+				if ((ch = wgetch(ui->fb_win)) == '\n')
+				{
+					ui->fb_save = 1;
+					menu_done = 1;
+				}
+				else
+				{
+					mvwhline(ui->fb_win, 1, 1, ' ',  ui->fb_width - 2);
+					wrefresh(ui->fb_win);
+					mvwprintw(ui->fb_win, 1, 1, "canceled save");
+				}
+				break;
+			case 'l': case KEY_RIGHT:
+				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
+				{
+					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
+					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", selected);
+					break;
+				}
+				break;
+			case 'h': case KEY_LEFT: 
+				if (strcmp(path, ui->fb_base_dir) == 0)
+					break;
+				back_dir(path, ui->fb_cur_dir);
+				break;
+			case 'm':
+			{
+				char mdir[MAXBUF] = {0};
+				popup_input(mdir, "- - makedir - -", "   directory name?");
+				
+				if (strlen(mdir) > 0 && mdir[0] != '\0')
+				{
+					snprintf(ui->fb_newpath, MAXPATH, "%s/%s/", path, mdir);
+					if (mkdir(ui->fb_newpath, 0755) == -1)
+						ERR_EXIT("ERR: menu mkdir fail");
+					
+					snprintf(ui->fb_cur_dir, MAXPATH, "%s/", mdir);
+				}
+				break;
+			}
+			case 'q': case 27:
+				menu_done = 1;
+				break;
+		}
+		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm')
+			rebuild_menu(ui, path, ls);
+			
+		box(ui->fb_win, 0, 0);
+		post_menu(ui->fb_menu);
+		doupdate();
+	}
+	return ui->fb_save;
+}
+
 void save_file_name(struct cdata *cdata, char *path)
 {
 	char fn[MAXBUF];
-	popup_string(fn, "o- - - - filename? - - - -o", "  ");
+	popup_input(fn, "o- - - - filename? - - - -o", "  ");
 	
 	char newpath[MAXPATH] = {0};
 	snprintf(newpath, MAXPATH, "%s/%s", path, fn);
 	
 	if (access(newpath, F_OK) == 0)
 	{
-		popup_string(fn, "overwrite?", "-o--(y/n)-o:");
+		popup_input(fn, "overwrite?", "-o--(y/n)-o:");
 		if (strcmp(fn, "y") != 0 && strcmp(fn, "yes") != 0)
 			return;
 	}
@@ -552,7 +543,7 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 				char del[MAXBUF];
 				char fn[MAXBUF];
 				snprintf(fn, MAXBUF, "delete \"%s\"?", selected);
-				popup_string(del, fn, "!!! type \"DELETE\" !!!");
+				popup_input(del, fn, "!!! type \"DELETE\" !!!");
 				if (strcmp(del, "DELETE") == 0)
 				{
 					int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
