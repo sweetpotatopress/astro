@@ -331,14 +331,10 @@ static void popup_string(char *path, char *s0, char *s1)
 {
 	int height = 7;
 	int width = 30;
-	
 	int starty = ((LINES - height) / 2 ) - height;
 	int startx = (COLS - width);
-	
 	WINDOW *win = newwin(height, width, starty, startx);
 	WINDOW *subwin = derwin(win, height - 2, width - 2, 0, 0);
-	
-	wbkgdset(win, COLOR_PAIR(M_COLOR));
 	
 	keypad(win, TRUE);
 	
@@ -347,14 +343,13 @@ static void popup_string(char *path, char *s0, char *s1)
 	set_field_back(field[0], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
 	field_opts_off(field[0], O_STATIC);
 	field_opts_off(field[0], O_AUTOSKIP);
-	
 	field[1] = NULL;
 	
 	FORM *form = new_form(field);
 	set_form_win(form, win);
 	set_form_sub(form, subwin);
-	
 	post_form(form);
+	
 	box(win, 0, 0);
 	mvwaddstr(win, 1, 1, s0);
 	mvwaddstr(win, 2, 1, s1);
@@ -383,20 +378,13 @@ static void popup_string(char *path, char *s0, char *s1)
 				form_driver(form, REQ_RIGHT_CHAR);
 				break;
 			case 27:
-				done = TRUE;
-				werase(subwin);
-				wrefresh(subwin);
-				werase(win);
-				wrefresh(win);
 				delwin(subwin);
 				delwin(win);
-				
 				unpost_form(form);
 				set_form_fields(form, NULL);
 				for (int i = 0; i < 2; ++i)
 					free_field(field[i]);
 				free_form(form);
-	
 				return;
 				break;
 			default:
@@ -416,7 +404,6 @@ static void popup_string(char *path, char *s0, char *s1)
 	for (size_t j = 0; j < 2; ++j)
 		free_field(field[j]);
 	free_form(form);
-		
 	delwin(subwin);
 	delwin(win);
 }
@@ -551,7 +538,6 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 				}
 				
 				snprintf(cdata->chart_name, MAXBUF, "%s", selected);
-			
 				load_chart_data(cdata, ui->fb_newpath);
 				
 				menu_done = 1;
