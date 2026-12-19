@@ -431,11 +431,11 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	button_toggle(field, C_ASP, &ui->aspect_trig);
 	field_opts_off(field[C_ASP], O_EDIT);
 	
-	sx += 9;
+	sx += 10;
 	field[C_SIZE] = new_field(1, 3, sy, sx, 0, 0);
 	button_toggle(field, C_SIZE, &ui->lht);
 	field_opts_off(field[C_SIZE], O_EDIT);
-	sx -= 9;
+	sx -= 10;
 	
 	field[C_NULL] = NULL;
 
