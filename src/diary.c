@@ -455,13 +455,8 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 	return c-1;
 }
 
-static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct **ct, int *c, int *cm, int *y, int sign)
+static void dir_date(struct cdata *cdata, char *cp, char buf[3][8])
 {
-	char np[MAXPATH];
-	char cp[MAXPATH];
-	memcpy(cp, path, MAXPATH);
-	
-	char buf[3][128] = {0};
 	char *p;
 	for (int i = 0; i < 3; ++i)
 	{
@@ -469,15 +464,26 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 		memcpy(buf[i], p, strlen(p) + 1);
 		*p = '\0';
 	}
-	
+	snprintf(cdata->chart_name, MAXBUF, "%d/%02d/%02d%s",
+	estrtol(buf[2]+1, 1970), estrtol(buf[1]+1, 1), estrtol(buf[0]+1, 1), file_extension);
+}
+
+static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct **ct, int *c, int *cm, int *y, int sign)
+{
+	char cp[MAXPATH];
+	memcpy(cp, path, MAXPATH);
+	char buf[3][8] = {0};
+	dir_date(cdata, cp, buf);
+
 	int day = estrtol(buf[0]+1, 1) + sign;
 	int month = estrtol(buf[1]+1, 1);
 	int year = estrtol(buf[2]+1, 1970); 
 	int base = year;
 	
+	char np[MAXPATH];
 	while(TRUE)
 	{
-		int n = snprintf(np, MAXPATH, "%s/%d/%d/%02d%s", cp, year, month, day, file_extension);
+		int n = snprintf(np, MAXPATH, "%s/%d/%02d/%02d%s", cp, year, month, day, file_extension);
 		if (n > MAXPATH)
 			ERR_EXIT("ERR: diary.c next_page snprintf");
 			
@@ -514,7 +520,7 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 	{
 		werase(ui->pad);
 		memcpy(path, np, MAXPATH);
-		snprintf(cdata->chart_name, MAXBUF, "%d/%d/%02d%s", year, month, day, file_extension);
+		snprintf(cdata->chart_name, MAXBUF, "%d/%02d/%02d%s", year, month, day, file_extension);
 		*cm = diary_to_pad(ui, ct, path);
 		*c = 0;
 		*y = ct[0]->y;
@@ -541,7 +547,6 @@ static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct
 		*c = *cm;
 		f = next_page(cdata, ui, path, ct, c, cm, y, sign);
 	}
-	
 	else if (*c < 0)
 	{
 		*c = 0;
@@ -564,7 +569,6 @@ static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct
 		while(tmp < ui->tl)
 			up_pad(ui);
 	}
-		
 	cdata->hour = ct[*c]->hour;
 	cdata->min = ct[*c]->min;
 	cdata->sec = ct[*c]->sec;
@@ -595,6 +599,10 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 		free_ct(ct, ent_max);
 		return;
 	}
+	char cp[MAXPATH];
+	memcpy(cp, path, MAXPATH);
+	char buf[3][8] = {0};
+	dir_date(cdata[ui->cc], cp, buf);
 
 	int cm = diary_to_pad(ui, ct, path);	
 	int dif = LINES / 2;
@@ -691,7 +699,6 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 		
 	cdata_clear(cdata[ui->cc]);
 	memcpy(cdata[ui->cc], tmp, sizeof(*cdata[ui->cc]));
-	
 	strncpy(cdata[ui->cc]->timezone, tz, MAXBUF);
 	
 	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
