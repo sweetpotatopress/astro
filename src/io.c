@@ -146,7 +146,7 @@ size_t file_count(const char *path, const int r)
 	return count;
 }
 
-static int compare_items(const void *a, const void *b)
+static int compare_name(const void *a, const void *b)
 {
 	const struct fb *ca = a;
 	const struct fb *cb = b;
@@ -185,7 +185,7 @@ size_t name_to_item(char *filepath, struct fb *name, ITEM **item)
 		}
 	}
 
-	qsort(name, count, sizeof(*name), compare_items);
+	qsort(name, count, sizeof(*name), compare_name);
 		
 	for (int i = 0; i < count; ++i)
 		item[i] = new_item(name[i].name, name[i].desc);
