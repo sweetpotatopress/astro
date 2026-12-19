@@ -227,10 +227,9 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 	ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
 	set_menu_items(ui->fb_menu, ui->fb_item);
 			
-	ui->fb_width = 25;
 	ui->fb_height = (int)ui->fb_c + ui->fb_header;
-	if (ui->fb_c > 16)
-		ui->fb_height = 16 + ui->fb_header;
+	if (ui->fb_c > FB_HEIGHT)
+		ui->fb_height = FB_HEIGHT + ui->fb_header;
 			
 	ui->fb_sy = (LINES - ui->fb_height) / 2;
 	ui->fb_sx = (COLS - ui->fb_width) / 2;
@@ -613,10 +612,10 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 	ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
 	
 	ui->fb_header = 4;
-	ui->fb_width = 25;
+	ui->fb_width = FB_WIDTH;
 	ui->fb_height = (int)ui->fb_c + ui->fb_header;
-	if (ui->fb_c > 16)
-		ui->fb_height = 16 + ui->fb_header;
+	if (ui->fb_c > FB_HEIGHT)
+		ui->fb_height = FB_HEIGHT + ui->fb_header;
 	
 	ui->fb_sy = (LINES - ui->fb_height) / 2;
 	ui->fb_sx = (COLS - ui->fb_width) / 2;
@@ -679,6 +678,8 @@ void save_chart(struct cdata *cdata, struct ui *ui)
 	path_check(path, "charts");
 	
 	print_fb(cdata, ui, path, "/charts", 's', SAVE);
+	if (ui->fb_cancel == TRUE)
+		ui->fb_cancel = FALSE;
 }
 
 void load_chart(struct cdata *cdata, struct ui *ui)
@@ -687,4 +688,6 @@ void load_chart(struct cdata *cdata, struct ui *ui)
 	path_check(path, "charts");
 	
 	print_fb(cdata, ui, path, "/charts", 'l', LOAD);
+	if (ui->fb_cancel == TRUE)
+		ui->fb_cancel = FALSE;
 }
