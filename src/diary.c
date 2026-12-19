@@ -41,7 +41,7 @@ static void diary_path(char *full_path, int year, int mon, int mday)
 			ERR_EXIT("ERR: year_path mkdir");
 			
 	char mon_path[MAXPATH] = {0};
-	n = snprintf(mon_path, MAXPATH, "%s/%d", year_path, mon);
+	n = snprintf(mon_path, MAXPATH, "%s/%02d", year_path, mon);
 	if (n > MAXPATH)
 		ERR_EXIT("ERR: mon_path too long");
 		
