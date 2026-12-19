@@ -154,6 +154,11 @@ struct ui_sym {
 
 #define PMAX (PLINE * PCOL)
 
+struct fb {
+	char *name;
+	char *desc;
+};
+
 struct ui {
 	WINDOW *main_win;
 	WINDOW *left_win;
@@ -218,13 +223,12 @@ struct ui {
 	int bl;
 	
 	// file browser
+	struct fb *name;
+	ITEM **fb_item;
 	WINDOW *fb_win;
 	WINDOW *fb_subwin;
 	MENU *fb_menu;
-	ITEM **fb_item;
 	
-	char **fb_name;
-	char **fb_desc;
 	char fb_newpath[MAXPATH];
 	char fb_cur_dir[MAXPATH];
 	char *fb_base_dir;

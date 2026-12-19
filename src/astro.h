@@ -272,7 +272,6 @@ void save_chart(struct cdata *cdata, struct ui *ui);
 void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char ls, bool sl);
 void datadir_check(void);
 size_t file_count(const char *path, const int r);
-size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc);
 void back_dir(char *filepath, char *cur_dir);
 // draw.c
 void zo_color(WINDOW *win, struct ui *ui, int y, int x, int sign);

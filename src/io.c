@@ -146,7 +146,15 @@ size_t file_count(const char *path, const int r)
 	return count;
 }
 
-size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc)
+static int compare_items(const void *a, const void *b)
+{
+	const struct fb *ca = a;
+	const struct fb *cb = b;
+	
+	return strcmp(ca->name, cb->name);
+}
+
+size_t name_to_item(char *filepath, struct fb *name, ITEM **item)
 {
 	struct dirent *entry;
 	struct stat st;
@@ -154,7 +162,7 @@ size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc)
 	DIR *dir = opendir(filepath);
 	if (!dir)
 		ERR_EXIT("ERR: name_to_item opendir failure");
-	
+
 	int count = 0;
 	while ((entry = readdir(dir)) != NULL)
 	{
@@ -162,45 +170,25 @@ size_t name_to_item(char *filepath, ITEM **item, char **name, char **desc)
 		{
 			snprintf(buf, sizeof(buf), "%s/%s", filepath, entry->d_name);
 			
-			name[count] = ecalloc(1,MAXPATH);
-			desc[count] = ecalloc(1,MAXPATH);
+			name[count].name = ecalloc(1,MAXBUF);
+			name[count].desc = ecalloc(1,MAXBUF);
 		
 			if (stat(buf, &st) == -1)
 				ERR_EXIT("ERR: no stat 4 u");
-			snprintf(desc[count], sizeof(buf), "%s", entry->d_name);
+			snprintf(name[count].desc, sizeof(buf), "%s", entry->d_name);
 			if (S_ISDIR(st.st_mode))
-				snprintf(name[count], sizeof(buf), "[%s]", entry->d_name);
+				snprintf(name[count].name, sizeof(buf), "[%s]", entry->d_name);
 			else
-				snprintf(name[count], sizeof(buf), " %s", entry->d_name);
+				snprintf(name[count].name, sizeof(buf), " %s", entry->d_name);
 				
 			++count;
 		}
 	}
-	for (int i = 0; i < count-1; i++)
-	{
-		int n = 0;
-		for (int j = 0; j < count-1; j++)
-		{
-			if (name[j][0] == '[')
-				n = 1;
-				
-			if (estrtol(name[j]+n, 0) > estrtol(name[j+1]+n, 0))
-			{
-				char *tmp = name[j];
-				name[j] = name[j+1];
-				name[j+1] = tmp;
-			}
-			if (estrtol(desc[j]+n, 0) > estrtol(desc[j+1]+n, 0))
-			{
-				char *tmp = desc[j];
-				desc[j] = desc[j+1];
-				desc[j+1] = tmp;
-			}
-		}
-	}
+
+	qsort(name, count, sizeof(*name), compare_items);
 		
 	for (int i = 0; i < count; ++i)
-		item[i] = new_item(name[i], desc[i]);
+		item[i] = new_item(name[i].name, name[i].desc);
 	item[count] = NULL;
 	
 	closedir(dir);
@@ -226,8 +214,8 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 	for (size_t i = 0; i < ui->fb_c; ++i)
 	{
 		free_item(ui->fb_item[i]);
-		free(ui->fb_name[i]);
-		free(ui->fb_desc[i]);
+		free(ui->name[i].name);
+		free(ui->name[i].desc);
 	}
 			
 	werase(ui->fb_win);
@@ -236,7 +224,7 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 	mvwprintw(ui->fb_win, 1, ui->fb_width - 4, "{%c}", ls);
 	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
 			
-	ui->fb_c = name_to_item(path, ui->fb_item, ui->fb_name, ui->fb_desc);
+	ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
 	set_menu_items(ui->fb_menu, ui->fb_item);
 			
 	ui->fb_width = 25;
@@ -616,14 +604,13 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 	ui->fb_save = 0;
 	ui->fb_c = file_count(path, 1) + 1;
 	
-	ui->fb_item = ecalloc(ui->fb_c, sizeof(ITEM *));
-	ui->fb_name = ecalloc(ui->fb_c, sizeof(char *));
-	ui->fb_desc = ecalloc(ui->fb_c, sizeof(char *));
+	ui->name = ecalloc(ui->fb_c, sizeof *ui->name);
+	ui->fb_item = ecalloc(ui->fb_c, sizeof *ui->fb_item);
 	
 	ui->fb_base_dir = ecalloc(1, MAXPATH);
 	memcpy(ui->fb_base_dir, path, MAXPATH);
 	
-	ui->fb_c = name_to_item(path, ui->fb_item, ui->fb_name, ui->fb_desc);
+	ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
 	
 	ui->fb_header = 4;
 	ui->fb_width = 25;
@@ -673,11 +660,10 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 	for (size_t i = 0; i < ui->fb_c; ++i)
 	{
 		free_item(ui->fb_item[i]);
-		free(ui->fb_name[i]);
-		free(ui->fb_desc[i]);
+		free(ui->name[i].name);
+		free(ui->name[i].desc);
 	}
-	free(ui->fb_desc);
-	free(ui->fb_name);
+	free(ui->name);
 	free(ui->fb_item);
 	free(ui->fb_base_dir);
 	
