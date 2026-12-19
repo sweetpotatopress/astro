@@ -36,7 +36,7 @@ static void path_env(char *env, const char *xdg,  const char *f)
 	const char *home = getenv("HOME");
 	if (!home || home[0] == '\0')
 		ERR_EXIT("ERR: $HOME not set");
-	snprintf(env, MAXBUF, "%s/%s", home, f);
+	snprintf(env, MAXPATH, "%s/%s", home, f);
 }
 
 void path_check(char *path, const char *s)
@@ -216,7 +216,7 @@ void back_dir(char *filepath, char *cur_dir)
 	last = strrchr(filepath, '/');
 	if(last)
 		memcpy(name, last, strlen(last) + 1);
-	snprintf(cur_dir, MAXBUF, " %s", name);
+	snprintf(cur_dir, MAXPATH, " %s", name);
 }
 
 static void rebuild_menu(struct ui *ui, char *path, char ls)
@@ -258,7 +258,7 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 	struct stat st;
 	const char *selected = NULL;
 	ITEM *cur = NULL;
-	snprintf(ui->fb_cur_dir, MAXBUF, " %s", head);
+	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
 	
 	char *mdir = NULL;
 	int menu_done = 0, ch = 0;
@@ -280,7 +280,7 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
-					snprintf(ui->fb_cur_dir, MAXBUF, "/%s", selected);
+					snprintf(ui->fb_cur_dir, MAXPATH, "/%s", selected);
 				}
 				mvwprintw(ui->fb_win, 1, 1, "save to %s?", ui->fb_cur_dir);
 				if ((ch = wgetch(ui->fb_win)) == '\n')
@@ -300,7 +300,7 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
-					snprintf(ui->fb_cur_dir, MAXBUF, " /%s", selected);
+					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", selected);
 					break;
 				}
 				break;
@@ -322,7 +322,7 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 				if (mkdir(ui->fb_newpath, 0755) == -1)
 					ERR_EXIT("ERR: menu mkdir fail");
 				
-				snprintf(ui->fb_cur_dir, MAXBUF, "%s/", mdir);
+				snprintf(ui->fb_cur_dir, MAXPATH, "%s/", mdir);
 				
 				free(mdir);
 				break;
@@ -555,7 +555,7 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 	const char *selected = NULL;
 	ITEM *cur = NULL;
 	
-	snprintf(ui->fb_cur_dir, MAXBUF, " %s", head);
+	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
 	
 	int ch = 0, menu_done = 0;
 	while (!menu_done && (ch = wgetch(ui->fb_win)))
@@ -582,7 +582,7 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
-					snprintf(ui->fb_cur_dir, MAXBUF, " /%s", selected);
+					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", selected);
 					break;
 				}
 				
