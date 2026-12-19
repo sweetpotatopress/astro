@@ -250,7 +250,7 @@ static void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 	int width = 30;
 	int starty = ui->fb_height - height;
 	if (starty < 7)
-		starty = (height + 2);
+		starty = (height + ui->fb_height);
 	int startx = (COLS - width) -2;
 	WINDOW *win = newwin(height, width, starty, startx);
 	WINDOW *subwin = derwin(win, height - 2, width - 2, 0, 0);
