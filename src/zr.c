@@ -209,7 +209,7 @@ static void node_generate_children(struct cdata *cdata, struct node *parent, str
 		{
 			bond_switch = TRUE;
 			bond_print = TRUE;
-			child_sign += 5;
+			child_sign += 6;
 			if (child_sign > 11)
 				child_sign -= 12;
 		}
