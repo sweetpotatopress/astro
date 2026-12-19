@@ -154,6 +154,8 @@ struct ui_sym {
 
 #define PMAX (PLINE * PCOL)
 
+#define FB_HEIGHT 16
+#define FB_WIDTH 25
 struct fb {
 	char *name;
 	char *desc;
