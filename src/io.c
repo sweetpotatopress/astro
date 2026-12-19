@@ -174,7 +174,8 @@ size_t name_to_item(char *filepath, struct fb *name, ITEM **item)
 			name[count].desc = ecalloc(1,MAXBUF);
 		
 			if (stat(buf, &st) == -1)
-				ERR_EXIT("ERR: no stat 4 u");
+				ERR_EXIT("ERR: name_to_item stat");
+				
 			snprintf(name[count].desc, sizeof(buf), "%s", entry->d_name);
 			if (S_ISDIR(st.st_mode))
 				snprintf(name[count].name, sizeof(buf), "[%s]", entry->d_name);
@@ -232,7 +233,6 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 		ui->fb_height = FB_HEIGHT + ui->fb_header;
 			
 	ui->fb_sy = (LINES - ui->fb_height) / 2;
-	ui->fb_sx = (COLS - ui->fb_width);
 	
 	wresize(ui->fb_win, ui->fb_height, ui->fb_width);
 	wresize(ui->fb_subwin, ui->fb_height - ui->fb_header, ui->fb_width -2);
@@ -240,12 +240,12 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 	mvwin(ui->fb_subwin, ui->fb_sy, ui->fb_sx);
 }
 
-static void popup_input(char *path, char *s0, char *s1)
+static void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 {
 	int height = 7;
 	int width = 30;
-	int starty = ((LINES - height) / 2 ) - height;
-	int startx = (COLS - width);
+	int starty = ui->fb_height - height;
+	int startx = (COLS - width) -2;
 	WINDOW *win = newwin(height, width, starty, startx);
 	WINDOW *subwin = derwin(win, height - 2, width - 2, 0, 0);
 	
@@ -264,8 +264,10 @@ static void popup_input(char *path, char *s0, char *s1)
 	post_form(form);
 	
 	box(win, 0, 0);
-	mvwaddstr(win, 1, 1, s0);
-	mvwaddstr(win, 2, 1, s1);
+	int x0 = 1 + (width - 2 - (int)strlen(s0)) / 2;
+	int x1 = 1 + (width - 2 - (int)strlen(s1)) / 2;
+	mvwaddstr(win, 1, x0, s0);
+	mvwaddstr(win, 2, x1, s1);
 	
 	set_current_field(form, field[0]);
 	wrefresh(win);
@@ -291,6 +293,7 @@ static void popup_input(char *path, char *s0, char *s1)
 				form_driver(form, REQ_RIGHT_CHAR);
 				break;
 			case 27:
+				path[0] = '\0';
 				goto cleanup;
 				break;
 			default:
@@ -318,15 +321,15 @@ static void popup_input(char *path, char *s0, char *s1)
 static int save_options(struct ui *ui, char *path, char *head, char ls)
 {
 	struct stat st;
-	const char *selected = NULL;
 	ITEM *cur = NULL;
 	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
 	
-	int menu_done = 0, ch = 0;
-	while (!menu_done && (ch = wgetch(ui->fb_win)))
+	bool done = FALSE;
+	int ch = 0;
+	while (!done && (ch = wgetch(ui->fb_win)))
 	{
 		cur = current_item(ui->fb_menu);
-		selected = item_description(cur);
+		ui->fb_selected = item_description(cur);
 	
 		switch(ch)
 		{
@@ -337,31 +340,21 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 				menu_driver(ui->fb_menu, REQ_UP_ITEM);
 				break;
 			case '\n':
-				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, ui->fb_selected);
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
-					snprintf(ui->fb_cur_dir, MAXPATH, "/%s", selected);
+					snprintf(ui->fb_cur_dir, MAXPATH, "/%s", ui->fb_selected);
 				}
-				mvwprintw(ui->fb_win, 1, 1, "save to %s?", ui->fb_cur_dir);
-				if ((ch = wgetch(ui->fb_win)) == '\n')
-				{
-					ui->fb_save = 1;
-					menu_done = 1;
-				}
-				else
-				{
-					mvwhline(ui->fb_win, 1, 1, ' ',  ui->fb_width - 2);
-					wrefresh(ui->fb_win);
-					mvwprintw(ui->fb_win, 1, 1, "canceled save");
-				}
+				ui->fb_save = TRUE;
+				done = TRUE;;
 				break;
 			case 'l': case KEY_RIGHT:
-				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, ui->fb_selected);
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
-					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", selected);
+					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", ui->fb_selected);
 					break;
 				}
 				break;
@@ -373,7 +366,7 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 			case 'm':
 			{
 				char mdir[MAXBUF] = {0};
-				popup_input(mdir, "- - makedir - -", "   directory name?");
+				popup_input(ui, mdir, "- - makedir - -", "input directory name");
 				
 				if (strlen(mdir) > 0 && mdir[0] != '\0')
 				{
@@ -386,34 +379,36 @@ static int save_options(struct ui *ui, char *path, char *head, char ls)
 				break;
 			}
 			case 'q': case 27:
-				menu_done = 1;
+				done = TRUE;
 				break;
 		}
-		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm')
+		if (ch == 'h' || ch == 'l' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm')
 			rebuild_menu(ui, path, ls);
 			
-		box(ui->fb_win, 0, 0);
 		post_menu(ui->fb_menu);
 		doupdate();
 	}
 	return ui->fb_save;
 }
 
-void save_file_name(struct cdata *cdata, char *path)
+void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
 {
 	char fn[MAXBUF];
-	popup_input(fn, "o- - - - filename? - - - -o", "  ");
+	char s[MAXBUF];
+	snprintf(s, MAXBUF, "save to [%s]?", ui->fb_selected);
+	popup_input(ui, fn, s, "input file name");
+	if (strlen(fn) == 0 || fn[0] == '\0')
+		return;
 	
 	char newpath[MAXPATH] = {0};
 	snprintf(newpath, MAXPATH, "%s/%s", path, fn);
 	
 	if (access(newpath, F_OK) == 0)
 	{
-		popup_input(fn, "overwrite?", "-o--(y/n)-o:");
+		popup_input(ui, fn, "overwrite?", "-o--(y/n)-o:");
 		if (strcmp(fn, "y") != 0 && strcmp(fn, "yes") != 0)
 			return;
 	}
-		
 	if (strlen(cdata->city) < 2)
 		strncpy(cdata->city, "0", MAXBUF);
 	if (strlen(cdata->state) < 2)
@@ -494,16 +489,16 @@ void load_chart_data(struct cdata *cdata, char *path)
 void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, char ls)
 {
 	struct stat st;
-	const char *selected = NULL;
 	ITEM *cur = NULL;
 	
 	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
 	
-	int ch = 0, menu_done = 0;
-	while (!menu_done && (ch = wgetch(ui->fb_win)))
+	bool done = FALSE;
+	int ch = 0;
+	while (!done && (ch = wgetch(ui->fb_win)))
 	{
 		cur = current_item(ui->fb_menu);
-		selected = item_description(cur);
+		ui->fb_selected = item_description(cur);
 		
 		switch(ch)
 		{
@@ -517,21 +512,21 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 				if ((int)ui->fb_c == 0)
 					break;
 	
-				int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+				int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, ui->fb_selected);
 				if (n >= MAXPATH)
 					ERR_EXIT("ERR: load_chart_data newpath too long");
 
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
-					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", selected);
+					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", ui->fb_selected);
 					break;
 				}
 				
-				snprintf(cdata->chart_name, MAXBUF, "%s", selected);
+				snprintf(cdata->chart_name, MAXBUF, "%s", ui->fb_selected);
 				load_chart_data(cdata, ui->fb_newpath);
 				
-				menu_done = 1;
+				done = TRUE;
 				break;
 			case 'h': case KEY_LEFT:
 				if (strcmp(path, ui->fb_base_dir) == 0)
@@ -542,11 +537,11 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 			{
 				char del[MAXBUF];
 				char fn[MAXBUF];
-				snprintf(fn, MAXBUF, "delete \"%s\"?", selected);
-				popup_input(del, fn, "!!! type \"DELETE\" !!!");
+				snprintf(fn, MAXBUF, "delete \"%s\"?", ui->fb_selected);
+				popup_input(ui, del, fn, "!!! type \"DELETE\" !!!");
 				if (strcmp(del, "DELETE") == 0)
 				{
-					int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+					int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, ui->fb_selected);
 					if (n >= MAXPATH)
 						ERR_EXIT("ERR: load_chart_data newpath too long");
 					remove(ui->fb_newpath);
@@ -554,7 +549,7 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 				break;
 			}
 			case 'q': case 27:
-				menu_done = 1;
+				done = TRUE;
 				ui->fb_cancel = TRUE;
 				break;
 		}
@@ -572,6 +567,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 	ui->fb_save = 0;
 	ui->fb_c = file_count(path, 1) + 1;
 	
+	ui->fb_selected = ecalloc(1, MAXBUF);
 	ui->name = ecalloc(ui->fb_c, sizeof *ui->name);
 	ui->fb_item = ecalloc(ui->fb_c, sizeof *ui->fb_item);
 	
@@ -587,7 +583,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 		ui->fb_height = FB_HEIGHT + ui->fb_header;
 	
 	ui->fb_sy = (LINES - ui->fb_height) / 2;
-	ui->fb_sx = (COLS - ui->fb_width);
+	ui->fb_sx = (COLS - ui->fb_width) - 2;
 	ui->fb_save = 0;
 	
 	ui->fb_win = newwin(ui->fb_height, ui->fb_width, ui->fb_sy, ui->fb_sx);
@@ -615,7 +611,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 	if (sl == SAVE)
 	{
 		if (save_options(ui, path, head, ls) == 1)
-			save_file_name(cdata, path);
+			save_file_name(ui, cdata, path);
 	}
 	else
 	{
