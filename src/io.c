@@ -548,7 +548,8 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 				back_dir(path, ui->fb_cur_dir);
 				break;
 			case 'd':
-				char del[MAXBUF]
+			{
+				char del[MAXBUF];
 				char fn[MAXBUF];
 				snprintf(fn, MAXBUF, "delete \"%s\"?", selected);
 				popup_string(del, fn, "!!! type \"DELETE\" !!!");
@@ -560,6 +561,7 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 					remove(ui->fb_newpath);
 				}
 				break;
+			}
 			case 'q': case 27:
 				menu_done = 1;
 				ui->fb_cancel = TRUE;
