@@ -548,7 +548,8 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 				back_dir(path, ui->fb_cur_dir);
 				break;
 			case 'd':
-				char del[MAXBUF], fn[MAXBUF];
+				char del[MAXBUF]
+				char fn[MAXBUF];
 				snprintf(fn, MAXBUF, "delete \"%s\"?", selected);
 				popup_string(del, fn, "!!! type \"DELETE\" !!!");
 				if (strcmp(del, "DELETE") == 0)
