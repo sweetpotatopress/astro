@@ -234,7 +234,7 @@ struct ui {
 	char fb_newpath[MAXPATH];
 	char fb_cur_dir[MAXPATH];
 	char *fb_base_dir;
-	const char *fb_selected;
+	char *fb_selected;
 	
 	size_t fb_c;
 	int fb_header;
