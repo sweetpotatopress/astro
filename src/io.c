@@ -249,6 +249,8 @@ static void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 	int height = 7;
 	int width = 30;
 	int starty = ui->fb_height - height;
+	if (starty < 7)
+		starty = (height + 2);
 	int startx = (COLS - width) -2;
 	WINDOW *win = newwin(height, width, starty, startx);
 	WINDOW *subwin = derwin(win, height - 2, width - 2, 0, 0);
@@ -647,22 +649,12 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 	delwin(ui->fb_win);
 }
 
-void save_chart(struct cdata *cdata, struct ui *ui)
+void io_chart(struct cdata *cdata, struct ui *ui, char t, int type)
 {
 	char path[MAXPATH] = {0};
 	path_check(path, "charts");
 	
-	print_fb(cdata, ui, path, "/charts", 's', SAVE);
-	if (ui->fb_cancel == TRUE)
-		ui->fb_cancel = FALSE;
-}
-
-void load_chart(struct cdata *cdata, struct ui *ui)
-{
-	char path[MAXPATH] = {0};
-	path_check(path, "charts");
-	
-	print_fb(cdata, ui, path, "/charts", 'l', LOAD);
+	print_fb(cdata, ui, path, "/charts", t, type);
 	if (ui->fb_cancel == TRUE)
 		ui->fb_cancel = FALSE;
 }
