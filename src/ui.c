@@ -674,6 +674,7 @@ static int bound_check(int sign, int degree)
 
 static void dignity_check(int *zodiac[], double *planet[], int result[PLMAX][CALMAX], struct pxx *pxx)
 {
+	int chart_sect = sect(pxx);
 	int ipl = 0;
 	for (; ipl < PLMAX; ++ipl)
 	{
@@ -685,7 +686,6 @@ static void dignity_check(int *zodiac[], double *planet[], int result[PLMAX][CAL
 		result[ipl][CFALL] = zodiac[sign][FALL];
 		result[ipl][CDETRI] = zodiac[sign][DETRI];
 		
-		int chart_sect = sect(pxx);
 		if (chart_sect == DAY_SECT)
 			result[ipl][CTRIPL] = zodiac[sign][TRIPLD];
 		else
@@ -720,12 +720,18 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 	if (cdata->owf >= TRANSIT)
 		return;
 		
+	int starty = 1, startx = 1, j = 0, div0 = 12, div1 = 16;
+	char buf[MAXBUF];
 	const char *name[17] = { 
 	"su", "mo", "me", "ve",
 	"ma", "ju", "sa", "ur",
 	"ne", "pl", "so", "no",
 	"as", "mc", "ds", "ic",
 	"  "};
+	const char *points[] = {
+	"as", "mc", "ds", "ic",
+	"fortune", "daimon", "necessity",
+	"eros", "courage", "victory", "nemesis"};
 
 	if (ui->lht == TRUE)
 		ui->left_height = SMALL;
@@ -734,15 +740,12 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 		
 	mvwin(ui->left_win, 0, 0);
 	wresize(ui->left_win, ui->left_height, 33);
-	
 	werase(ui->left_win);
 	
-	int starty = 1, startx = 1;
-	int j = 0;
 	if (ui->left_height == SMALL)
 		mvwprintw(ui->left_win, 0, 1, "page %d/2", ui->left_page+1);
-	
-	int p_count = 23;
+
+	const int p_count = 23;
 	for (int i = 0; i < p_count; ++i)
 	{
 		int sign = (int)planet[i][SIGN];
@@ -750,16 +753,14 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 		int deg = (int)planet[i][DEGREE];
 		int minute = (int)planet[i][MIN];
 		
-		if (i < 12) // sun -> north node 
+		if (i < div0) // sun -> north node 
 		{
-			char buff[MAXBUF];
-			
-			snprintf(buff, sizeof(buff),
+			snprintf(buf, sizeof buf,
 			"%-3s %3d.%02d : %6s %02d*%02d`",
 			name[i], full_deg, minute,
 			ui->sym.pl_sym[i], deg, minute);
 			
-			mvwprintw(ui->left_win, starty, startx, "%s ", buff);
+			mvwprintw(ui->left_win, starty, startx, "%s ", buf);
 			
 			if (planet[i][RETRO] > 0)
 				string_color(ui->left_win, starty, startx+12, "r", FIRE);
@@ -770,42 +771,34 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 			else if ((int)planet[i][STATION] == STATION_D)
 				string_color(ui->left_win, starty, startx+12, "sd", EARTH);
 			
-			int color_x = startx + (int)strlen(buff) + 1;
+			int color_x = startx + (int)strlen(buf) + 1;
 			zo_color(ui->left_win, ui, starty, color_x, sign);
 			
 			starty += 1;
 		}
 		
-		else if (i >= 12) // asc -> ic
+		else if (i >= div0) // asc -> ic
 		{
-			if (i == 12 || i == 16)
+			if (i == div0 || i == div1)
 			{
-				mvwprintw(ui->left_win, starty, startx,
-				"------------------------------");
+				mvwprintw(ui->left_win, starty, startx, "------------------------------");
 				starty += 1;
 			}
 			
-			const char *points[] = {
-			"as", "mc", "ds", "ic",
-			"fortune", "daimon", "necessity", "eros", "courage", "victory", "nemesis"};
-			
-			char point_buff[MAXBUF];
-			
-			snprintf(point_buff, sizeof(point_buff),
+			snprintf(buf, sizeof buf,
 			"%-10s %3d.%02d : %02d*%02d`",
 			points[j], full_deg, minute, deg, minute);
 			
-			mvwprintw(ui->left_win, starty, startx, "%s", point_buff);
+			mvwprintw(ui->left_win, starty, startx, "%s", buf);
 			
-			int color_x = startx + (int)strlen(point_buff) + 1;
+			int color_x = startx + (int)strlen(buf) + 1;
 			zo_color(ui->left_win, ui, starty, color_x, sign);
 	
 			starty += 1;
 			j++;
 		}
 	}
-	mvwprintw(ui->left_win, starty, startx,
-	"------------------------------");
+	mvwprintw(ui->left_win, starty, startx, "------------------------------");
 	++starty;
 	
 	if (ui->left_height == SMALL && ui->left_page == 0)
@@ -820,26 +813,20 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 			
 	mvwprintw(ui->left_win, starty, startx, "pl:rul:exa:tri:bou:dec:det:fal:");
 	++starty;
-	mvwprintw(ui->left_win, starty, startx,
-	"--:---:---:---:---:---:---:-xx");
+	mvwprintw(ui->left_win, starty, startx, "--:---:---:---:---:---:---:-xx");
 	++starty;
 	
-	int ipl = 0;
-	while (ipl < PLMAX)
-	{
-		int result[PLMAX][CALMAX] = {0};
-		dignity_check(zodiac, planet, result, pxx);
+	int result[PLMAX][CALMAX] = {0};
+	dignity_check(zodiac, planet, result, pxx);
+	int dig[] = { CRULER, CEXALT, CTRIPL, CBOUND, CDECAN, CDETRI, CFALL };
 	
-		int dig[] = { CRULER, CEXALT, CTRIPL,
-		CBOUND, CDECAN, CDETRI, CFALL };
-		
-		if (ipl == 12)
+	for (int ipl = 0; ipl < PLMAX; ++ipl)
+	{
+		if (ipl == div0)
 		{
-			mvwprintw(ui->left_win, starty, startx,
-			"--:---:---:---:---:---:---:---");
+			mvwprintw(ui->left_win, starty, startx, "--:---:---:---:---:---:---:---");
 			++starty;
 		}
-		
 		mvwprintw(ui->left_win, starty, startx, "%-2s:", 
 		name[ipl]);
 		startx += 4;
@@ -877,10 +864,8 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 		}
 		startx = 1;
 		++starty;
-		++ipl;
 	}
-	mvwprintw(ui->left_win, starty, startx,
-	"------------------------------");
+	mvwprintw(ui->left_win, starty, startx, "------------------------------");
 	
 	++starty;
 	mvwprintw(ui->left_win, starty, startx, 
