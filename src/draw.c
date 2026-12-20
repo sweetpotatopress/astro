@@ -292,7 +292,7 @@ static void draw_zo_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int r
 		int x = ui->cx - (int)(radius * cos(rad));
 		int y = ui->cy + (int)(radius * sin(rad) * 0.5);
 		
-		double longitude = fmod(deg + cdata->cusp[0], 360.0);
+		double longitude = deg + cdata->cusp[0];
 		norm360(&longitude);
 			
 		int sign = (int)(longitude / 30);
