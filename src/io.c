@@ -219,10 +219,8 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 		free(ui->name[i].desc);
 	}
 	werase(ui->fb_win);
-	wrefresh(ui->fb_win);
-	delwin(ui->fb_subwin);
-	delwin(ui->fb_win);
-		
+	wnoutrefresh(ui->fb_win);
+	
 	ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
 			
 	ui->fb_height = (int)ui->fb_c + ui->fb_header;
@@ -231,11 +229,10 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 			
 	ui->fb_sy = (LINES - ui->fb_height) / 2;
 	
-	ui->fb_win = newwin(ui->fb_height, ui->fb_width, ui->fb_sy, ui->fb_sx);
-	ui->fb_subwin = derwin(ui->fb_win, ui->fb_height - ui->fb_header, ui->fb_width - 2, 3, 1);
+	mvwin(ui->fb_win, ui->fb_sy, ui->fb_sx);
+	wresize(ui->fb_win, ui->fb_height, ui->fb_width);
+	wresize(ui->fb_subwin, ui->fb_height - ui->fb_header, ui->fb_width - 2);
 	
-	set_menu_win(ui->fb_menu, ui->fb_win);
-	set_menu_sub(ui->fb_menu, ui->fb_subwin);
 	set_menu_items(ui->fb_menu, ui->fb_item);
 	box(ui->fb_win, 0, 0);
 	
