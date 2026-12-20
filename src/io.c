@@ -208,7 +208,7 @@ void back_dir(char *filepath, char *cur_dir)
 	snprintf(cur_dir, MAXPATH, " %s", name);
 }
 
-static void rebuild_menu(struct ui *ui, char *path, char ls)
+static void rebuild_menu(struct ui *ui, char *path, char *ls)
 {
 	unpost_menu(ui->fb_menu);
 	set_menu_items(ui->fb_menu, NULL);
@@ -237,7 +237,7 @@ static void rebuild_menu(struct ui *ui, char *path, char ls)
 	box(ui->fb_win, 0, 0);
 	
 	mvwprintw(ui->fb_win, 1, 1, "%s", ui->fb_cur_dir);
-	mvwprintw(ui->fb_win, 1, ui->fb_width - 4, "{%c}", ls);
+	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
 	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
 }
 
@@ -245,9 +245,9 @@ static void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 {
 	int height = 7;
 	int width = 30;
-	int starty = ui->fb_height - height;
+	int starty = ui->fb_height - height - 2;
 	if (starty < 7)
-		starty = (height + ui->fb_height);
+		starty = (2 + height + ui->fb_height);
 	int startx = (COLS - width) -2;
 	WINDOW *win = newwin(height, width, starty, startx);
 	WINDOW *subwin = derwin(win, height - 2, width - 2, 0, 0);
@@ -321,7 +321,7 @@ static void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 	delwin(win);
 }
 
-static int save_options(struct ui *ui, char *path, char *head, char ls)
+static int save_options(struct ui *ui, char *path, char *head, char *ls)
 {
 	struct stat st;
 	ITEM *cur = NULL;
@@ -401,8 +401,8 @@ void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
 {
 	char fn[MAXBUF];
 	char s[MAXBUF];
-	snprintf(s, MAXBUF, "save to [%s]?", ui->fb_selected);
-	popup_input(ui, fn, s, "input file name");
+	snprintf(s, MAXBUF, "?- -save to [%s]- -?", ui->fb_selected);
+	popup_input(ui, fn, s, "o- - input name - -o");
 	free(ui->fb_selected);
 	if (strlen(fn) == 0 || fn[0] == '\0')
 		return;
@@ -493,7 +493,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 	fclose(fp);
 }
 
-void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, char ls)
+void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, char *ls)
 {
 	struct stat st;
 	ITEM *cur = NULL;
@@ -570,7 +570,7 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 	}
 }
 
-void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char ls, bool sl)
+void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char *ls, bool sl)
 {
 	ui->fb_save = 0;
 	ui->fb_c = file_count(path, 1) + 1;
@@ -609,7 +609,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 	set_menu_sub(ui->fb_menu, ui->fb_subwin);
 	
 	mvwprintw(ui->fb_win, 1, 1, " %s", head);
-	mvwprintw(ui->fb_win, 1, ui->fb_width - 4, "{%c}", ls);
+	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
 	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
 
 	post_menu(ui->fb_menu);
@@ -644,12 +644,12 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char l
 	delwin(ui->fb_win);
 }
 
-void io_chart(struct cdata *cdata, struct ui *ui, char t, int type)
+void io_chart(struct cdata *cdata, struct ui *ui, char *ls, bool sl)
 {
 	char path[MAXPATH] = {0};
 	path_check(path, "charts");
 	
-	print_fb(cdata, ui, path, "/charts", t, type);
+	print_fb(cdata, ui, path, "/charts", ls, sl);
 	if (ui->fb_cancel == TRUE)
 		ui->fb_cancel = FALSE;
 }

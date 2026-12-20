@@ -266,9 +266,9 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 // io.c
 void path_check(char *path, const char *s);
-void io_chart(struct cdata *cdata, struct ui *ui, char t, int type);
+void io_chart(struct cdata *cdata, struct ui *ui, char *ls, bool sl);
 void load_chart_data(struct cdata *cdata, char *path);
-void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char ls, bool sl);
+void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char *ls, bool sl);
 void datadir_check(void);
 size_t file_count(const char *path, const int r);
 void back_dir(char *filepath, char *cur_dir);

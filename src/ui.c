@@ -196,11 +196,11 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			break;
 		case 'w':
 			cdata[ui->cc]->df = TRUE;
-			io_chart(cdata[ui->cc], ui, 's', SAVE);
+			io_chart(cdata[ui->cc], ui, "save", SAVE);
 			break;
 		case 'e':
 			cdata[ui->cc]->df = TRUE;
-			io_chart(cdata[ui->cc], ui, 'l', LOAD);
+			io_chart(cdata[ui->cc], ui, "load", LOAD);
 			ecst_init(planet, cdata[ui->cc]->se);
 			break;
 		case 's':
