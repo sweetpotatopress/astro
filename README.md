@@ -1,4 +1,4 @@
-<sub>further documentation and news</sub>  
+<sub>documentation and donations</sub>  
 <sub>--o https://sweetpotato.press --o</sub>  
 <sub>~:o irc.libera.chat #astro</sub>
 --- --- --- --- --- --- ---   
