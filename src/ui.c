@@ -481,7 +481,7 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		
 		int chart = (tmp >= TRANSIT) ? OUTERWHEEL : ui->cc;
 		
-		cdata[chart]->t_cusp = cdata[ui->cc]->cusp[0];
+		cdata[chart]->t_cusp = cdata[ui->cc]->anchor;
 		cdata[chart]->owf = tmp;
 		
 		if (tmp == SYNASTRY)
