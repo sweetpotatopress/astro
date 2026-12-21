@@ -336,13 +336,13 @@ static void draw_house(WINDOW *win, struct cdata *cdata, struct ui *ui, chtype c
 			int x = half_x + (dx * j) / distance;
 			int y = half_y + (dy * j) / distance;
 			mvwaddch(win, y, x, ch);
-			if (j == 4)
+			if (j == 2)
 			{
 				hd[i]->sign = (int)cdata->cusp[i] / 30;
 				hd[i]->deg = (int)cdata->cusp[i] % 30;
 				hd[i]->min = (int)((cdata->cusp[i] - (int)cdata->cusp[i]) * 60);
 				hd[i]->y = y;
-				hd[i]->x = x;
+				hd[i]->x = x-2;
 			}
 		}
 	}

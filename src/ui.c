@@ -382,7 +382,7 @@ void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao)
 	ui->zr = ui->radius + 3;
 	
 	ui->pr = ((full_radius - 10) + po) - ro;
-	ui->ar = ((ui->radius / 2) + 6) + ao;
+	ui->ar = ((ui->radius / 2) + 7) + ao;
 }
 
 void set_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch)
