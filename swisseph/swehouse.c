@@ -352,9 +352,9 @@ int CALL_CONV swe_houses_ex2(double tjd_ut,
   int retc_makr = 0;
   int ito;
   if (toupper(hsys) == 'G')
-    ito = 36;
+    ito = H36;
   else
-    ito = 12;
+    ito = H12;
   if ((iflag & SEFLG_SIDEREAL) && !swed.ayana_is_set)
     swe_set_sid_mode(SE_SIDM_FAGAN_BRADLEY, 0, 0);
   eps_mean = swi_epsiln(tjde, 0) * RADTODEG;
@@ -402,7 +402,7 @@ int CALL_CONV swe_houses_ex2(double tjd_ut,
      * returned interpolated speeds nobody could rely on; now that every system
      * returns a real derivative, callers will use it. */
     if (cusp_speed != NULL)
-      for (i = 1; i <= ito; i++)
+      for (i = H1; i <= ito; i++)
         cusp_speed[i] *= DEGTORAD;
     if (ascmc_speed != NULL)
       for (i = 0; i < SE_NASCMC; i++)
@@ -484,7 +484,7 @@ static int sidereal_houses_ecl_t0(double tjde,
   }
   if (hsys == 'N') { /* 1 = 0° Aries */
     for (i = H1; i <= ito; i++) {
-      cusp[i] = (i - 1) * 30;
+      cusp[i] = i * 30;
     }
   }
   if (cusp_speed != NULL || ascmc_speed != NULL)
@@ -635,8 +635,8 @@ static int sidereal_houses_ssypl(double tjde,
     ascmc[i] = swe_degnorm(ascmc[i] - dvpxe - sip->ayan_t0 - x00);
   }
   if (hsys == 'N') { /* 1 = 0° Aries */
-    for (i = 1; i <= ito; i++) {
-      cusp[i] = (i - 1) * 30;
+    for (i = H1; i <= ito; i++) {
+      cusp[i] = i * 30;
     }
   }
   if (cusp_speed != NULL || ascmc_speed != NULL)
