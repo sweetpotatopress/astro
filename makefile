@@ -1,7 +1,5 @@
 VERSION = 0.78.7
-
 CC	= cc
-
 PREFIX = /usr/local
 BINDIR = $(PREFIX)/bin
 DATADIR = $(PREFIX)/share/astro
@@ -15,9 +13,11 @@ SRC		=	src/anim.c src/astro.c src/chronos.c src/conf.c src/draw.c \
 			src/indat.c src/init.c src/io.c src/search.c src/ui.c \
 			src/zr.c src/diary.c src/find.c
 
-SWE_SRC = 	swisseph/swedate.c swisseph/swehouse.c swisseph/swejpl.c \
-			swisseph/swemmoon.c swisseph/swemplan.c swisseph/sweph.c \
-			swisseph/swephlib.c swisseph/swecl.c swisseph/swehel.c
+SWE_SRC = 	swisseph/swedate.c swisseph/swehouse.c swisseph/swejpl.c swisseph/swemmoon.c \
+			swisseph/swemplan.c swisseph/sweph.c swisseph/swephlib.c swisseph/swecl.c \
+			swisseph/swehel.c swisseph/swecross.c swisseph/swefixstar.c swisseph/swesid.c \
+			swisseph/swefile.c swisseph/sweapp.c swisseph/sefstars_dat.c swisseph/seorbel_dat.c \
+			swisseph/sepl_12.c swisseph/sepl_18.c
 			
 SWE_OBJ	=	${SWE_SRC:.c=.o}
 SWE_D	=	${SWE_SRC:.c=.d}
