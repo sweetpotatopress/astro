@@ -468,7 +468,7 @@ static void dir_date(struct cdata *cdata, char *cp, char buf[3][8])
 	estrtol(buf[2]+1, 1970), estrtol(buf[1]+1, 1), estrtol(buf[0]+1, 1), file_extension);
 }
 
-static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct **ct, int *c, int *cm, int *y, int sign)
+static bool next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct **ct, int *c, int *cm, int *y, int sign)
 {
 	char cp[MAXPATH];
 	memcpy(cp, path, MAXPATH);
@@ -538,9 +538,10 @@ static int next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct *
 	return FALSE;
 }
 
-static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct **ct, int *c, int *cm, int *y, int dif, int sign)
+static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct **ct, int *c, int *cm, int *y, int sign)
 {
 	bool f = FALSE;
+	int dif;
 	*c += sign;
 	if (*c > *cm)
 	{
@@ -553,21 +554,36 @@ static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct
 		f = next_page(cdata, ui, path, ct, c, cm, y, sign);
 	}
 	
-	if (sign > 0 && f == FALSE)
+	if (sign > 0)
 	{
+		dif = LINES * 3/4;
 		*y = ct[*c]->y;
 		while(*y+dif > ui->bl)
 			down_pad(ui);
 	}
-	else if (sign < 0 && f == FALSE)
+	else if (sign < 0)
 	{
+		dif = LINES / 4;
+		if (f == TRUE)
+			dif = LINES * 3/4;
 		*y = ct[*c]->y;	
 		int tmp = *y;
-		tmp -= dif;
+		if (f == TRUE)
+			tmp += dif;
+		else
+			tmp -= dif;
 		if (tmp < 0)
 			tmp = 0;
-		while(tmp < ui->tl)
-			up_pad(ui);
+		if (f == TRUE)
+		{
+			while(*y+dif > ui->bl)
+				down_pad(ui);
+		}
+		else
+		{
+			while(tmp < ui->tl)
+				up_pad(ui);
+		}
 	}
 	cdata->hour = ct[*c]->hour;
 	cdata->min = ct[*c]->min;
@@ -605,7 +621,6 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	dir_date(cdata[ui->cc], cp, buf);
 
 	int cm = diary_to_pad(ui, ct, path);	
-	int dif = LINES / 2;
 	
 	int c = 0;
 	int y = ct[0]->y;
@@ -634,11 +649,11 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 				y-= ui->inc;
 				break;
 			case 'l':
-				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, dif, 1);
+				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, 1);
 				wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 				break;
 			case 'h':
-				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, dif, -1);
+				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, -1);
 				wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 				break;
 			case KEY_DOWN: case 'j':
