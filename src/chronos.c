@@ -523,8 +523,8 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 
 void pl_dayhour(WINDOW *win, struct cdata *cdata, int y, int x)
 {
-	const char *pl[7] = { "sa", "ju", "ma", "su", "ve", "me", "mo" };
-	const int weekday_ruler[7] = { 3, 6, 2, 5, 1, 4, 0 };
+	const char *pl[8] = { "sa", "ju", "ma", "su", "ve", "me", "mo", "er" };
+	const int weekday_ruler[8] = { 3, 6, 2, 5, 1, 4, 0, 7 };
 	
 	if (fabs(cdata->last_jd_ut - cdata->jd_ut) > (1 / 1440.0))
 	{
@@ -544,6 +544,8 @@ void pl_dayhour(WINDOW *win, struct cdata *cdata, int y, int x)
 		
 		// calculate UTC weekday at midnight
 		int sunrise_weekday = (int)(sunrise + 1.5) % 7;
+		if (sunrise_weekday > 6 || sunrise_weekday < 0)
+			sunrise_weekday = 7;
 		cdata->plday_idx = weekday_ruler[sunrise_weekday];
 		
 		int hour_idx;
@@ -569,6 +571,8 @@ void pl_dayhour(WINDOW *win, struct cdata *cdata, int y, int x)
 		}
 		
 		cdata->plhour_idx = (cdata->plday_idx + hour_idx) % 7;
+		if (cdata->plhour_idx > 6 || cdata->plhour_idx < 0)
+			cdata->plhour_idx = 7;
 		cdata->plhour_last = (now - interval_start) * 24.0 * 60.0;
 		cdata->plhour_next = (interval_end - now) * 24.0 * 60.0;
 	}
