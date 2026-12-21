@@ -434,6 +434,7 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 			
 		if (sscanf(buf, "%2d:%2d:%2d%2s", &hour, &min, &sec, ampm) == 4) 
 		{
+			string_color(ui->pad, ly, 0, buf, WATER);
 		    if (strcmp(ampm, "PM") == 0 && hour < 12)
 		        hour += 12;
 		    else if (strcmp(ampm, "AM") == 0 && hour == 12)
