@@ -87,8 +87,8 @@ q			exit astro
 astro  
 <sub>AGPLv3</sub>
  
-swiss ephemeris  
-<sub>https://github.com/aloistr/swisseph</sub>
+swiss ephemeris 3
+<sub>https://github.com/aloistr/swisseph3</sub>
  
 geonames - (city-db)  
 <sub>CC BY 4.0</sub>
