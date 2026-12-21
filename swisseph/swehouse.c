@@ -2039,7 +2039,7 @@ porphyry:
     double a = th;
     for (i = H1; i <= H12; i++) {
       j = i + H10;
-      if (j > H12) j -= H12;
+      if (j > H12) j -= 12;
       a = swe_degnorm(a + 30);
 	  if (fabs(a - 90) > VERY_SMALL
         && fabs(a - 270) > VERY_SMALL) {
@@ -2087,7 +2087,7 @@ porphyry:
     double x[3];
     for (i = H1; i <= H12; i++) {
       j = i + H10;
-      if (j > H12) j -= H12;
+      if (j > H12) j -= 12;
       a = swe_degnorm(a + 30);
       x[0] = a;
       x[1] = 0;
