@@ -20,8 +20,8 @@
 
 #define MAXBUF 256
 #define MAXPATH 1024
-#define MIN_YEAR -14098
-#define MAX_YEAR 14098
+#define MIN_YEAR -12998 - 1900
+#define MAX_YEAR 16798 - 1900
 
 #define ERR_EXIT(str) do { \
 		endwin(); \
