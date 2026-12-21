@@ -201,7 +201,7 @@ struct ui {
 	int pr; // planet radius
 	int ar; // angle radius
 	int sign_elem[12];
-	int hsys[11];
+	int hsys[HNAME_MAX];
 	int outer[ONAME_MAX];
 	int timelord[TLNAME_MAX];
 	struct ui_sym sym;

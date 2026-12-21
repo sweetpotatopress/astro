@@ -177,8 +177,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH || cdata->owf == ANTISCIA || cdata->owf == CANTISCIA)
 			radius = ui->pr;
 			
-		int anchor = pxx->dasc[LONG];
-		
+		double anchor = pxx->dasc[LONG];
 		if (cdata->hsys == 'W')
 			anchor = floor(cdata->sign_cusp[0] / 30.0) * 30;
 		if (cdata->hsys == 'N' || cdata->owf > SYNASTRY)
@@ -235,7 +234,7 @@ static void zo_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui 
 	{
 		int sign = ((i + asc_sign) % 12);
 
-		double rad = (cdata->sign_cusp[i] + 15 - cdata->cusp[0]) * M_PI / 180.0;
+		double rad = (cdata->sign_cusp[i] + 15 - cdata->anchor) * M_PI / 180.0;
 		
 		int x = ui->cx - (int)(ui->zr * cos(rad));
 		int y = ui->cy + (int)(ui->zr * sin(rad) * 0.5);
@@ -253,7 +252,7 @@ static void draw_zo_line(WINDOW *win, struct cdata * cdata, struct ui *ui, chtyp
 {
 	for (int i = ARI; i < ZMAX; ++i)
 	{
-		double rad = (cdata->sign_cusp[i] - cdata->cusp[0]) * M_PI / 180.0;
+		double rad = (cdata->sign_cusp[i] - cdata->anchor) * M_PI / 180.0;
 		
 		int edge_x = ui->cx - (int)(ui->or * cos(rad));
 		int edge_y = ui->cy + (int)(ui->or * sin(rad) * 0.5);
@@ -292,7 +291,7 @@ static void draw_zo_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int r
 		int x = ui->cx - (int)(radius * cos(rad));
 		int y = ui->cy + (int)(radius * sin(rad) * 0.5);
 		
-		double longitude = deg + cdata->cusp[0];
+		double longitude = deg + cdata->anchor;
 		norm360(&longitude);
 			
 		int sign = (int)(longitude / 30);
@@ -317,7 +316,7 @@ static void draw_house(WINDOW *win, struct cdata *cdata, struct ui *ui, chtype c
 {
 	for (int i = ARI; i < ZMAX; ++i)
 	{
-		double rad = (cdata->cusp[i] - cdata->cusp[0]) * M_PI / 180.0;
+		double rad = (cdata->cusp[i] - cdata->anchor) * M_PI / 180.0;
 		
 		int edge_x = ui->cx - (int)(ui->hr * cos(rad));
 		int edge_y = ui->cy + (int)(ui->hr * sin(rad) * 0.5);
@@ -349,11 +348,17 @@ static void draw_house(WINDOW *win, struct cdata *cdata, struct ui *ui, chtype c
 	}
 }	
 
-static void draw_hd(WINDOW *win, struct ui *ui, struct house_deg **hd)
+static void draw_hd(WINDOW *win, struct cdata *cdata, struct ui *ui, struct house_deg **hd)
 {
 	for (int i = ARI; i < ZMAX; ++i)
 	{
-		if (i != 0 && i != 3 && i != 6 && i != 9)
+		if (cdata->hsys == 'M')
+		{
+			wattron(win, COLOR_PAIR(ui->sign_elem[hd[i]->sign]));
+			mvwprintw(win, hd[i]->y, hd[i]->x, "%d*%02d", hd[i]->deg, hd[i]->min);
+			wattroff(win, COLOR_PAIR(ui->sign_elem[hd[i]->sign]));
+		}
+		else if (i != 0 && i != 3 && i != 6 && i != 9)
 		{
 			wattron(win, COLOR_PAIR(ui->sign_elem[hd[i]->sign]));
 			mvwprintw(win, hd[i]->y, hd[i]->x, "%d*%02d", hd[i]->deg, hd[i]->min);
@@ -481,7 +486,7 @@ void draw_chart(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 {
 	curs_set(0);
 	werase(win);
-	
+
 	draw_zo_color(win, cdata, ui, ui->or, '`');
 	draw_zo_color(win, cdata, ui, ui->radius, '`');
 	draw_circle(win, ui, ui->ir, '`');
@@ -501,7 +506,7 @@ void draw_chart(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		draw_aspect(win, planet);
 	
 	if (cdata->hsys != 'W' && cdata->hsys != 'N')
-		draw_hd(win, ui, hd);
+		draw_hd(win, cdata, ui, hd);
 	
 	// status bar
 	const int bar_end = 20;

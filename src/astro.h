@@ -188,6 +188,7 @@ struct cdata {
 	double cusp[12];
 	double sign_cusp[12];
 	double t_cusp; // transit cusp
+	double anchor;
 	double le[EMAX]; // lunar eclipse
 	double se[EMAX]; // solar eclipse
 };

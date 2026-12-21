@@ -71,7 +71,7 @@ void ui_init(struct ui *ui)
 		.hname = {
 		"whole", "equal", "porphyry", "placidus",
 		"campanus", "koch", "regiomontanus", "alcabitus",
-		"carter", "polich", "aries" },
+		"morinus", "carter", "polich", "aries" },
 		
 		.oname = {
 		"single", "transits", "synastry", "fixed stars", "dodekatemoria", "antiscia", "contra-antiscia" },
@@ -86,10 +86,10 @@ void ui_init(struct ui *ui)
 	FIRE, EARTH, AIR, WATER };
 	memcpy(ui->sign_elem, se, sizeof se);
 	
-	int hsys[11] = {
+	int hsys[HNAME_MAX] = {
 	'W', 'A', 'O', 'P',
 	'C', 'K', 'R', 'B',
-	'F', 'T', 'N' };
+	'M', 'F', 'T', 'N' };
 	memcpy(ui->hsys, hsys, sizeof hsys);
 	
 	int outer[ONAME_MAX] = {

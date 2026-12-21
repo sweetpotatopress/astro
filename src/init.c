@@ -226,6 +226,10 @@ static void cusp_init(struct cdata *cdata, struct pxx *pxx)
 	
 	pxx->dic[LONG] = (ascmc[1] + 180);
 	norm360(&pxx->dic[LONG]);
+	
+	cdata->anchor = cdata->cusp[0];
+	if (cdata->hsys == 'M')
+		cdata->anchor = pxx->dasc[LONG];
 }
 
 void twelfth_part(double **planet)
