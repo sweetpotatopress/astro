@@ -260,8 +260,8 @@ static void fixedstar_menu(struct ui *ui, double **planet, char *buffer)
 	int y = (LINES - win_h) - CWINY;
 	int x = (COLS - win_w * 2);
 	
-	char *lhead = "active";
-	char *rhead = "inactive";
+	char *lhead = "enabled";
+	char *rhead = "disabled";
 	
 	for (int i = 0; i < PLLIM; ++i)
 		buffer[i] = '1';
