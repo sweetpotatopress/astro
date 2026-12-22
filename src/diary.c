@@ -365,6 +365,13 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					minus_len(len, y, 1);
 					break;
 				case 27:
+					wtimeout(ui->pad, 30);
+					int next = wgetch(ui->pad);
+					wtimeout(ui->pad, -1);
+					if (next > 31 && next < 127)
+						break;
+					else
+						ungetch(next);
 					done = TRUE;
 					break;
 			}
