@@ -274,6 +274,7 @@ void datadir_check(void);
 size_t file_count(const char *path, const int r);
 void back_dir(char *filepath, char *cur_dir);
 void popup_input(struct ui *ui, char *path, char *s0, char *s1);
+void ftrim(FIELD *field, char *buf);
 // draw.c
 void zo_color(WINDOW *win, struct ui *ui, int y, int x, int sign);
 void degree_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int y, int x, int count, double *planet[]);
@@ -313,7 +314,6 @@ void set_timezone(char *timezone);
 void set_localtime(struct cdata *cdata);
 int time_format(int th);
 void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x);
-void ftrim(FIELD *field, char *buf);
 // ui.c
 void ui_init(struct ui *ui);
 int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);

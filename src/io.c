@@ -146,6 +146,20 @@ size_t file_count(const char *path, const int r)
 	return count;
 }
 
+void ftrim(FIELD *field, char *buf)
+{
+	int len = 0;
+	field_info(field, NULL, &len, NULL, NULL, NULL, NULL);
+	if (len <= 0)
+	{
+		buf[0] = '\0';
+		return;
+	}
+	while(len > 0 && buf[len - 1] == ' ')
+		--len;
+	buf[len] = '\0';
+}
+
 static int compare_name(const void *a, const void *b)
 {
 	const struct fb *ca = a;

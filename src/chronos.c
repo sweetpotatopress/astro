@@ -581,20 +581,6 @@ void pl_dayhour(WINDOW *win, struct cdata *cdata, int y, int x)
 	pl[cdata->plday_idx], pl[cdata->plhour_idx], cdata->plhour_last, cdata->plhour_next);
 }
 	
-void ftrim(FIELD *field, char *buf)
-{
-	int len = 0;
-	field_info(field, NULL, &len, NULL, NULL, NULL, NULL);
-	if (len <= 0)
-	{
-		buf[0] = '\0';
-		return;
-	}
-	while(len > 0 && buf[len - 1] == ' ')
-		--len;
-	buf[len] = '\0';
-}
-
 void solar_return(struct cdata *cdata, struct pxx *pxx, struct ui *ui)
 {
 	double base_degree = pxx->dsun[LONG];
@@ -608,5 +594,3 @@ void solar_return(struct cdata *cdata, struct pxx *pxx, struct ui *ui)
 		calc_return(cdata, base_degree);
 	}
 }
-
-
