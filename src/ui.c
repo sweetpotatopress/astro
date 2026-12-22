@@ -205,7 +205,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			break;
 		case 's':
 			ecst_init(planet, cdata[ui->cc]->se);
-			solar_return(cdata[ui->cc], pxx[ui->cc]);
+			solar_return(cdata[ui->cc], pxx[ui->cc], ui);
 			break;
 		case 'c':
 			if ((config_menu(cdata[ui->cc], ui, planet)) == 0)

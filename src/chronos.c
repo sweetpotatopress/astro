@@ -595,96 +595,18 @@ void ftrim(FIELD *field, char *buf)
 	buf[len] = '\0';
 }
 
-void solar_return(struct cdata *cdata, struct pxx *pxx)
+void solar_return(struct cdata *cdata, struct pxx *pxx, struct ui *ui)
 {
 	double base_degree = pxx->dsun[LONG];
-	
-	int height = 5;
-	int width = 30;
-	
-	int starty = (LINES- height) / 2;
-	int startx = (COLS - width) / 2;
-	
-	WINDOW *sr_win = newwin(height, width, starty, startx);
-	WINDOW *sr_subwin = derwin(sr_win, height - 2, width - 2, 0, 0);
-	
-	wbkgdset(sr_win, COLOR_PAIR(M_COLOR));
-	
-	keypad(sr_win, TRUE);	
-	
-	FIELD *sr_field[2];
-	sr_field[0] = new_field(1, 25, 2, 2, 0, 0);
-	set_field_back(sr_field[0], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(sr_field[0], O_STATIC);
-	field_opts_off(sr_field[0], O_AUTOSKIP);
-	set_field_type(sr_field[0], TYPE_INTEGER, 0, -12998, 16799);
-	
-	sr_field[1] = NULL;
-	
-	FORM *sr_form = new_form(sr_field);
-	set_form_win(sr_form, sr_win);
-	set_form_sub(sr_form, sr_subwin);
-	
-	post_form(sr_form);
-	box(sr_win, 0, 0);
-	mvwaddstr(sr_win, 1, 1, "-o--year?-o");
-	
-	set_current_field(sr_form, sr_field[0]);
-	wrefresh(sr_win);
-	pos_form_cursor(sr_form);
-	
-	int done = 0, ch = 0, c = 0;
-	while(!done && (ch = wgetch(sr_win)))
+	char input[MAXBUF] = {0};
+	popup_input(ui, input, "- - solar return - -", "o- - year? - -o");
+	if (input[0] != '\0')
 	{
-		switch (ch)
-		{
-			case '\n':
-				form_driver(sr_form, REQ_VALIDATION);
-				done = 1;
-				break;
-			case KEY_BACKSPACE:
-				form_driver(sr_form, REQ_DEL_PREV);
-				break;
-			case KEY_LEFT:
-				form_driver(sr_form, REQ_LEFT_CHAR);
-				break;
-			case KEY_RIGHT:
-				form_driver(sr_form, REQ_RIGHT_CHAR);
-				break;
-			case 27:
-				c = 1;
-				done = 1;
-				break;
-			default:
-				form_driver(sr_form, ch);
-				break;
-		}
-		wrefresh(sr_win);
+		cdata->year = estrtol(input, 1970);
+		if (cdata->year > MAX_YEAR || cdata->year < MIN_YEAR)
+			cdata->year= 1970;
+		calc_return(cdata, base_degree);
 	}
-	
-	if (!c)
-	{
-		char *sr_year = field_buffer(sr_field[0], 0);
-		
-		ftrim(sr_field[0], sr_year);
-		
-		cdata->year = estrtol(sr_year, 1970);
-	}
-
-	werase(sr_subwin);
-	wrefresh(sr_subwin);
-	werase(sr_win);
-	wrefresh(sr_win);
-	delwin(sr_subwin);
-	delwin(sr_win);
-				
-	unpost_form(sr_form);
-	set_form_fields(sr_form, NULL);
-	for (int i = 0; i < 2; ++i)
-		free_field(sr_field[i]);
-	free_form(sr_form);
-	
-	calc_return(cdata, base_degree);
 }
 
 

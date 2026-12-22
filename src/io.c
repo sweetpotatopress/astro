@@ -241,7 +241,7 @@ static void rebuild_menu(struct ui *ui, char *path, char *ls)
 	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
 }
 
-static void popup_input(struct ui *ui, char *path, char *s0, char *s1)
+void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 {
 	int height = 7;
 	int width = 30;

@@ -273,6 +273,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char *
 void datadir_check(void);
 size_t file_count(const char *path, const int r);
 void back_dir(char *filepath, char *cur_dir);
+void popup_input(struct ui *ui, char *path, char *s0, char *s1);
 // draw.c
 void zo_color(WINDOW *win, struct ui *ui, int y, int x, int sign);
 void degree_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int y, int x, int count, double *planet[]);
@@ -303,7 +304,7 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 void pl_dayhour(WINDOW *win, struct cdata *cdata, int y, int x);
 void eclipse(double jd_ut, double *luna_eclipse, double *sol_eclipse);
 void retro_station(double jd_ut, double *planet[]);
-void solar_return(struct cdata *cdata, struct pxx *pxx);
+void solar_return(struct cdata *cdata, struct pxx *pxx, struct ui *ui);
 void calculate_utc(struct cdata *cdata);
 void chart_timeset(struct cdata *cdata, int *day_offset);
 void lots(struct pxx *pxx);
