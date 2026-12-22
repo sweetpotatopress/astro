@@ -257,6 +257,7 @@ static void rebuild_menu(struct ui *ui, char *path, char *ls)
 
 void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 {
+	curs_set(1);
 	int height = 7;
 	int width = 30;
 	int starty = ui->fb_height - height - 2;
@@ -333,6 +334,7 @@ void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 	free_form(form);
 	delwin(subwin);
 	delwin(win);
+	curs_set(0);
 }
 
 static int save_options(struct ui *ui, char *path, char *head, char *ls)
