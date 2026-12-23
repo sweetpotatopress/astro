@@ -302,7 +302,8 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 				up = TRUE;
 				break;
 			case 'q': case 27:
-				done = 1;
+				if (ch == 'q' || esc_case(win) == TRUE)
+					done = TRUE;
 				break;
 		}	
 		flushinp();
@@ -460,8 +461,11 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 				form_driver(form, REQ_DEL_PREV);
 				break;
 			case 27:
-				c = 1;
-				done = 1;
+				if (esc_case(win) == TRUE)
+				{
+					c = TRUE;
+					done = TRUE;
+				}
 				break;
 			default:
 				form_driver(form, ch);

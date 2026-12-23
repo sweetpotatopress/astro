@@ -316,6 +316,7 @@ int time_format(int th);
 void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x);
 // ui.c
 void ui_init(struct ui *ui);
+bool esc_case(WINDOW *win);
 int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 void timelord_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 void init_pad(struct ui *ui);

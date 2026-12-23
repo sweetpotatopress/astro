@@ -112,8 +112,8 @@ struct sr **result, ITEM **item_result, size_t search_count)
 		
 		ITEM *selected = NULL;
 		
-		int ch, iret, menu_done = 0, city_choice = 0;
-		while(!menu_done && (ch = wgetch(ui->search_win)) != ERR)
+		int ch, iret, done = 0, city_choice = 0;
+		while(!done && (ch = wgetch(ui->search_win)) != ERR)
 		{
 			switch(ch)
 			{
@@ -128,14 +128,14 @@ struct sr **result, ITEM **item_result, size_t search_count)
 						cur_page = page_count - 1;
 					else
 						--cur_page;
-					menu_done = 1;
+					done = TRUE;
 					break;
 				case 'l': case KEY_RIGHT:
 					if (cur_page >= page_count - 1)
 						cur_page = 0;
 					else
 						++cur_page;
-					menu_done = 1;
+					done = TRUE;
 						break;
 				case '\n':
 					selected = current_item(city_menu);
@@ -151,14 +151,17 @@ struct sr **result, ITEM **item_result, size_t search_count)
 					memcpy(cdata->country, result[iret]->country, strlen(result[iret]->country) + 1);
 					
 					werase(ui->search_win);
-					menu_done = 1;
-					city_choice = 1;
+					done = TRUE;
+					city_choice = TRUE;
 					break;
 				case 'q': case 27:
-					form_driver(cdata_form, REQ_CLR_FIELD);
-					werase(ui->search_win);
-					menu_done = 1;
-					city_choice = 1;
+					if (ch == 'q' || esc_case(ui->search_win) == TRUE)
+					{
+						form_driver(cdata_form, REQ_CLR_FIELD);
+						werase(ui->search_win);
+						done = TRUE;
+						city_choice = TRUE;
+					}
 					break;
 			}	
 			wrefresh(ui->search_win);

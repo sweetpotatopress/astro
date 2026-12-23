@@ -311,8 +311,11 @@ void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 				form_driver(form, REQ_RIGHT_CHAR);
 				break;
 			case 27:
-				path[0] = '\0';
-				goto cleanup;
+				if (esc_case(win) == TRUE)
+				{
+					path[0] = '\0';
+					goto cleanup;
+				}
 				break;
 			default:
 				form_driver(form, ch);
@@ -401,7 +404,8 @@ static int save_options(struct ui *ui, char *path, char *head, char *ls)
 				break;
 			}
 			case 'q': case 27:
-				done = TRUE;
+				if (ch == 'q' || esc_case(ui->fb_win) == TRUE)
+					done = TRUE;
 				break;
 		}
 		if (ch == 'h' || ch == 'l' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm')
@@ -573,8 +577,11 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 				break;
 			}
 			case 'q': case 27:
-				done = TRUE;
-				ui->fb_cancel = TRUE;
+				if (ch == 'q' || esc_case(ui->fb_win) == TRUE)
+				{
+					done = TRUE;
+					ui->fb_cancel = TRUE;
+				}
 				break;
 		}
 		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm' || ch == 'd')

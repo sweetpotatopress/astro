@@ -143,6 +143,21 @@ void ui_init(struct ui *ui)
 	wheel_cycx(ui);
 }
 
+bool esc_case(WINDOW *win)
+{
+	wtimeout(win, 30);
+	int next = wgetch(win);
+	wtimeout(win, -1);
+	if (next > 31 && next < 127)
+		next = FALSE;
+	else
+	{
+		ungetch(next);
+		next = TRUE;
+	}
+	return next;
+}
+
 int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch)
 {
 	int done = 0;
@@ -351,7 +366,8 @@ void pad_read(struct ui *ui)
 				down_line(&y);
 				break;
 			case 'q': case 27:
-				done = TRUE;
+				if (ch == 'q' || esc_case(ui->pad) == TRUE)
+					done = TRUE;
 				break;
 		}
 		curs_set(1);
@@ -563,8 +579,8 @@ int item_menu(char *head, const char **name, int *num, int count)
 	
 	ITEM *cur = NULL;
 	
-	int ch = 0, menu_done = 0;
-	while (!menu_done && (ch = wgetch(win)))
+	int ch = 0, done = 0;
+	while (!done && (ch = wgetch(win)))
 	{
 		cur = current_item(menu);
 		
@@ -578,10 +594,11 @@ int item_menu(char *head, const char **name, int *num, int count)
 				break;
 			case 'l': case KEY_RIGHT: case '\n': case ' ':
 				ret = num[item_index(cur)];
-				menu_done = 1;
+				done = TRUE;
 				break;
 			case 'q': case 27:
-				menu_done = 1;
+				if (ch == 'q' || esc_case(win) == TRUE)
+					done = TRUE;
 				break;
 		}
 			

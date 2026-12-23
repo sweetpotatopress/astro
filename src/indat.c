@@ -267,8 +267,8 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	
 	FIELD *current = NULL;
 	int index = 0;
-	int cdata_entry = 0, ch = 0;
-	while(!cdata_entry && (ch = wgetch(ui->indat_win)))
+	int done = 0, ch = 0;
+	while(!done && (ch = wgetch(ui->indat_win)))
 	{
 		current = current_field(form);
 		index = field_index(current);
@@ -290,7 +290,7 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 				if (index == DRAW)
 				{
 					memset(cdata[ui->cc]->chart_name, 0, MAXBUF);
-					cdata_entry = 1;
+					done = TRUE;
 					break;
 				}
 				if (index == CALENDAR)
@@ -303,29 +303,23 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 				form_driver(form, REQ_NEXT_FIELD);
 				form_driver(form, REQ_END_LINE);
 				break;
-				
 			case KEY_DOWN: case ';':
 				form_driver(form, REQ_NEXT_FIELD);
 				form_driver(form, REQ_END_LINE);
 				break;
-				
 			case KEY_UP: case '\'':
 				form_driver(form, REQ_PREV_FIELD);
 				form_driver(form, REQ_END_LINE);
 				break;
-				
 			case KEY_LEFT:
 				form_driver(form, REQ_LEFT_CHAR);
 				break;
-				
 			case KEY_RIGHT:
 				form_driver(form, REQ_RIGHT_CHAR);
 				break;
-				
 			case KEY_BACKSPACE:
 				form_driver(form, REQ_DEL_PREV);
 				break;
-			
 			case KEY_F(1):
 				for (int i = 0; i < FIELDMAX; i++)
 				{
@@ -334,30 +328,29 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 				}
 				set_current_field(form, field[CITY]);
 				break;
-				
 			case 9: // tab
 				setfield_localtime(field, cdata[ui->cc]);
 				break;
-				
 			case '\\': case '[': case ']':
 				memset(cdata[ui->cc]->chart_name, 0, MAXBUF);
 				cdata[ui->cc]->isdst = -1;
-				cdata_entry = 1;
+				done = TRUE;
 				break;	
-				
 			case 27:
-				unpost_form(form);
-				free_form(form);
-				for (int i = CITY; i < FIELDMAX; ++i)
-					free_field(field[i]);
-				delwin(ui->indat_win);
-				snprintf(cdata[ui->cc]->city, sizeof tmp_city, "%s", tmp_city);
-				snprintf(cdata[ui->cc]->state, sizeof tmp_state, "%s", tmp_state);
-				snprintf(cdata[ui->cc]->country, sizeof tmp_country, "%s", tmp_country);
-				ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
-				return;
+				if (esc_case(ui->indat_win) == TRUE)
+				{
+					unpost_form(form);
+					free_form(form);
+					for (int i = CITY; i < FIELDMAX; ++i)
+						free_field(field[i]);
+					delwin(ui->indat_win);
+					snprintf(cdata[ui->cc]->city, sizeof tmp_city, "%s", tmp_city);
+					snprintf(cdata[ui->cc]->state, sizeof tmp_state, "%s", tmp_state);
+					snprintf(cdata[ui->cc]->country, sizeof tmp_country, "%s", tmp_country);
+					ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
+					return;
+				}
 				break;
-				
 			default:
 				form_driver(form, ch);
 				break;

@@ -410,21 +410,17 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 			case 'j': case KEY_DOWN:
 				move_selection(parents, selected, current_layer, +1);
 				break;
-
 			case 'k': case KEY_UP:
 				move_selection(parents, selected, current_layer, -1);
 				break;
-
 			case 'l': case KEY_RIGHT:
 				if (current_layer < ZWEEK)
 					current_layer++;
 				break;
-
 			case 'h': case KEY_LEFT:
 				if (current_layer > ZYEAR)
 					current_layer--;
 				break;
-
 			case '\t':
 				sign_switch++;
 				if (sign_switch > NEMESIS)
@@ -442,9 +438,9 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 				parents[0] = root;
 				current_layer = ZYEAR;
 				break;
-
 			case 'z': case 'q': case 27:
-				done = 1;
+				if (ch == 'q' || ch == 'z' || esc_case(win) == TRUE)
+					done = TRUE;
 				break;
 		}
 	}

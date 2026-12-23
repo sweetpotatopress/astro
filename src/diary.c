@@ -365,14 +365,8 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					minus_len(len, y, 1);
 					break;
 				case 27:
-					wtimeout(ui->pad, 30);
-					int next = wgetch(ui->pad);
-					wtimeout(ui->pad, -1);
-					if (next > 31 && next < 127)
-						break;
-					else
-						ungetch(next);
-					done = TRUE;
+					if (esc_case(ui->pad) == TRUE)
+						done = TRUE;
 					break;
 			}
 		}
@@ -684,8 +678,12 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 			case '\n':
 				down_line(&y);
 				break;
-			case 'q': case 27:
+			case 'q':
 				done = TRUE;
+				break;
+			case 27:
+				if (esc_case(ui->pad) == TRUE)
+					done = TRUE;
 				break;
 		}
 		curs_set(1);

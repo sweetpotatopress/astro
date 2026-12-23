@@ -352,7 +352,8 @@ static void fixedstar_menu(struct ui *ui, double **planet, char *buffer)
 				break;
 			}
 			case 'q': case 27: case '\n':
-				done = TRUE;
+				if (ch == 'q' || ch == '\n' || esc_case(ui->main_win) == TRUE)
+					done = TRUE;
 				break;
 		}
 	}
@@ -490,44 +491,38 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 					wrefresh(ui->main_win);
 					wrefresh(ui->config_win);
 				}
-	
 				break;
 			case 9:
 				set_current(field, cdata);
 				pos_form_cursor(form);
 				break;
-				
 			case KEY_DOWN: case ';':
 				form_driver(form, REQ_NEXT_FIELD);
 				form_driver(form, REQ_END_LINE);
 				break;
-				
 			case KEY_UP: case '\'':
 				form_driver(form, REQ_PREV_FIELD);
 				form_driver(form, REQ_END_LINE);
 				break;
-				
 			case KEY_LEFT:
 				form_driver(form, REQ_LEFT_CHAR);
 				break;
-				
 			case KEY_RIGHT:
 				form_driver(form, REQ_RIGHT_CHAR);
 				break;
-				
 			case KEY_BACKSPACE:
 				form_driver(form, REQ_DEL_PREV);
 				break;
-			
 			case '\\': case '[': case ']': case '\n':
-			done = 1;
+			done = TRUE;
 				break;	
-				
 			case 27:
-				ret = CANCEL;
-				goto cleanup;
+				if (esc_case(ui->config_win) == TRUE)
+				{
+					ret = CANCEL;
+					goto cleanup;
+				}
 				break;
-				
 			default:
 				form_driver(form, ch);
 				break;
