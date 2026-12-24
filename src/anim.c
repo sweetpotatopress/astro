@@ -239,11 +239,6 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		synastry(cdata, pxx, ui, planet, zodiac);
 		owf_single(cdata, pxx, ui, planet);
 	}
-	else if (ret == TWELFTH || ret == FIXED || ret == ANTISCIA || ret == CANTISCIA)
-	{
-		wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
-		doupdate();
-	}
 }
 
 static int daycount(int month, int year)

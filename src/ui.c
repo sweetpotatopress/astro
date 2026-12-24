@@ -497,6 +497,7 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		
 		int chart = (tmp >= TRANSIT) ? OUTERWHEEL : ui->cc;
 		
+		cdata[chart]->hsys = cdata[ui->cc]->hsys;
 		cdata[chart]->t_cusp = cdata[ui->cc]->anchor;
 		cdata[chart]->owf = tmp;
 		
@@ -504,10 +505,13 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 			set_timezone(cdata[chart]->timezone);
 		
 		if (ui->cc != chart && tmp > SYNASTRY)
+		{
 			cp_struct(cdata[chart], cdata[ui->cc]);
+			pxx_init(cdata[chart], pxx[ui->cc], ui, planet);
+		}
+		else
+			pxx_init(cdata[chart], pxx[chart], ui, planet);
 			
-		planet_init(planet, chart, pxx);
-		pxx_init(cdata[chart], pxx[chart], ui, planet);
 		wheel_init(ui->main_win, ui, 0, 9, 0);
 		planet_pos(ui->main_win, cdata[chart], pxx[chart], ui, planet);
 		
