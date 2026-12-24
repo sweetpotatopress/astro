@@ -176,7 +176,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 			anchor = floor(cdata->sign_cusp[0] / 30.0) * 30;
 		if (cdata->hsys == 'N' || cdata->owf > SYNASTRY)
 			anchor = cdata->cusp[0];
-		if (cdata->owf == TRANSIT || cdata->owf == SYNASTRY || cdata->owf == FIXED)
+		if (cdata->owf >= TRANSIT)
 			anchor = cdata->t_cusp;
 	
 		double zo_pos_radian = (adjusted_pos[i] - anchor) * M_PI / 180;
@@ -200,7 +200,8 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		
 		if (planet[i][DRAWF] == TRUE)
 		{
-			degree_color(win, cdata, ui, y-1, deg_x-2, i, planet);
+			int yo = (y < ui->cy) ? 1 : -1;
+			degree_color(win, cdata, ui, y+yo, deg_x-2, i, planet);
 			mvwaddstr(win, y, pl_x, symbol[i]);
 			
 			if (i <= SE_PLUTO && cdata->owf < TRANSIT && !ui->aspect_trig)
