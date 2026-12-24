@@ -86,7 +86,6 @@ static void pp_counts(struct cdata *cdata, int *max_count)
 			max_count[PP_D_MAX] = 17;
 			max_count[PP_COUNT] = 17;
 		}
-	
 	}
 	else if (cdata->owf == FIXED)
 	{
@@ -107,8 +106,6 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	int max_count[5] = {0};
 	pp_counts(cdata, max_count);
 	
-	const char **symbol = ui->sym.pl_sym; 
-	
 	int ld = LONG;
 	if (cdata->owf == TWELFTH)
 		ld = DOD;
@@ -118,11 +115,8 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		ld = CANT;
 		
 	double adjusted_pos[SPXXMAX] = {0};
-	
 	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
-	{
 		adjusted_pos[i] = planet[i][ld];
-	}
 		
 	for (int iter = 0; iter < iter_count; ++iter)
 	{
@@ -159,7 +153,6 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 				}
 			}
 			double new_long = current + degree_offset;
-			
 			norm360(&new_long);
 				
 			double change = fabs(new_long - current);
@@ -171,6 +164,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 			break;
 	}
 	
+	const char **symbol = ui->sym.pl_sym; 
 	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
 	{
 		int radius = (i >= max_count[PP_PL_MAX]) ? ui->ar : ui->pr;
@@ -191,15 +185,15 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		
 		int sym_len = (int)strlen(symbol[i]);
 		
-		int pl_x = (ui->cx - (int)(radius * cos_rad)) - sym_len / 2;
-		int deg_x = (ui->cx - (int)(radius * cos_rad));
-		int y = ui->cy + (int)(radius * sin_rad * 0.5);
+		int pl_x = (ui->cx - (int)lround(radius * cos_rad)) - sym_len / 2;
+		int deg_x = (ui->cx - (int)lround(radius * cos_rad));
+		int y = ui->cy + (int)lround(radius * sin_rad * 0.5);
 		
-		int x_in = (ui->cx - (int)((ui->ir-1) * cos_rad));
-		int y_in = ui->cy + (int)((ui->ir-1) * sin_rad * 0.5);
+		int x_in = (ui->cx - (int)lround((ui->ir-1) * cos_rad));
+		int y_in = ui->cy + (int)lround((ui->ir-1) * sin_rad * 0.5);
 		
-		int x_in_m = (ui->cx - (int)((ui->ir+1) * cos_rad));
-		int y_in_m = ui->cy + (int)((ui->ir+1) * sin_rad * 0.5);
+		int x_in_m = (ui->cx - (int)lround((ui->ir+1) * cos_rad));
+		int y_in_m = ui->cy + (int)lround((ui->ir+1) * sin_rad * 0.5);
 	
 		planet[i][PL_X] = x_in;
 		planet[i][PL_Y] = y_in;
@@ -236,8 +230,8 @@ static void zo_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui 
 
 		double rad = (cdata->sign_cusp[i] + 15 - cdata->anchor) * M_PI / 180.0;
 		
-		int x = ui->cx - (int)(ui->zr * cos(rad));
-		int y = ui->cy + (int)(ui->zr * sin(rad) * 0.5);
+		int x = ui->cx - (int)lround(ui->zr * cos(rad));
+		int y = ui->cy + (int)lround(ui->zr * sin(rad) * 0.5);
 		
 		if (x > ui->cx)
 			x-=2;
