@@ -248,35 +248,6 @@ static void zo_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui 
 	}
 }
 
-static void draw_zo_line(WINDOW *win, struct cdata * cdata, struct ui *ui, chtype ch)
-{
-	for (int i = ARI; i < ZMAX; ++i)
-	{
-		double rad = (cdata->sign_cusp[i] - cdata->anchor) * M_PI / 180.0;
-		
-		int edge_x = ui->cx - (int)lround(ui->or * cos(rad));
-		int edge_y = ui->cy + (int)lround(ui->or * sin(rad) * 0.5);
-		
-		int half_x = ui->cx - (int)lround((ui->zr-2) * cos(rad));
-		int half_y = ui->cy + (int)lround((ui->zr-2) * sin(rad) * 0.5);
-		
-		int dx = edge_x - half_x;
-		int dy = edge_y - half_y;
-		
-		int distance = (int)lround(sqrt((double)(dx * dx + dy * dy)));
-		if (distance == 0)
-			distance = 1;
-		
-		for(int j = 0; j <= distance; j++)
-		{
-			double t = (double) j / distance;
-			int x = (int)lround(half_x + dx * t);
-			int y = (int)lround(half_y + dy * t);
-			mvwaddch(win, y, x, ch);
-		}
-	}
-}
-
 static void draw_zo_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int radius, chtype ch)
 {
 	const double pi = acos(-1.0);
@@ -313,31 +284,34 @@ struct house_deg {
 	int x;
 };
 
-static void draw_house(WINDOW *win, struct cdata *cdata, struct ui *ui, chtype ch, struct house_deg **hd)
+static void draw_line(WINDOW *win, struct cdata *cdata, struct ui *ui,
+double *cusp, chtype ch, int edge, int half, struct house_deg **hd, bool f)
 {
 	for (int i = ARI; i < ZMAX; ++i)
 	{
-		double rad = (cdata->cusp[i] - cdata->anchor) * M_PI / 180.0;
+		double rad = (cusp[i] - cdata->anchor) * M_PI / 180.0;
 		
-		int edge_x = ui->cx - (int)(ui->hr * cos(rad));
-		int edge_y = ui->cy + (int)(ui->hr * sin(rad) * 0.5);
+		int edge_x = ui->cx - (int)lround(edge * cos(rad));
+		int edge_y = ui->cy + (int)lround(edge * sin(rad) * 0.5);
 		
-		int half_x = ui->cx - (int)((ui->hr / 2) * cos(rad));
-		int half_y = ui->cy + (int)((ui->hr / 2) * sin(rad) * 0.5);
+		int half_x = ui->cx - (int)lround(half * cos(rad));
+		int half_y = ui->cy + (int)lround(half * sin(rad) * 0.5);
 		
 		int dx = edge_x - half_x;
 		int dy = edge_y - half_y;
 		
-		int distance = (int)sqrt(dx * dx + dy * dy);
+		int distance = (int)lround(sqrt((double)(dx * dx + dy * dy)));
 		if (distance == 0)
 			distance = 1;
 		
 		for(int j = 0; j <= distance; j++)
 		{
-			int x = half_x + (dx * j) / distance;
-			int y = half_y + (dy * j) / distance;
+			double t = (double) j / distance;
+			int x = (int)lround(half_x + dx * t);
+			int y = (int)lround(half_y + dy * t);
 			mvwaddch(win, y, x, ch);
-			if (j == 2)
+			
+			if (j == 2 && f == TRUE)
 			{
 				hd[i]->sign = (int)cdata->cusp[i] / 30;
 				hd[i]->deg = (int)cdata->cusp[i] % 30;
@@ -368,7 +342,7 @@ static void draw_hd(WINDOW *win, struct cdata *cdata, struct ui *ui, struct hous
 	}
 }
 
-static void draw_line(WINDOW *win, int y0, int x0, int y1, int x1, chtype ch)
+static void draw_aspect_line(WINDOW *win, int y0, int x0, int y1, int x1, chtype ch)
 {
 	int dx = abs(x1 - x0);
 	int sx = (x0 < x1) ? 1 : -1;
@@ -444,7 +418,7 @@ static void draw_aspect(WINDOW *win, double **planet)
 				if (fabs(diff - aspects[c]) <= 7.0 && house_diff <= 7)
 				{
 					wattron(win, COLOR_PAIR(aspect_color[c]));
-					draw_line(win, (int)planet[i][PL_Y], (int)planet[i][PL_X],
+					draw_aspect_line(win, (int)planet[i][PL_Y], (int)planet[i][PL_X],
 						(int)planet[j][PL_Y], (int)planet[j][PL_X], ch);
 					wattroff(win, COLOR_PAIR(aspect_color[c]));
 				}
@@ -496,10 +470,10 @@ void draw_chart(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	for (int i = 0; i < ZMAX; ++i)
 		hd[i] = ecalloc(1, sizeof(*hd[i]));
 		
-	draw_house(win, cdata, ui, '.', hd);
+	draw_line(win, cdata, ui, cdata->cusp, '.', ui->hr, ui->hr/2, hd, TRUE);
 	
 	zo_pos(win, cdata, pxx, ui);
-	draw_zo_line(win, cdata, ui, '.');
+	draw_line(win, cdata, ui, cdata->sign_cusp, '.', ui->or, ui->zr-2, hd, FALSE);
 	
 	planet_pos(win, cdata, pxx, ui, planet);
 	
