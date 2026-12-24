@@ -128,10 +128,10 @@ static double wrap180(double angle)
 	return angle - 180.0;
 }
 
-static double aspect_error(double diff, double aspect)
+static double aspect_error(double delta, double aspect)
 {
-	double err1 = wrap180(diff - aspect);
-	double err2 = wrap180(diff + aspect);
+	double err1 = wrap180(delta - aspect);
+	double err2 = wrap180(delta + aspect);
 	
 	return (fabs(err1) <= fabs(err2)) ? err1 : err2;
 }
@@ -190,9 +190,9 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		if (sn1 == TRUE)
 			meantosouth(xx1);
 	
-		double diff = (xx0[LONG] - xx1[LONG]);
+		double delta = (xx0[LONG] - xx1[LONG]);
 		double rate = xx0[LONG_S] - xx1[LONG_S];
-		double error = aspect_error(diff, a);
+		double error = aspect_error(delta, a);
 	
 		const double tolerance = (fabs(rate) / day_sec) + 0.05;
 		
