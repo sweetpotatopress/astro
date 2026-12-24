@@ -69,9 +69,9 @@ void ui_init(struct ui *ui)
 	 	.week = { "sun", "mon", "tue", "wed", "thu", "fri", "sat" },
 	 	
 		.hname = {
-		"whole", "equal", "porphyry", "placidus",
-		"campanus", "koch", "regiomontanus", "alcabitus",
-		"morinus", "carter", "polich", "aries" },
+		"whole", "equal", "porphyry", "alcabitus",
+		"campanus", "regiomontanus", "placidus", "morinus",
+		"carter", "polich", "koch", "aries" },
 		
 		.oname = {
 		"single", "transits", "synastry", "fixed stars", "dodekatemoria", "antiscia", "contra-antiscia" },
@@ -87,9 +87,9 @@ void ui_init(struct ui *ui)
 	memcpy(ui->sign_elem, se, sizeof se);
 	
 	int hsys[HNAME_MAX] = {
-	'W', 'A', 'O', 'P',
-	'C', 'K', 'R', 'B',
-	'M', 'F', 'T', 'N' };
+	'W', 'A', 'O', 'B',
+	'C', 'R', 'P', 'M',
+	'F', 'T', 'K', 'N' };
 	memcpy(ui->hsys, hsys, sizeof hsys);
 	
 	int outer[ONAME_MAX] = {
