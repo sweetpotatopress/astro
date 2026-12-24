@@ -254,23 +254,24 @@ static void draw_zo_line(WINDOW *win, struct cdata * cdata, struct ui *ui, chtyp
 	{
 		double rad = (cdata->sign_cusp[i] - cdata->anchor) * M_PI / 180.0;
 		
-		int edge_x = ui->cx - (int)(ui->or * cos(rad));
-		int edge_y = ui->cy + (int)(ui->or * sin(rad) * 0.5);
+		int edge_x = ui->cx - (int)lround(ui->or * cos(rad));
+		int edge_y = ui->cy + (int)lround(ui->or * sin(rad) * 0.5);
 		
-		int half_x = ui->cx - (int)((ui->zr-2) * cos(rad));
-		int half_y = ui->cy + (int)((ui->zr-2) * sin(rad) * 0.5);
+		int half_x = ui->cx - (int)lround((ui->zr-2) * cos(rad));
+		int half_y = ui->cy + (int)lround((ui->zr-2) * sin(rad) * 0.5);
 		
 		int dx = edge_x - half_x;
 		int dy = edge_y - half_y;
 		
-		int distance = (int)sqrt(dx * dx + dy * dy);
+		int distance = (int)lround(sqrt((double)(dx * dx + dy * dy)));
 		if (distance == 0)
 			distance = 1;
 		
 		for(int j = 0; j <= distance; j++)
 		{
-			int x = half_x + (dx * j) / distance;
-			int y = half_y + (dy * j) / distance;
+			double t = (double) j / distance;
+			int x = (int)lround(half_x + dx * t);
+			int y = (int)lround(half_y + dy * t);
 			mvwaddch(win, y, x, ch);
 		}
 	}
@@ -288,8 +289,8 @@ static void draw_zo_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int r
 		double deg = 360.0 * i / steps;
 		double rad = deg * pi / 180.0;
 		
-		int x = ui->cx - (int)(radius * cos(rad));
-		int y = ui->cy + (int)(radius * sin(rad) * 0.5);
+		int x = ui->cx - (int)lround(radius * cos(rad));
+		int y = ui->cy + (int)lround(radius * sin(rad) * 0.5);
 		
 		double longitude = deg + cdata->anchor;
 		norm360(&longitude);
