@@ -240,9 +240,9 @@ static void zo_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui 
 static void draw_circle(WINDOW *win, struct cdata *cdata, struct ui *ui, int radius, chtype ch, bool f)
 {
 	const double pi = acos(-1.0);
-	int steps = radius * 8;
-	if (steps < 360)
-		steps = 360;
+	int steps = radius * 6;
+	if (steps < 180)
+		steps = 180;
 
 	for (int i = 0; i < steps; i++)
 	{
