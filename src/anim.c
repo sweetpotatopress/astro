@@ -192,6 +192,7 @@ static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doub
 	set_localtime(cdata[OUTERWHEEL]);
 	config_init(cdata[OUTERWHEEL], ui, planet);
 	ecst_init(planet, cdata[OUTERWHEEL]->se);
+	cdata_clear(cdata[OUTERWHEEL]);
 }
 
 void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
