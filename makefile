@@ -1,4 +1,4 @@
-VERSION = 0.78.8
+VERSION = 0.78.9
 CC	= cc
 PREFIX = /usr/local
 BINDIR = $(PREFIX)/bin
