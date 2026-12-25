@@ -431,7 +431,10 @@ void draw_chart(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 
 	draw_circle(win, cdata, ui, ui->or, '`', TRUE);
 	draw_circle(win, cdata, ui, ui->radius, '`', TRUE);
-	draw_circle(win, cdata, ui, ui->ir, '`', FALSE);
+	if (ui->lir != ui->ir)
+		draw_circle(win, cdata, ui, ui->ir, '`', FALSE);
+	else
+		ui->lir = ui->ir;
 	
 	struct house_deg **hd = ecalloc(ZMAX, sizeof(*hd));
 	for (int i = 0; i < ZMAX; ++i)

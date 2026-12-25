@@ -196,6 +196,7 @@ struct ui {
 	int radius;
 	int or; // outer radius
 	int ir; // inner radius
+	int lir;
 	int hr; // house radius
 	int zr; // zodiac radius
 	int pr; // planet radius
