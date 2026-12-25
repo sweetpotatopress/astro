@@ -303,6 +303,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	int ch = 0, anim_done = 0;
 	while(!anim_done && (ch = wgetch(ui->main_win)))
 	{
+		sx = COLS - 14;
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		
 		if (isdigit((unsigned char)ch))
