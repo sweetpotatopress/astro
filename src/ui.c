@@ -174,6 +174,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			break;
 		case 9: // tab
 			ecst_init(planet, cdata[ui->cc]->se);
+			cdata_clear(cdata[ui->cc]);
 			realtime_chart(cdata, pxx, ui, planet, zodiac);
 			break;
 		case 'd':
@@ -380,8 +381,8 @@ void pad_read(struct ui *ui)
 
 void wheel_cycx(struct ui *ui)
 {
-	ui->cy = (ui->win_h / 2);
-	ui->cx = (ui->win_w / 2);
+	ui->cy = (int)lround(ui->win_h / 2);
+	ui->cx = (int)lround(ui->win_w / 2);
 	if ((ui->win_w - ui->win_h) > 80)
 		ui->cx += 9;
 }
@@ -390,15 +391,15 @@ void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao)
 {
 	getmaxyx(win, ui->win_h, ui->win_w);
 	
-	int full_radius = (((ui->win_w / 2 < ui->win_h) ? ui->win_w / 2 : ui->win_h));
+	int full_radius = (int)lround(((ui->win_w / 2 < ui->win_h) ? ui->win_w / 2 : ui->win_h));
 	ui->radius = (full_radius - 5) - ro;
 	ui->or = ui->radius + 4;
-	ui->ir = (ui->radius / 2) - 1;
+	ui->ir = (int)lround(ui->radius / 2) - 1;
 	ui->hr = ui->radius;
 	ui->zr = ui->radius + 3;
 	
 	ui->pr = ((full_radius - 10) + po) - ro;
-	ui->ar = ((ui->radius / 2) + 7) + ao;
+	ui->ar = (int)lround((ui->radius / 2) + 7) + ao;
 }
 
 void set_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch)
@@ -531,6 +532,7 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	}
 	else if (ui->rf == TRUE)
 		new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
+		
 	if (cdata[ui->cc]->owf > SYNASTRY)
 		mvwprintw(ui->main_win, 2, COLS-20, "%s", ui->sym.oname[cdata[ui->cc]->owf-1]);
 		
