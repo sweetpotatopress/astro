@@ -324,24 +324,3 @@ void pxx_init(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 		phase = 7;
 	cdata->moonphase = phase;
 }
-
-void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
-{
-	set_timezone(cdata->timezone);
-	
-	house_idx(cdata, ui, cdata->hsys);
-	pxx_init(cdata, pxx, ui, planet);
-	draw_chart(ui->main_win, cdata, pxx, ui, planet);
-	cc_data(ui->main_win, cdata, ui);
-
-	if (ui->left_trig > 0)
-	{
-		left_table(cdata, pxx, ui, planet, zodiac);
-		show_panel(ui->left_panel);
-	}
-	if (ui->right_trig > 0)
-	{
-		right_table(cdata, ui, planet);
-		show_panel(ui->right_panel);
-	}	
-}

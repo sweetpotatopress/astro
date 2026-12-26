@@ -265,7 +265,6 @@ void house_idx(struct cdata *cdata, struct ui *ui, int h);
 void planet_init(double *planet[], int cur_chart, struct pxx **pxx);
 void zxx_init(int *zodiac[]);
 void pxx_init(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet);
-void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
 // chronos.c
 struct tm;
 void enanosleep(unsigned int ms);
