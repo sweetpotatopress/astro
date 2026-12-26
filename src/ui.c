@@ -661,15 +661,7 @@ void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		up = 1;
 	}
 	if (up)
-	{
-		if (cdata[ui->cc]->owf >= TRANSIT)
-			wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
-		else
-		{
-			new_chart(cdata[ui->cc], pxx[ui->cc], ui, planet, zodiac);
-			doupdate();
-		}
-	}
+		wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 }
 
 static int bound_check(int sign, int degree)
