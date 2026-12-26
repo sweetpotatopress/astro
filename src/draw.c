@@ -83,15 +83,15 @@ static void pp_counts(struct cdata *cdata, int *max_count)
 		max_count[PP_LOW] = 0;
 		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH || cdata->owf == ANTISCIA || cdata->owf == CANTISCIA)
 		{
-			max_count[PP_D_MAX] = 17;
-			max_count[PP_COUNT] = 17;
+			max_count[PP_D_MAX] = MAX_OW;
+			max_count[PP_COUNT] = MAX_OW;
 		}
 	}
 	else if (cdata->owf == FIXED)
 	{
-		max_count[PP_COUNT] = SPXXMAX;
-		max_count[PP_D_MAX] = SPXXMAX;
-		max_count[PP_PL_MAX] = SPXXMAX;
+		max_count[PP_COUNT] = MAX_PL;
+		max_count[PP_D_MAX] = MAX_PL;
+		max_count[PP_PL_MAX] = MAX_PL;
 		max_count[PP_LOW] = PLLIM;
 	}
 }
@@ -114,7 +114,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	else if (cdata->owf == CANTISCIA)
 		ld = CANT;
 		
-	double adjusted_pos[SPXXMAX] = {0};
+	double adjusted_pos[MAX_PL] = {0};
 	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
 		adjusted_pos[i] = planet[i][ld];
 		

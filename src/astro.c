@@ -177,7 +177,7 @@ int main(int argc, char *argv[])
 		pxx[i] = ecalloc(1, sizeof(*pxx[i]));
 	}
 		
-	double *planet[SPXXMAX];
+	double *planet[MAX_PL];
 	
 	for (int i = 0; i < DATAMAX; ++i)
 	{

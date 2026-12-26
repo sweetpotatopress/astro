@@ -120,7 +120,7 @@ struct zxx {
 	int ipis[MAXZXX];
 };
 
-#define PL_SYM_MAX SPXXMAX
+#define PL_SYM_MAX MAX_PL
 #define ZO_SYM_MAX 12
 #define MOON_MAX 8
 #define MONTH_MAX 13
@@ -196,7 +196,6 @@ struct ui {
 	int radius;
 	int or; // outer radius
 	int ir; // inner radius
-	int lir;
 	int hr; // house radius
 	int zr; // zodiac radius
 	int pr; // planet radius

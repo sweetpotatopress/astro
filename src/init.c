@@ -61,23 +61,23 @@ void planet_init(double *planet[], int cc, struct pxx **pxx)
 		pxx[cc]->dcou, pxx[cc]->dvic,
 		pxx[cc]->dnem,
 		
-		pxx[cc]->spica, pxx[cc]->vega,
-		pxx[cc]->formalhaut, pxx[cc]->deneb,
-		pxx[cc]->alphecca, pxx[cc]->regulus,
-		pxx[cc]->arcturus, pxx[cc]->altair,
-		pxx[cc]->antares, pxx[cc]->rigel,
-		pxx[cc]->alnilam, pxx[cc]->menkalinan,
-		pxx[cc]->rukbat, pxx[cc]->algol,
-		pxx[cc]->sirius, pxx[cc]->pollux,
-		pxx[cc]->zubeneshamali, pxx[cc]->castor,
-		pxx[cc]->bellatrix, pxx[cc]->procyon,
-		pxx[cc]->betelgeuse, pxx[cc]->alpheratz,
-		pxx[cc]->bungula, pxx[cc]->acamar,
-		pxx[cc]->denebola, pxx[cc]->zosma,
-		pxx[cc]->alphard, pxx[cc]->aldebaran,
-		pxx[cc]->alcyone, pxx[cc]->algorab,
-		pxx[cc]->alkaid, pxx[cc]->deneb_algedi, 
-		pxx[cc]->capella };
+		pxx[cc]->dfix[0], pxx[cc]->dfix[1],
+		pxx[cc]->dfix[2], pxx[cc]->dfix[3],
+		pxx[cc]->dfix[4], pxx[cc]->dfix[5],
+		pxx[cc]->dfix[6], pxx[cc]->dfix[7],
+		pxx[cc]->dfix[8], pxx[cc]->dfix[9],
+		pxx[cc]->dfix[10], pxx[cc]->dfix[11],
+		pxx[cc]->dfix[12], pxx[cc]->dfix[13],
+		pxx[cc]->dfix[14], pxx[cc]->dfix[15],
+		pxx[cc]->dfix[16], pxx[cc]->dfix[17],
+		pxx[cc]->dfix[18], pxx[cc]->dfix[19],
+		pxx[cc]->dfix[20], pxx[cc]->dfix[21],
+		pxx[cc]->dfix[22], pxx[cc]->dfix[23],
+		pxx[cc]->dfix[24], pxx[cc]->dfix[25],
+		pxx[cc]->dfix[26], pxx[cc]->dfix[27],
+		pxx[cc]->dfix[28], pxx[cc]->dfix[29],
+		pxx[cc]->dfix[30], pxx[cc]->dfix[31], 
+		pxx[cc]->dfix[32] };
 	memcpy(planet, new, sizeof(new));
 }
 
@@ -170,13 +170,13 @@ void zxx_init(int *zodiac[])
 
 static void sep_deg_min(double **planet)
 {
-	for (int ipl = SE_SUN; ipl < SPXXMAX; ++ipl)
+	for (int ipl = SE_SUN; ipl < MAX_PL; ++ipl)
 	{
 		planet[ipl][SIGN] = (int)planet[ipl][LONG] / 30;
 		planet[ipl][DEGREE] = (int)planet[ipl][LONG] % 30;
 		planet[ipl][MIN] = (int)((planet[ipl][LONG] - (int)planet[ipl][LONG]) * 60);
 		
-		if (ipl < 17)
+		if (ipl < MAX_OW)
 		{
 			planet[ipl][DOD_SIGN] = (int)planet[ipl][DOD] / 30;
 			planet[ipl][DOD_DEGREE] = (int)planet[ipl][DOD] % 30;
@@ -234,7 +234,7 @@ static void cusp_init(struct cdata *cdata, struct pxx *pxx)
 
 void twelfth_part(double **planet)
 {
-	int c = 17;
+	int c = MAX_OW;
 	for (int i = 0; i < c; ++i)
 	{
 		double dd = planet[i][DEGREE] + planet[i][MIN] / 60.0;
@@ -246,7 +246,7 @@ void twelfth_part(double **planet)
 
 void antiscia(double **planet)
 {
-	int c = 17;
+	int c = MAX_OW;
 	for (int i = 0; i < c; ++i)
 	{
 		planet[i][ANT] = fmod(180.0 - planet[i][LONG], 360);
@@ -285,7 +285,7 @@ void pxx_init(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 		planet[ipl][DIST_S] = xx[DIST_S];
 	}
 	
-	for (int i = PLLIM; i < SPXXMAX; ++i)
+	for (int i = PLLIM; i < MAX_PL; ++i)
 	{
 		char sn[128];
 		snprintf(sn, sizeof sn, "%s", ui->sym.pl_sym[i]);

@@ -75,7 +75,7 @@ static void ftb(struct ui *ui, FIELD **field, char **buffer)
 
 void planet_defaults(double **planet, char *buf)
 {
-	for (int i = 0; i < SPXXMAX; ++i)
+	for (int i = 0; i < MAX_PL; ++i)
 	{
 		if (buf[i] == '1')
 			planet[i][DRAWF] = TRUE;
@@ -212,9 +212,9 @@ static void print_house(FIELD **field, struct cdata *cdata, struct ui *ui, int h
 }
 
 struct side {
-	const char *names[FSLIM];
+	const char *names[MAX_STAR];
 	int count;
-	ITEM *items[FSLIM+1];
+	ITEM *items[MAX_STAR+1];
 	MENU *menu;
 	WINDOW *win, *sub;
 };
@@ -266,7 +266,7 @@ static void fixedstar_menu(struct ui *ui, double **planet, char *buffer)
 	for (int i = 0; i < PLLIM; ++i)
 		buffer[i] = '1';
 	
-	for (int i = PLLIM; i < SPXXMAX; ++i)
+	for (int i = PLLIM; i < MAX_PL; ++i)
 	{
 		if (planet[i][DRAWF] == FALSE)
 		{
@@ -316,12 +316,12 @@ static void fixedstar_menu(struct ui *ui, double **planet, char *buffer)
 			{
 				ITEM *item = current_item(src->menu);
 				
-				if (item && dst->count < FSLIM)
+				if (item && dst->count <= MAX_STAR)
 				{
 					const char *name = item_name(item);
 					int pidx = -1;
 					
-				for (int i = PLLIM; i < SPXXMAX; ++i)
+				for (int i = PLLIM; i < MAX_PL; ++i)
 					{
 						if (strcmp(name, ui->sym.pl_sym[i]) == 0)
 						{

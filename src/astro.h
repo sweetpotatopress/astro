@@ -70,9 +70,11 @@
 #define DRAWF 34
 #define MAXPXX 35
 
-#define SPXXMAX (23 + 33) // struct member count
+#define SPXXMAX 24 // struct member count
+#define MAX_OW 17
+#define MAX_STAR 33
 #define PLLIM 23
-#define FSLIM 34
+#define MAX_PL PLLIM + MAX_STAR
 struct pxx {
 	double dsun[MAXPXX];
 	double dmoon[MAXPXX];
@@ -99,40 +101,7 @@ struct pxx {
 	double dvic[MAXPXX];
 	double dnem[MAXPXX];
 	//fixed stars
-	double spica[MAXPXX];
-	double vega[MAXPXX];
-	double formalhaut[MAXPXX];
-	double deneb[MAXPXX];
-	double alphecca[MAXPXX];
-	double regulus[MAXPXX];
-	double arcturus[MAXPXX];
-	double altair[MAXPXX];
-	double antares[MAXPXX];
-	double rigel[MAXPXX];
-	double alnilam[MAXPXX];
-	double menkalinan[MAXPXX];
-	double rukbat[MAXPXX];
-	double algol[MAXPXX];
-	double sirius[MAXPXX];
-	double pollux[MAXPXX];
-	double zubeneshamali[MAXPXX];
-	double castor[MAXPXX];
-	double bellatrix[MAXPXX];
-	double procyon[MAXPXX];
-	double betelgeuse[MAXPXX];
-	double alpheratz[MAXPXX];
-	double bungula[MAXPXX];
-	double acamar[MAXPXX];
-	double denebola[MAXPXX];
-	double zosma[MAXPXX];
-	double alphard[MAXPXX];
-	double aldebaran[MAXPXX];
-	
-	double alcyone[MAXPXX];
-	double algorab[MAXPXX];
-	double alkaid[MAXPXX];
-	double deneb_algedi[MAXPXX];
-	double capella[MAXPXX];
+	double dfix[MAX_STAR][MAXPXX];
 };
 
 #define E_INIT 0
