@@ -344,5 +344,4 @@ void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pla
 		right_table(cdata, ui, planet);
 		show_panel(ui->right_panel);
 	}	
-	update_panels();
 }
