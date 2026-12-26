@@ -305,7 +305,7 @@ double *cusp, chtype ch, int edge, int half, struct house_deg **hd, bool f)
 			int y = (int)lround(half_y + dy * t);
 			mvwaddch(win, y, x, ch);
 			
-			if (j == 2 && f == TRUE)
+			if (j == 1 && f == TRUE)
 			{
 				hd[i]->sign = (int)cdata->cusp[i] / 30;
 				hd[i]->deg = (int)cdata->cusp[i] % 30;
