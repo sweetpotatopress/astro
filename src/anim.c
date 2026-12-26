@@ -253,9 +253,9 @@ static int daycount(int month, int year)
 	return days[month];
 }
 
-static void print_inc(WINDOW *win, struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
-int sy, int sx, const char *label, int advance)
+static void print_inc(WINDOW *win, struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, const char *label, int advance)
 {
+	int sy = 0, sx = COLS - 14;
 	wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
 		
 	wmove(win, sy, sx);
@@ -286,7 +286,6 @@ static void lesser_wrap(struct tm *temp, time_t *t, size_t inc)
 
 void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	int sy = 0, sx = COLS - 14;
 	int advance = 1, next_advance = 0;
 	
 	size_t inc = HOUR;
@@ -298,13 +297,12 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	time_t t = 0;
 	cpt(cdata[chart], &temp, &t, IN);
 	
-	print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+	print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, label, advance);
 	doupdate();
 
 	int ch = 0, anim_done = 0;
 	while(!anim_done && (ch = wgetch(ui->main_win)))
 	{
-		sx = COLS - 14;
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		
 		if (isdigit((unsigned char)ch))
@@ -366,7 +364,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				lesser_wrap(&temp, &t, inc);
 				cpt(cdata[chart], &temp, &t, OUT);
 				
-				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, label, advance);
 				break;
 				
 			case 'j': case KEY_DOWN:
@@ -410,7 +408,7 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				lesser_wrap(&temp, &t, inc);
 				cpt(cdata[chart], &temp, &t, OUT);
 				
-				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+				print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, label, advance);
 				break;
 				
 			case 'h': case KEY_LEFT:
@@ -460,10 +458,9 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 				break;
 		}
 	
-		print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, sy, sx, label, advance);
+		print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, label, advance);
 		doupdate();
 	}
-	wmove(ui->main_win, sy, sx);
 	wclrtoeol(ui->main_win);
 	wnoutrefresh(ui->main_win);
 }
