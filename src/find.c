@@ -136,6 +136,73 @@ static double aspect_error(double delta, double aspect)
 	return (fabs(err1) <= fabs(err2)) ? err1 : err2;
 }
 
+static int find_sign_entry(WINDOW *win, struct cdata *cdata, struct tmp **tmp, double d, double u, int p0, int r0, int r1, char **list)
+{
+	werase(win);
+	wrefresh(win);
+	
+	struct tm temp = {0};
+	time_t t = 0;
+
+	cpt(cdata, &temp, &t, IN);
+	
+	int iflag = SEFLG_SWIEPH;
+	double xx[6];
+	char serr[AS_MAXCH];
+	time_t step = 43200;
+	int c = 0;
+	double last = 0;
+	
+	bool sn = FALSE;
+	if (p0 == 10)
+	{
+		p0 = 11;
+		sn = TRUE;
+	}
+		
+	long iter = 0;
+	for(;;)
+	{
+		calculate_utc(cdata);
+	
+		double jd_ut = swe_julday(cdata->utc_year, cdata->utc_mon, 
+		cdata->utc_mday, cdata->utc_hour, cdata->gflag);
+	
+		swe_calc_ut(jd_ut, p0, iflag, xx, serr);
+		
+		if (sn == TRUE)
+			meantosouth(xx);
+			
+		if (cdata->year < r0 || cdata->year > r1)
+			return c;
+	
+		bool hit = xx[LONG] > d && xx[LONG] < u && (last < d || last > u); 
+		
+		if (hit)
+		{
+			if (c >= MAXBUF)
+				return c;
+				
+			list[c] = ecalloc(1, MAXBUF);
+			tmp[c] = ecalloc(1, sizeof(*tmp[c]));
+			fill_tmp(tmp[c], cdata);
+			snprintf(list[c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
+			c++;
+		}
+		
+		t+= step;
+		cpt(cdata, &temp, &t, OUT);
+		
+		if (iter++ % 10000 == 0)
+		{
+			progress_bar(win, cdata, r0, r1);
+			enanosleep(10);
+		}
+		last = xx[LONG];
+	}
+
+}
+
 static int find_aspect(WINDOW *win, struct cdata *cdata, struct tmp **tmp,
 double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char **list)
 {
@@ -153,13 +220,9 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 	time_t step = 1;
 	int c = 0;
 	
-	const double day_sec = 86400.0;
-	const double max_angle = 0.5;
-	const double max_step = day_sec;
-	const double min_step = 1.0;
+	const double day_sec = 86400.0, max_angle = 0.5, max_step = day_sec, min_step = 1.0;
 	
-	bool sn0 = FALSE;
-	bool sn1 = FALSE;
+	bool sn0 = FALSE, sn1 = FALSE;
 	if (p0 == 10)
 	{
 		p0 = 11;
@@ -171,9 +234,8 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		sn1 = TRUE;
 	}
 		
-	bool in_orb = FALSE;
-	double prev_error = 0.0;
-	bool have_prev = FALSE;
+	double delta, rate, error, prev_error = 0.0;
+	bool in_orb = FALSE, have_prev = FALSE;
 	long iter = 0;
 	for(;;)
 	{
@@ -190,9 +252,9 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		if (sn1 == TRUE)
 			meantosouth(xx1);
 	
-		double delta = (xx0[LONG] - xx1[LONG]);
-		double rate = xx0[LONG_S] - xx1[LONG_S];
-		double error = aspect_error(delta, a);
+		delta = (xx0[LONG] - xx1[LONG]);
+		rate = xx0[LONG_S] - xx1[LONG_S];
+		error = aspect_error(delta, a);
 	
 		const double tolerance = (fabs(rate) / day_sec) + 0.05;
 		
@@ -427,7 +489,6 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 				form_driver(form, REQ_VALIDATION);
 				done = 1;
 				break;	
-	
 			case '\n':
 				if (index == F_FIND)
 				{
@@ -439,24 +500,20 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 				form_driver(form, REQ_NEXT_FIELD);
 				form_driver(form, REQ_END_LINE);
 				break;
-			case KEY_DOWN: case ';':
+			case KEY_DOWN:
 				form_driver(form, REQ_NEXT_FIELD);
 				form_driver(form, REQ_END_LINE);
 				break;
-				
-			case KEY_UP: case '\'':
+			case KEY_UP:
 				form_driver(form, REQ_PREV_FIELD);
 				form_driver(form, REQ_END_LINE);
 				break;
-				
 			case KEY_LEFT:
 				form_driver(form, REQ_LEFT_CHAR);
 				break;
-				
 			case KEY_RIGHT:
 				form_driver(form, REQ_RIGHT_CHAR);
 				break;
-				
 			case KEY_BACKSPACE:
 				form_driver(form, REQ_DEL_PREV);
 				break;
@@ -513,10 +570,25 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		pl_name(ui, p1);
 		
 		cdata[ui->cc]->year = estrtol(r0, 1970);
-		idx = find_aspect(win, cdata[ui->cc], tmp, du[0], du[1], 
-		estrtol(p0, SE_SUN), estrtol(p1, SE_MOON), estrtol(r0, 1970), estrtol(r1, 1970), estrtod(orb, 1.0), estrtod(a, 0.0), list);
+		
+		if (p1[0] == '\0')
+		{
+			if (p0[0] == '\0')
+				goto cleanup;
+			idx = find_sign_entry(win, cdata[ui->cc], tmp, du[0], du[1], estrtol(p0, SE_SUN), estrtol(r0, 1970), estrtol(r1, 1970), list);
+		}
+		else if (p0[0] == '\0')
+		{
+			if (p1[0] == '\0')
+				goto cleanup;
+			idx = find_sign_entry(win, cdata[ui->cc], tmp, du[0], du[1], estrtol(p1, SE_SUN), estrtol(r0, 1970), estrtol(r1, 1970), list);
+		}
+		else
+			idx = find_aspect(win, cdata[ui->cc], tmp, du[0], du[1], 
+			estrtol(p0, -1), estrtol(p1, -1), estrtol(r0, 1970), estrtol(r1, 1970), estrtod(orb, 1.0), estrtod(a, 0.0), list);
 	}
 			
+	cleanup:
 	unpost_form(form);
 	set_form_fields(form, NULL);
 	for (int i = 0; i < F_NULL; ++i)
