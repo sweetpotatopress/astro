@@ -121,7 +121,6 @@ struct zxx {
 };
 
 #define PL_SYM_MAX MAX_PL
-#define ZO_SYM_MAX 12
 #define MOON_MAX 8
 #define MONTH_MAX 13
 #define WEEK_MAX 7
@@ -135,8 +134,8 @@ struct ui_sym {
 	const char *pl_sym[PL_SYM_MAX];
 	const char *pl_name[PL_SYM_MAX];
 	const char *pl_fname[PL_SYM_MAX];
-	const char *zo_sym[ZO_SYM_MAX];
-	const char *zo_fname[ZO_SYM_MAX];
+	const char *zo_sym[ZMAX];
+	const char *zo_fname[ZMAX];
 	const char *moon[MOON_MAX];
 	const char *month[MONTH_MAX];
 	const char *week[WEEK_MAX];
@@ -200,7 +199,7 @@ struct ui {
 	int zr; // zodiac radius
 	int pr; // planet radius
 	int ar; // angle radius
-	int sign_elem[12];
+	int sign_elem[ZMAX];
 	int hsys[HNAME_MAX];
 	int outer[ONAME_MAX];
 	int timelord[TLNAME_MAX];

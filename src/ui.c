@@ -80,7 +80,7 @@ void ui_init(struct ui *ui)
 		"zodiacal releasing", "firdaria" }
 	};
 	
-	int se[12] = { 
+	int se[ZMAX] = { 
 	FIRE, EARTH, AIR, WATER,
 	FIRE, EARTH, AIR, WATER,
 	FIRE, EARTH, AIR, WATER };
@@ -699,7 +699,7 @@ void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 
 static int bound_check(int sign, int degree)
 {
-	static const int bounds[12][5] = {
+	static const int bounds[ZMAX][5] = {
 		{ 5, 11, 19, 24, 29 }, // ari
 		{ 7, 13, 21, 26, 29 }, // tau
 		{ 5, 11, 16, 24, 29 }, // gem
