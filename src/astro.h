@@ -20,8 +20,8 @@
 
 #define MAXBUF 256
 #define MAXPATH 1024
-#define MIN_YEAR -12998 - 1900
-#define MAX_YEAR 16798 - 1900
+#define MIN_YEAR (-12998 - 1900)
+#define MAX_YEAR (16798 - 1900)
 
 #define ERR_EXIT(str) do { \
 		endwin(); \
@@ -74,7 +74,7 @@
 #define MAX_OW 17
 #define MAX_STAR 33
 #define PLLIM 23
-#define MAX_PL PLLIM + MAX_STAR
+#define MAX_PL (PLLIM + MAX_STAR)
 struct pxx {
 	double dsun[MAXPXX];
 	double dmoon[MAXPXX];

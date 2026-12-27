@@ -27,7 +27,7 @@
 #define F_ORB 6
 #define F_FIND 7
 #define F_NULL 8
-#define F_MAX F_NULL+1
+#define F_MAX (F_NULL+1)
 
 static void sign_long(struct ui *ui, char *str, int *du)
 {
