@@ -58,7 +58,7 @@ static void pl_name(struct ui *ui, char *p)
 	}
 }
 
-struct tmp {
+struct date {
 	int year;
 	int mon;
 	int mday;
@@ -67,7 +67,7 @@ struct tmp {
 	int sec;
 };
 
-static void fill_tmp(struct tmp *dst, struct cdata *src)
+static void fill_date(struct date *dst, struct cdata *src)
 {
 	dst->year = src->year;
 	dst->mon = src->mon;
@@ -77,14 +77,14 @@ static void fill_tmp(struct tmp *dst, struct cdata *src)
 	dst->sec = src->sec;
 }
 
-static void fill_cdata(struct cdata *dst, struct tmp *tmp)
+static void fill_cdata(struct cdata *dst, struct date *date)
 {
-	dst->year = tmp->year;
-	dst->mon = tmp->mon;
-	dst->mday = tmp->mday;
-	dst->hour = tmp->hour;
-	dst->min = tmp->min;
-	dst->sec = tmp->sec;
+	dst->year = date->year;
+	dst->mon = date->mon;
+	dst->mday = date->mday;
+	dst->hour = date->hour;
+	dst->min = date->min;
+	dst->sec = date->sec;
 }
 
 static void progress_bar(WINDOW *win, struct cdata *cdata, int r0, int r1)
@@ -136,7 +136,7 @@ static double aspect_error(double delta, double aspect)
 	return (fabs(err1) <= fabs(err2)) ? err1 : err2;
 }
 
-static int find_sign_entry(WINDOW *win, struct cdata *cdata, struct tmp **tmp, double d, double u, int p0, int r0, int r1, char **list)
+static int find_sign_entry(WINDOW *win, struct cdata *cdata, struct date **date, double d, double u, int p0, int r0, int r1, char **list)
 {
 	werase(win);
 	wrefresh(win);
@@ -184,8 +184,8 @@ static int find_sign_entry(WINDOW *win, struct cdata *cdata, struct tmp **tmp, d
 				return c;
 				
 			list[c] = ecalloc(1, MAXBUF);
-			tmp[c] = ecalloc(1, sizeof(*tmp[c]));
-			fill_tmp(tmp[c], cdata);
+			date[c] = ecalloc(1, sizeof(*date[c]));
+			fill_date(date[c], cdata);
 			snprintf(list[c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
 			c++;
 		}
@@ -200,10 +200,9 @@ static int find_sign_entry(WINDOW *win, struct cdata *cdata, struct tmp **tmp, d
 		}
 		last = xx[LONG];
 	}
-
 }
 
-static int find_aspect(WINDOW *win, struct cdata *cdata, struct tmp **tmp,
+static int find_aspect(WINDOW *win, struct cdata *cdata, struct date **date,
 double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char **list)
 {
 	werase(win);
@@ -294,8 +293,8 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 				return c;
 				
 			list[c] = ecalloc(1, MAXBUF);
-			tmp[c] = ecalloc(1, sizeof(*tmp[c]));
-			fill_tmp(tmp[c], cdata);
+			date[c] = ecalloc(1, sizeof(*date[c]));
+			fill_date(date[c], cdata);
 			snprintf(list[c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
 			c++;
 		}
@@ -326,13 +325,13 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 }
 
 static void print_asp_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
-WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
+WINDOW *win, WINDOW *subwin, struct date **date, char **list, int c)
 {
-	ITEM **item = ecalloc(idx+1, sizeof(*item));
+	ITEM **item = ecalloc(c+1, sizeof(*item));
 	
-	for (int i = 0; i < idx; ++i)
+	for (int i = 0; i < c; ++i)
 		item[i] = new_item(list[i], NULL);
-	item[idx] = NULL;
+	item[c] = NULL;
 
 	MENU *menu = new_menu(item);	
 	
@@ -344,7 +343,7 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 	menu_opts_off(menu, O_NONCYCLIC);
 	
 	post_menu(menu);
-	fill_cdata(cdata[ui->cc], tmp[0]);
+	fill_cdata(cdata[ui->cc], date[0]);
 	wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "find");
 	doupdate();
 	
@@ -375,7 +374,7 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 		{
 			s = current_item(menu);
 			iret = item_index(s);
-			fill_cdata(cdata[ui->cc], tmp[iret]);
+			fill_cdata(cdata[ui->cc], date[iret]);
 			wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "find");
 			doupdate();
 			up = FALSE;
@@ -385,90 +384,128 @@ WINDOW *win, WINDOW *subwin, struct tmp **tmp, char **list, int idx)
 	set_menu_items(menu, NULL);
 	free_menu(menu);
 	
-	for (int i = 0; i < idx; ++i)
+	for (int i = 0; i < c; ++i)
 		free_item(item[i]);
 	free(item);
 }
 
-void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+struct field_spec {
+	int id;
+	const char *label;
+	int width;
+	int row;
+	bool is_int;
+	int min;
+	int max;
+	const char *initial_val;
+};
+
+static struct field_spec entry_field[] = {
+	{ F_SIGN,	"sign",		12,	1,	FALSE,	0,	0,	NULL },
+	{ F_PL0,	"planet",	12,	4,	FALSE,	0,	0,	NULL },
+	{ F_LR,		"lo year",	12,	7,	TRUE,	MIN_YEAR,	MAX_YEAR,	NULL },
+	{ F_HR,		"hi year",	12,	10,	TRUE,	MIN_YEAR,	MAX_YEAR,	NULL },
+	{ F_FIND,	" ",		8,	13,	FALSE,	0,	0,	"[ find ]"}
+};
+
+static struct field_spec aspect_field[] = {
+	{ F_SIGN,	"sign",		12,	1, FALSE,	0,	0,	NULL },
+	{ F_PL0,	"planet",	12,	4,	FALSE,	0,	0,	NULL },
+	{ F_PL1,	"planet",	12,	7, FALSE,	0,	0,	NULL },
+	{ F_LR,		"lo year",	12,	10, TRUE,	MIN_YEAR,	MAX_YEAR,	NULL },
+	{ F_HR,		"hi year",	12,	13,	TRUE,	MIN_YEAR,	MAX_YEAR,	NULL },
+	{ F_ASPECT,	"aspect",	12,	16, TRUE,	0,	180,	"0" },
+	{ F_ORB,	"orb",		12,	19,	TRUE,	0,	180,	"0" },
+	{ F_FIND,	" ",		8, 22,	FALSE,	0,	0,	"[ find ]"}
+};
+
+static FIELD *make_field(const struct field_spec *spec)
 {
-	char **list = ecalloc(MAXBUF, sizeof(*list));
-	int height = 26;
-	int width = 16;
-	int sb = 1;
-	int fl = 12;
-	
-	int sy = 3;
-	int sx = (COLS - width);
-	
-	WINDOW *win = newwin(height, width, sy, sx);
-	WINDOW *subwin = derwin(win, height - 2, width - 2, 0, 0);
-	
-	wbkgdset(win, COLOR_PAIR(M_COLOR));
-	
-	keypad(win, TRUE);	
-	
-	FIELD *field[F_MAX];
-	field[F_SIGN] = new_field(1, fl, 2, 2, 0, 0);
-	set_field_back(field[F_SIGN], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(field[F_SIGN], O_STATIC);
-	field_opts_off(field[F_SIGN], O_AUTOSKIP);
-	
-	field[F_PL0] = new_field(1, fl, 5, 2, 0, 0);
-	set_field_back(field[F_PL0], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(field[F_PL0], O_STATIC);
-	field_opts_off(field[F_PL0], O_AUTOSKIP);
-	
-	field[F_PL1] = new_field(1, fl, 8, 2, 0, 0);
-	set_field_back(field[F_PL1], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(field[F_PL1], O_STATIC);
-	field_opts_off(field[F_PL1], O_AUTOSKIP);
-	
-	field[F_LR] = new_field(1, fl, 11, 2, 0, 0);
-	set_field_back(field[F_LR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(field[F_LR], O_STATIC);
-	field_opts_off(field[F_LR], O_AUTOSKIP);
-	set_field_type(field[F_LR], TYPE_INTEGER, 0, MIN_YEAR, MAX_YEAR);
-	
-	field[F_HR] = new_field(1, fl, 14, 2, 0, 0);
-	set_field_back(field[F_HR], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(field[F_HR], O_STATIC);
-	field_opts_off(field[F_HR], O_AUTOSKIP);
-	set_field_type(field[F_HR], TYPE_INTEGER, 0, MIN_YEAR, MAX_YEAR);
-	
-	field[F_ASPECT] = new_field(1, fl, 17, 2, 0, 0);
-	set_field_back(field[F_ASPECT], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(field[F_ASPECT], O_STATIC);
-	field_opts_off(field[F_ASPECT], O_AUTOSKIP);
-	set_field_buffer(field[F_ASPECT], 0, "0");
-	set_field_type(field[F_ASPECT], TYPE_INTEGER, 0, 0, 360);
-	
-	field[F_ORB] = new_field(1, fl, 20, 2, 0, 0);
-	set_field_back(field[F_ORB], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(field[F_ORB], O_STATIC);
-	field_opts_off(field[F_ORB], O_AUTOSKIP);
-	set_field_buffer(field[F_ORB], 0, "0");
-	set_field_type(field[F_ORB], TYPE_INTEGER, 0, 0, 360);
-	
-	field[F_FIND] = new_field(1, 8, 23, sb, 0, 0);
-	set_field_buffer(field[F_FIND], 0, "[ find ]");
-	field_opts_off(field[F_FIND], O_EDIT);
-	
-	field[F_NULL] = NULL;
+	FIELD *field = new_field(1, spec->width, spec->row, 1, 0, 0);
+
+	if (spec->initial_val)
+		set_field_buffer(field, 0, spec->initial_val);
+	if (spec->id == F_FIND)
+	{
+		set_field_back(field, COLOR_PAIR(M_COLOR));
+		field_opts_off(field, O_EDIT);
+	}
+	else
+	{
+		set_field_back(field, COLOR_PAIR(M_COLOR) | A_UNDERLINE);
+		field_opts_off(field, O_STATIC | O_AUTOSKIP);
+		if (spec->is_int)
+			set_field_type(field, TYPE_INTEGER, 0, spec->min, spec->max);
+	}
+	return field;
+}
+
+static FIELD *fid(struct field_spec *spec, FIELD **field, size_t count, int id)
+{
+	for (size_t i = 0; i < count; ++i)
+	{
+		if (spec[i].id == id)
+			return field[i];
+	}
+	return NULL;
+}
+
+static char *fval(struct field_spec *spec, FIELD **field, size_t count, int id)
+{
+	FIELD *f = fid(spec, field, count, id);
+	char *val = field_buffer(f, 0);
+	ftrim(f, val);
+	return val;
+}
+
+static FORM *make_form(WINDOW *win, WINDOW *subwin,
+struct field_spec *spec, size_t count,  FIELD *field[F_MAX])
+{
+	for (size_t i = 0; i < count; ++i)
+		field[i] = make_field(&spec[i]);
+		
+	field[count] = NULL;
 	
 	FORM *form = new_form(field);
+	
 	set_form_win(form, win);
 	set_form_sub(form, subwin);
+	return form;
+}
+		
+void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+{
+	int ret = item_menu("find", ui->sym.find_name, ui->find, ARR_COUNT(ui->find));
+	if (ret == CANCEL)
+		return;
+		
+	struct field_spec *spec = NULL;
+	size_t count = 0;
+	if (ret == FIND_ASPECT)
+	{
+		spec = aspect_field;
+		count = ARR_COUNT(aspect_field);
+	}
+	else if (ret == FIND_ENTRY)
+	{
+		spec = entry_field;
+		count = ARR_COUNT(entry_field);
+	}
+		
+	int width = 16, sy = 3, sx = (COLS - width), height = (ret == FIND_ASPECT) ? 26 : 17;
 	
+	WINDOW *win = newwin(height, width, sy, sx);
+	WINDOW *subwin = derwin(win, height - 2, width - 2, 1, 1);
+	FIELD *field[F_MAX];
+	
+	wbkgdset(win, COLOR_PAIR(M_COLOR));
+	keypad(win, TRUE);	
+	
+	FORM *form = make_form(win, subwin, spec, count, field);
 	post_form(form);
 	
-	mvwaddstr(win, 1, 1, "sign");
-	mvwaddstr(win, 4, 1, "planet");
-	mvwaddstr(win, 7, 1, "planet");
-	mvwaddstr(win, 10, 1, "low range");
-	mvwaddstr(win, 13, 1, "hi range");
-	mvwaddstr(win, 16, 1, "aspect");
-	mvwaddstr(win, 19, 1, "orb");
+	for (size_t i = 0; i < count; ++i)
+		mvwaddstr(win, spec[i].row, 1, spec[i].label);
 	
 	box(win, 0, 0);
 	
@@ -477,10 +514,13 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	pos_form_cursor(form);
 	curs_set(1);
 	
-	FIELD *current = NULL;
-	int index = 0;
+	char **list = ecalloc(MAXBUF, sizeof(*list));
+	struct date **date = ecalloc(MAXBUF, sizeof(*date));
 	
 	int done = 0, ch = 0, c = 0;
+	
+	FIELD *find_field = fid(spec, field, count, F_FIND);
+	
 	while(!done && (ch = wgetch(win)))
 	{
 		switch (ch)
@@ -490,7 +530,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 				done = 1;
 				break;	
 			case '\n':
-				if (index == F_FIND)
+				if (current_field(form) == find_field)
 				{
 					form_driver(form, REQ_VALIDATION);
 					done = 1;
@@ -519,88 +559,75 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 				break;
 			case 27:
 				if (esc_case(win) == TRUE)
-				{
-					c = TRUE;
-					done = TRUE;
-				}
+					goto cleanup;
 				break;
 			default:
 				form_driver(form, ch);
 				break;
 		}
-		current = current_field(form);
-		index = field_index(current);
 		
-		if (index == F_FIND)
-			set_field_back(field[F_FIND], COLOR_PAIR (M_COLOR) | A_REVERSE);
+		if (current_field(form) == find_field)
+			set_field_back(find_field, COLOR_PAIR (M_COLOR) | A_REVERSE);
 		else
-			set_field_back(field[F_FIND], COLOR_PAIR (M_COLOR));
+			set_field_back(find_field, COLOR_PAIR (M_COLOR));
 			
 		pos_form_cursor(form);
 		box(win, 0, 0);
-	
 		wrefresh(win);
 	}
 	curs_set(0);
 	
-	int idx = 0;
-	struct tmp **tmp = ecalloc(MAXBUF, sizeof(*tmp));
+	char *sign, *p0, *p1, *r0, *r1, *a, *orb;
+	int du[2] = {0};
 	
-	if (!c)
+	if (ret == FIND_ASPECT)
 	{
-		char *sign = field_buffer(field[F_SIGN], 0);
-		char *p0 = field_buffer(field[F_PL0], 0);
-		char *p1 = field_buffer(field[F_PL1], 0);
-		char *r0 = field_buffer(field[F_LR], 0);
-		char *r1 = field_buffer(field[F_HR], 0);
-		char *a = field_buffer(field[F_ASPECT], 0);
-		char *orb = field_buffer(field[F_ORB], 0);
+		sign = fval(spec, field, count, F_SIGN);
+		p0 = fval(spec, field, count, F_PL0);
+		p1 = fval(spec, field, count, F_PL1);
+		r0 = fval(spec, field, count, F_LR);
+		r1 = fval(spec, field, count, F_HR);
+		a = fval(spec, field, count, F_ASPECT);
+		orb = fval(spec, field, count, F_ORB);
 		
-		ftrim(field[F_SIGN], sign);
-		ftrim(field[F_PL0], p0);
-		ftrim(field[F_PL1], p1);
-		ftrim(field[F_LR], r0);
-		ftrim(field[F_HR], r1);
-		ftrim(field[F_ASPECT], a);
-		ftrim(field[F_ORB], orb);
-		
-		int du[2] = {0};
 		sign_long(ui, sign, du);
 		pl_name(ui, p0);
 		pl_name(ui, p1);
-		
 		cdata[ui->cc]->year = estrtol(r0, 1970);
 		
-		if (p1[0] == '\0')
-		{
-			if (p0[0] == '\0')
-				goto cleanup;
-			idx = find_sign_entry(win, cdata[ui->cc], tmp, du[0], du[1], estrtol(p0, SE_SUN), estrtol(r0, 1970), estrtol(r1, 1970), list);
-		}
-		else if (p0[0] == '\0')
-		{
-			if (p1[0] == '\0')
-				goto cleanup;
-			idx = find_sign_entry(win, cdata[ui->cc], tmp, du[0], du[1], estrtol(p1, SE_SUN), estrtol(r0, 1970), estrtol(r1, 1970), list);
-		}
-		else
-			idx = find_aspect(win, cdata[ui->cc], tmp, du[0], du[1], 
-			estrtol(p0, -1), estrtol(p1, -1), estrtol(r0, 1970), estrtol(r1, 1970), estrtod(orb, 1.0), estrtod(a, 0.0), list);
+		c = find_aspect(win, cdata[ui->cc], date, du[0], du[1], 
+		estrtol(p0, SE_SUN), estrtol(p1, SE_MOON), estrtol(r0, 1970),
+		estrtol(r1, 1970), estrtod(orb, 1.0), estrtod(a, 0.0), list);
 	}
-			
+	
+	if (ret == FIND_ENTRY)
+	{
+		sign = fval(spec, field, count, F_SIGN);
+		p0 = fval(spec, field, count, F_PL0);
+		r0 = fval(spec, field, count, F_LR);
+		r1 = fval(spec, field, count, F_HR);
+		
+		sign_long(ui, sign, du);
+		pl_name(ui, p0);
+		cdata[ui->cc]->year = estrtol(r0, 1970);
+		
+		c = find_sign_entry(win, cdata[ui->cc], date, du[0], du[1],
+		estrtol(p0, SE_SUN), estrtol(r0, 1970), estrtol(r1, 1970), list);
+	}
+	
+	if (c > 0)
+	{
+		werase(win);
+		print_asp_menu(cdata, pxx, ui, planet, zodiac, win, subwin, date, list, c);
+	}
+	
 	cleanup:
 	unpost_form(form);
 	set_form_fields(form, NULL);
-	for (int i = 0; i < F_NULL; ++i)
+	for (size_t i = 0; i < count; ++i)
 		free_field(field[i]);
 	free_form(form);
 	
-	if (idx > 0)
-	{
-		werase(win);
-		print_asp_menu(cdata, pxx, ui, planet, zodiac, win, subwin, tmp, list, idx);
-	}
-		
 	werase(subwin);
 	wrefresh(subwin);
 	werase(win);
@@ -608,10 +635,10 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	delwin(subwin);
 	delwin(win);
 	
-	for (int i = 0; i < idx; ++i)
+	for (int i = 0; i < c; ++i)
 		free(list[i]);
 	free(list);
-	for (int i = 0; i < idx; ++i)
-		free(tmp[i]);
-	free(tmp);
+	for (int i = 0; i < c; ++i)
+		free(date[i]);
+	free(date);
 }

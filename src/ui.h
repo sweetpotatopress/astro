@@ -32,6 +32,9 @@
 #define RELEASE 0
 #define FIRDAR 1
 
+#define FIND_ASPECT 0
+#define FIND_ENTRY 1
+
 #define LWINY 40
 #define LWINX 33
 #define LWIN_Y 0
@@ -127,6 +130,7 @@ struct zxx {
 #define HNAME_MAX 12
 #define ONAME_MAX 7
 #define TLNAME_MAX 2
+#define FIND_MAX 2
 
 #define CANCEL -1
 
@@ -142,6 +146,7 @@ struct ui_sym {
 	const char *hname[HNAME_MAX];
 	const char *oname[ONAME_MAX];
 	const char *tlname[TLNAME_MAX];
+	const char *find_name[FIND_MAX];
 };
 
 #define PLINE 2560
@@ -203,6 +208,7 @@ struct ui {
 	int hsys[HNAME_MAX];
 	int outer[ONAME_MAX];
 	int timelord[TLNAME_MAX];
+	int find[FIND_MAX];
 	struct ui_sym sym;
 	WINDOW *pad;
 	

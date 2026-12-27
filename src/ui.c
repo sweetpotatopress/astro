@@ -77,7 +77,10 @@ void ui_init(struct ui *ui)
 		"single", "transits", "synastry", "fixed stars", "dodekatemoria", "antiscia", "contra-antiscia" },
 		
 		.tlname = {
-		"zodiacal releasing", "firdaria" }
+		"zodiacal releasing", "firdaria" },
+		
+		.find_name = {
+		"aspect", "sign entry" }
 	};
 	
 	int se[ZMAX] = { 
@@ -99,6 +102,10 @@ void ui_init(struct ui *ui)
 	int timelord[TLNAME_MAX] = {
 	RELEASE, FIRDAR };
 	memcpy(ui->timelord, timelord, sizeof timelord);
+	
+	int find[FIND_MAX] = {
+	FIND_ASPECT, FIND_ENTRY };
+	memcpy(ui->find, find, sizeof find);
 	
 	ui->cc = 1;
 	
