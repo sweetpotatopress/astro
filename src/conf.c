@@ -422,6 +422,7 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	sy+= 2;
 	
 	field[C_HSYS] = new_field(1, 11, sy, sx, 0, 0);
+	field_opts_off(field[C_HSYS], O_EDIT);
 	sy+= 2;
 	
 	field[C_FIXED] = new_field(1, 11, sy, sx, 0, 0);
