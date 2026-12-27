@@ -33,7 +33,7 @@
 #define FIRDAR 1
 
 #define FIND_ASPECT 0
-#define FIND_ENTRY 1
+#define FIND_INGRESS 1
 
 #define LWINY 40
 #define LWINX 33

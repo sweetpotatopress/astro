@@ -137,7 +137,7 @@ static void record_hit(struct cdata *cdata, char **list, struct date **date, int
 	(*c)++;
 }
 
-static int find_sign_entry(WINDOW *win, struct cdata *cdata, struct date **date, double d, double u, int p0, int r0, int r1, char **list)
+static int find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **date, double d, double u, int p0, int r0, int r1, char **list)
 {
 	werase(win);
 	wrefresh(win);
@@ -395,7 +395,7 @@ struct field_spec {
 	const char *initial_val;
 };
 
-static struct field_spec entry_field[] = {
+static struct field_spec ingress_field[] = {
 	{ F_SIGN,	"sign",		12,	1,	FALSE,	0,	0,	NULL },
 	{ F_PL0,	"planet",	12,	4,	FALSE,	0,	0,	NULL },
 	{ F_LR,		"lo year",	12,	7,	TRUE,	MIN_YEAR,	MAX_YEAR,	NULL },
@@ -481,10 +481,10 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		spec = aspect_field;
 		count = ARR_COUNT(aspect_field);
 	}
-	else if (ret == FIND_ENTRY)
+	else if (ret == FIND_INGRESS)
 	{
-		spec = entry_field;
-		count = ARR_COUNT(entry_field);
+		spec = ingress_field;
+		count = ARR_COUNT(ingress_field);
 	}
 		
 	int width = 16, sy = 3, sx = (COLS - width), height = (ret == FIND_ASPECT) ? 26 : 17;
@@ -598,7 +598,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		estrtol(r1, 1970), estrtod(orb, 1.0), estrtod(a, 0.0), list);
 	}
 	
-	if (ret == FIND_ENTRY)
+	if (ret == FIND_INGRESS)
 	{
 		sign = fval(spec, field, count, F_SIGN);
 		p0 = fval(spec, field, count, F_PL0);
@@ -609,7 +609,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		pl_name(ui, p0);
 		cdata[ui->cc]->year = estrtol(r0, 1970);
 		
-		c = find_sign_entry(win, cdata[ui->cc], date, du[0], du[1],
+		c = find_sign_ingress(win, cdata[ui->cc], date, du[0], du[1],
 		estrtol(p0, SE_SUN), estrtol(r0, 1970), estrtol(r1, 1970), list);
 	}
 	

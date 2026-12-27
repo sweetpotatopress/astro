@@ -80,7 +80,7 @@ void ui_init(struct ui *ui)
 		"zodiacal releasing", "firdaria" },
 		
 		.find_name = {
-		"aspect", "sign entry" }
+		"aspect", "sign ingress" }
 	};
 	
 	int se[ZMAX] = { 
@@ -104,7 +104,7 @@ void ui_init(struct ui *ui)
 	memcpy(ui->timelord, timelord, sizeof timelord);
 	
 	int find[FIND_MAX] = {
-	FIND_ASPECT, FIND_ENTRY };
+	FIND_ASPECT, FIND_INGRESS };
 	memcpy(ui->find, find, sizeof find);
 	
 	ui->cc = 1;
