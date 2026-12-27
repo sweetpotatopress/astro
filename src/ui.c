@@ -720,11 +720,11 @@ static int bound_check(int sign, int degree)
 	return -1;
 }
 
-static void dignity_check(int *zodiac[], double *planet[], int result[PLMAX][CALMAX], struct pxx *pxx)
+static void dignity_check(int *zodiac[], double *planet[], int result[MAX_IPL][CALMAX], struct pxx *pxx)
 {
 	int chart_sect = sect(pxx);
 	int ipl = 0;
-	for (; ipl < PLMAX; ++ipl)
+	for (; ipl < MAX_IPL; ++ipl)
 	{
 		int sign = (int)planet[ipl][SIGN];
 		int degree = (int)planet[ipl][DEGREE];
@@ -752,13 +752,13 @@ static void dignity_check(int *zodiac[], double *planet[], int result[PLMAX][CAL
 	}
 }
 
-static void mutual_reception(WINDOW *win, int starty, int planet, int result[PLMAX][CALMAX])
+static void mutual_reception(WINDOW *win, int starty, int planet, int result[MAX_IPL][CALMAX])
 {
 	for (int c = CRULER; c < CALMAX; ++c)
 	{
 		int ipl = result[planet][c];
 		
-		if (ipl >= 0 && ipl < PLMAX && ipl != planet && result[ipl][c] == planet)
+		if (ipl >= 0 && ipl < MAX_IPL && ipl != planet && result[ipl][c] == planet)
 			string_color(win, starty, 4 + (c*4), "+", AIR);
 	}
 }
@@ -864,11 +864,11 @@ void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **pl
 	mvwprintw(ui->left_win, starty, startx, "--:---:---:---:---:---:---:-xx");
 	++starty;
 	
-	int result[PLMAX][CALMAX] = {0};
+	int result[MAX_IPL][CALMAX] = {0};
 	dignity_check(zodiac, planet, result, pxx);
 	int dig[] = { CRULER, CEXALT, CTRIPL, CBOUND, CDECAN, CDETRI, CFALL };
 	
-	for (int ipl = 0; ipl < PLMAX; ++ipl)
+	for (int ipl = 0; ipl < MAX_IPL; ++ipl)
 	{
 		if (ipl == div0)
 		{

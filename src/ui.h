@@ -89,7 +89,7 @@
 #define CFALL 6
 #define CALMAX 7
 
-#define PLMAX 16
+#define MAX_IPL 16
 
 #define ARI 0
 #define TAU 1
