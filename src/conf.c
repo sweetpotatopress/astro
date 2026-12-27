@@ -165,28 +165,6 @@ static void set_current(FIELD **field, struct cdata *cdata)
 	set_field_buffer(field[C_LONGITUDE], 0, buf);
 }
 
-static void field_label(struct ui *ui)
-{
-	const char *label[] = {
-		"timezone",
-		"latitude",
-		"longitude",
-		"house sys",
-		"fixed stars",
-		"aspect",
-		"size",
-		NULL };
-		
-	int y = 3, x = 1;
-	
-	for (size_t i = C_TIMEZONE; i < C_ASP; ++i, y+=2)
-		mvwprintw(ui->config_win, y, x, "%s", label[i]);
-	mvwprintw(ui->config_win, y, x, "%s", label[C_ASP]);
-	x+= 17;
-	mvwprintw(ui->config_win, y, x, "%s", label[C_SIZE]);
-	x-= 17;
-}
-
 static void button_toggle(FIELD **field, int idx, int *trig)
 {
 	if (*trig)
@@ -207,7 +185,7 @@ static void print_house(FIELD **field, struct cdata *cdata, struct ui *ui, int h
 	house_idx(cdata, ui, hs);
 	mvwprintw(ui->config_win, 9, 28, "                ");
 	wattron(ui->config_win, A_UNDERLINE);
-	mvwprintw(ui->config_win, 9, 26, "%s", ui->sym.hname[cdata->hidx]);
+	mvwprintw(ui->config_win, 9, 28, "%s", ui->sym.hname[cdata->hidx]);
 	wattroff(ui->config_win, A_UNDERLINE);
 }
 
@@ -377,13 +355,24 @@ static void fixedstar_menu(struct ui *ui, double **planet, char *buffer)
 	delwin(left.win);
 	delwin(right.win);
 }
+
+static struct field_spec conf[] = {
+	{ C_TIMEZONE,	"timezone:",	30,	0,	14,	FALSE,	NULL },
+	{ C_LATITUDE,	"latitude:",	11,	2,	14,	FALSE,	NULL },
+	{ C_LONGITUDE,	"longitude:",	11,	4,	14,	FALSE,	NULL },
+	{ C_HSYS,		"house sys:",	11,	6,	14,	TRUE,	"[ choose ]" },
+	{ C_FIXED,		"fixed stars:",	11,	8,	14,	TRUE,	"[ choose ]" },
+	{ C_ASP,		"aspects:",		3,	10,	14,	TRUE,	"on " },
+	{ C_SIZE,		"size:",		3,	10,	25,	TRUE,	"on " },
+};
 	
 int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 {
 	int ret = 0;
 	FIELD *field[C_MAX] = { NULL };
-	FORM *form = NULL;
-	int sy = 0, sx = 12;
+	
+	struct field_spec *spec = conf;
+	size_t count = ARR_COUNT(conf);
 	
 	char **buffer = ecalloc(C_NULL, sizeof *buffer);
 	for (int i = C_TIMEZONE; i < C_NULL; ++i)
@@ -403,61 +392,23 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	curs_set(1);
 	keypad(ui->config_win, TRUE);
 	
-	field[C_TIMEZONE] = new_field(1, 30, sy, sx, 0, 0);
-	set_field_back(field[C_TIMEZONE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	field_opts_off(field[C_TIMEZONE], O_STATIC);
-	field_opts_off(field[C_TIMEZONE], O_AUTOSKIP);
-	sy += 2;
-	
-	field[C_LATITUDE] = new_field(1, 11, sy, sx, 0, 0);
-	set_field_back(field[C_LATITUDE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(field[C_LATITUDE], TYPE_NUMERIC, 5, -90.0, 90.0);
-	field_opts_off(field[C_LATITUDE], O_AUTOSKIP);
-	sy+= 2;
-	
-	field[C_LONGITUDE] = new_field(1, 11, sy, sx, 0, 0);
-	set_field_back(field[C_LONGITUDE], COLOR_PAIR (M_COLOR) | A_UNDERLINE);
-	set_field_type(field[C_LONGITUDE], TYPE_NUMERIC, 5, -180.0, 180.0);
-	field_opts_off(field[C_LONGITUDE], O_AUTOSKIP);
-	sy+= 2;
-	
-	field[C_HSYS] = new_field(1, 11, sy, sx, 0, 0);
-	field_opts_off(field[C_HSYS], O_EDIT);
-	sy+= 2;
-	
-	field[C_FIXED] = new_field(1, 11, sy, sx, 0, 0);
-	field_opts_off(field[C_FIXED], O_EDIT);
-	sy+= 2;
-	
-	field[C_ASP] = new_field(1, 3, sy, sx, 0, 0);
-	button_toggle(field, C_ASP, &ui->aspect_trig);
-	field_opts_off(field[C_ASP], O_EDIT);
-	
-	sx += 10;
-	field[C_SIZE] = new_field(1, 3, sy, sx, 0, 0);
-	button_toggle(field, C_SIZE, &ui->lht);
-	field_opts_off(field[C_SIZE], O_EDIT);
-	sx -= 10;
-	
-	field[C_NULL] = NULL;
-
-	form = new_form(field);
-	set_form_win(form, ui->config_win);
-	set_form_sub(form, ui->config_subwin);
-	
+	FORM *form = make_form(ui->config_win, ui->config_subwin, spec, count, field);
 	post_form(form);
-    field_label(ui);
-    
+	
+	for (size_t i = C_TIMEZONE; i < C_SIZE; ++i)
+		mvwaddstr(ui->config_win, spec[i].row+3, 1, spec[i].label);
+	mvwaddstr(ui->config_win, spec[C_SIZE].row+3, 20, spec[C_SIZE].label);
+	button_toggle(field, C_ASP, &ui->aspect_trig);
+	button_toggle(field, C_SIZE, &ui->lht);
+ 
 	config_parse(buffer);
 	btf(field, buffer);
 	
-	set_field_buffer(field[C_FIXED], 0, "[ choose ]");
 	print_house(field, cdata, ui, ui->conf_hsys);
 
 	set_current_field(form, field[C_HSYS]);
 	set_field_back(field[C_HSYS], COLOR_PAIR (M_COLOR) | A_REVERSE);
 	pos_form_cursor(form);
-
 	wrefresh(ui->config_win);
 	
 	int hs = ui->conf_hsys;
