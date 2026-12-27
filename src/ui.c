@@ -203,6 +203,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			break;
 		case 'R':
 			cdata[ui->cc]->df = FALSE;
+			cdata[ui->cc]->gflag = SE_GREG_CAL;
 			cdata_clear(cdata[ui->cc]);
 			ecst_init(planet, cdata[ui->cc]->se);
 			planet_init(planet, ui->cc, pxx);

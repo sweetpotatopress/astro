@@ -136,7 +136,7 @@ static struct field_spec input[] = {
 	{ LATITUDE,	"latitude:",	11,	20,	13,	FALSE,	NULL },
 	{ LONGITUDE,"longitude:",	11,	22,	13,	FALSE,	NULL },
 	{ HOUSESYS,	"house sys:",	11,	24,	13,	TRUE,	"[ choose ]" },
-	{ CALENDAR,	"greg/ju:",		9,	26,	13,	TRUE,	"gregorian" }
+	{ CALENDAR,	"greg/jul:",	9,	26,	13,	TRUE,	"gregorian" }
 };
 
 void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
