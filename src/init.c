@@ -33,18 +33,6 @@ void ecst_init(double *planet[], double *se)
 	se[E_INIT] = 0;
 }
 
-void house_idx(struct cdata *cdata, struct ui *ui, int h)
-{
-	for (int i = 0; i < 11; ++i)
-	{
-		if (ui->hsys[i] == h)
-		{
-			cdata->hidx = i;
-			break;
-		}
-	}
-}
-
 void planet_init(double *planet[], int cc, struct pxx **pxx)
 {
 	double *new[] = {

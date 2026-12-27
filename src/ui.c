@@ -484,6 +484,18 @@ void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **p
 	}
 }
 
+void house_idx(struct cdata *cdata, struct ui *ui, int h)
+{
+	for (int i = 0; i < HNAME_MAX; ++i)
+	{
+		if (ui->hsys[i] == h)
+		{
+			cdata->hidx = i;
+			break;
+		}
+	}
+}
+
 static void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	set_timezone(cdata->timezone);
