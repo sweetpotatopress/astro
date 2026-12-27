@@ -279,14 +279,18 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		if (step < 1)
 			step = 1;
 			
-		bool crossing = have_prev && 
+		bool in_sign =
+		xx0[LONG] > d && xx0[LONG] < u &&
+		xx1[LONG] > d && xx1[LONG] < u;
+	
+		bool crossing =
+		in_sign && have_prev && 
 		prev_error * error < 0.0 &&
 		fabs(prev_error) + fabs(error) <= max_angle_step;
 			
-		bool hit = fabs(error) <= orb + tolerance &&
-		xx0[LONG] > d && xx0[LONG] < u &&
-		xx1[LONG] > d && xx1[LONG] < u;
-		
+		bool hit = 
+		in_sign && fabs(error) <= orb + tolerance;
+	
 		if ((hit || crossing) && !in_orb)
 		{
 			if (c >= MAXBUF)
