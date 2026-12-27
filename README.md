@@ -53,8 +53,11 @@ z (time lord menu)
 			zodiacal releasing
 			firdaria
 
+f (find menu)
+			aspect find
+			sign entry find
+			
 h			house system menu
-f			aspect find
 s			solar return
 
 c			default config
