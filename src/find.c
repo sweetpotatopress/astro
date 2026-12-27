@@ -384,43 +384,32 @@ WINDOW *win, WINDOW *subwin, struct date **date, char **list, int c)
 	free(item);
 }
 
-struct field_spec {
-	int id;
-	const char *label;
-	int width;
-	int row;
-	bool is_int;
-	int min;
-	int max;
-	const char *initial_val;
-};
-
 static struct field_spec ingress_field[] = {
-	{ F_SIGN,	"sign",		12,	1,	FALSE,	0,	0,	NULL },
-	{ F_PL0,	"planet",	12,	4,	FALSE,	0,	0,	NULL },
-	{ F_LR,		"lo year",	12,	7,	TRUE,	MIN_YEAR,	MAX_YEAR,	NULL },
-	{ F_HR,		"hi year",	12,	10,	TRUE,	MIN_YEAR,	MAX_YEAR,	NULL },
-	{ F_FIND,	" ",		8,	13,	FALSE,	0,	0,	"[ find ]"}
+	{ F_SIGN,	"sign",		12,	1,	1,	FALSE,	NULL },
+	{ F_PL0,	"planet",	12,	4,	1,	FALSE,	NULL },
+	{ F_LR,		"lo year",	12,	7,	1,	FALSE,	NULL },
+	{ F_HR,		"hi year",	12,	10,	1,	FALSE,	NULL },
+	{ F_FIND,	" ",		8,	13,	1,	TRUE,	"[ find ]"}
 };
 
 static struct field_spec aspect_field[] = {
-	{ F_SIGN,	"sign",		12,	1, FALSE,	0,	0,	NULL },
-	{ F_PL0,	"planet",	12,	4,	FALSE,	0,	0,	NULL },
-	{ F_PL1,	"planet",	12,	7, FALSE,	0,	0,	NULL },
-	{ F_LR,		"lo year",	12,	10, TRUE,	MIN_YEAR,	MAX_YEAR,	NULL },
-	{ F_HR,		"hi year",	12,	13,	TRUE,	MIN_YEAR,	MAX_YEAR,	NULL },
-	{ F_ASPECT,	"aspect",	12,	16, TRUE,	0,	180,	"0" },
-	{ F_ORB,	"orb",		12,	19,	TRUE,	0,	180,	"0" },
-	{ F_FIND,	" ",		8, 22,	FALSE,	0,	0,	"[ find ]"}
+	{ F_SIGN,	"sign",		12,	1,	1,	FALSE,	NULL },
+	{ F_PL0,	"planet",	12,	4,	1,	FALSE,	NULL },
+	{ F_PL1,	"planet",	12,	7,	1,	FALSE,	NULL },
+	{ F_LR,		"lo year",	12,	10,	1,	FALSE,	NULL },
+	{ F_HR,		"hi year",	12,	13,	1,	FALSE,	NULL },
+	{ F_ASPECT,	"aspect",	12,	16, 1,	FALSE,	"0" },
+	{ F_ORB,	"orb",		12,	19,	1,	FALSE,	"0" },
+	{ F_FIND,	" ",		8, 22,	1,	TRUE,	"[ find ]"}
 };
 
-static FIELD *make_field(const struct field_spec *spec)
+FIELD *make_field(const struct field_spec *spec)
 {
-	FIELD *field = new_field(1, spec->width, spec->row, 1, 0, 0);
+	FIELD *field = new_field(1, spec->width, spec->row, spec->col, 0, 0);
 
 	if (spec->initial_val)
 		set_field_buffer(field, 0, spec->initial_val);
-	if (spec->id == F_FIND)
+	if (spec->button == TRUE)
 	{
 		set_field_back(field, COLOR_PAIR(M_COLOR));
 		field_opts_off(field, O_EDIT);
@@ -428,9 +417,7 @@ static FIELD *make_field(const struct field_spec *spec)
 	else
 	{
 		set_field_back(field, COLOR_PAIR(M_COLOR) | A_UNDERLINE);
-		field_opts_off(field, O_STATIC | O_AUTOSKIP);
-		if (spec->is_int)
-			set_field_type(field, TYPE_INTEGER, 0, spec->min, spec->max);
+		field_opts_off(field, O_AUTOSKIP);
 	}
 	return field;
 }
@@ -453,8 +440,7 @@ static char *fval(struct field_spec *spec, FIELD **field, size_t count, int id)
 	return val;
 }
 
-static FORM *make_form(WINDOW *win, WINDOW *subwin,
-struct field_spec *spec, size_t count,  FIELD *field[F_MAX])
+FORM *make_form(WINDOW *win, WINDOW *subwin, struct field_spec *spec, size_t count,  FIELD **field)
 {
 	for (size_t i = 0; i < count; ++i)
 		field[i] = make_field(&spec[i]);

@@ -213,6 +213,16 @@ struct ui;
 #define IN 1
 #define OUT 0
 
+struct field_spec {
+	int id;
+	const char *label;
+	int width;
+	int row;
+	int col;
+	bool button;
+	const char *initial_val;
+};
+
 // astro.c
 void *ecalloc(size_t n, size_t size);
 void *erealloc(void *p, size_t size);
@@ -232,6 +242,8 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
 // find.c
 void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
+FORM *make_form(WINDOW *win, WINDOW *subwin, struct field_spec *spec, size_t count,  FIELD **field);
+FIELD *make_field(const struct field_spec *spec);
 // diary.c
 void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 // io.c
