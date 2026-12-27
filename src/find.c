@@ -120,20 +120,21 @@ static void meantosouth(double *xx)
 	norm360(&xx[LONG]);
 }
 
-static double wrap180(double angle)
-{
-	angle = fmod(angle + 180, 360.0);
-	if (angle < 0.0)
-		angle += 360;
-	return angle - 180.0;
-}
-
 static double aspect_error(double delta, double aspect)
 {
-	double err1 = wrap180(delta - aspect);
-	double err2 = wrap180(delta + aspect);
+	double err1 = remainder(delta - aspect, 360.0);
+	double err2 = remainder(delta + aspect, 360.0);
 	
 	return (fabs(err1) <= fabs(err2)) ? err1 : err2;
+}
+
+static void record_hit(struct cdata *cdata, char **list, struct date **date, int *c)
+{
+	list[*c] = ecalloc(1, MAXBUF);
+	date[*c] = ecalloc(1, sizeof(**date));
+	fill_date(date[*c], cdata);
+	snprintf(list[*c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
+	(*c)++;
 }
 
 static int find_sign_entry(WINDOW *win, struct cdata *cdata, struct date **date, double d, double u, int p0, int r0, int r1, char **list)
@@ -182,12 +183,7 @@ static int find_sign_entry(WINDOW *win, struct cdata *cdata, struct date **date,
 		{
 			if (c >= MAXBUF)
 				return c;
-				
-			list[c] = ecalloc(1, MAXBUF);
-			date[c] = ecalloc(1, sizeof(*date[c]));
-			fill_date(date[c], cdata);
-			snprintf(list[c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
-			c++;
+			record_hit(cdata, list, date, &c);
 		}
 		
 		t+= step;
@@ -295,12 +291,7 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		{
 			if (c >= MAXBUF)
 				return c;
-				
-			list[c] = ecalloc(1, MAXBUF);
-			date[c] = ecalloc(1, sizeof(*date[c]));
-			fill_date(date[c], cdata);
-			snprintf(list[c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
-			c++;
+			record_hit(cdata, list, date, &c);
 		}
 		else if (fabs(rate) > 1e-9)
 		{
@@ -584,6 +575,9 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	char *sign, *p0, *p1, *r0, *r1, *a, *orb;
 	int du[2] = {0};
 	
+	cdata[ui->cc]->mon = 1;
+	cdata[ui->cc]->mday = 1;
+	
 	if (ret == FIND_ASPECT)
 	{
 		sign = fval(spec, field, count, F_SIGN);
@@ -598,7 +592,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		pl_name(ui, p0);
 		pl_name(ui, p1);
 		cdata[ui->cc]->year = estrtol(r0, 1970);
-		
+	
 		c = find_aspect(win, cdata[ui->cc], date, du[0], du[1], 
 		estrtol(p0, SE_SUN), estrtol(p1, SE_MOON), estrtol(r0, 1970),
 		estrtol(r1, 1970), estrtod(orb, 1.0), estrtod(a, 0.0), list);
