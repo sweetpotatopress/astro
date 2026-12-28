@@ -18,23 +18,21 @@
 #include "astro.h"
 #include "ui.h"
 
-#define F_SIGN 0
-#define F_PL0 1
-#define F_PL1 2
-#define F_LR 3
-#define F_HR 4
-#define F_ASPECT 5
-#define F_ORB 6
-#define F_FIND 7
-#define F_NULL 8
-#define F_MAX (F_NULL+1)
+enum { F_SIGN0, F_SIGN1, F_PL0, F_PL1, F_LR, F_HR, F_ASPECT, F_ORB, F_FIND, F_NULL, F_MAX };
 
-static void sign_long(struct ui *ui, char *str, int *du)
+struct find {
+	double sd0, su0, sd1, su1;
+	bool has_s0, has_s1;
+	int p0, p1, r0, r1;
+	double orb, a;
+};
+
+static void sign_long(struct ui *ui, char *str, double *d, double *u)
 {
 	if (strcmp(str, "all") == 0)
 	{
-		du[0] = 0.0;
-		du[1] = 360.0;
+		*d = 0.0;
+		*u = 360.0;
 	}
 	else
 	{
@@ -42,8 +40,8 @@ static void sign_long(struct ui *ui, char *str, int *du)
 		{
 			if (strcmp(str, ui->sym.zo_sym[i]) == 0 || strcmp(str, ui->sym.zo_fname[i]) == 0)
 			{
-				du[0] = i*30;
-				du[1] = (i+1)*30;
+				*d = i*30;
+				*u = (i+1)*30;
 			}
 		}
 	}
@@ -59,12 +57,7 @@ static void pl_name(struct ui *ui, char *p)
 }
 
 struct date {
-	int year;
-	int mon;
-	int mday;
-	int hour;
-	int min;
-	int sec;
+	int year, mon, mday, hour, min, sec;
 };
 
 static void fill_date(struct date *dst, struct cdata *src)
@@ -137,7 +130,7 @@ static void record_hit(struct cdata *cdata, char **list, struct date **date, siz
 	(*c)++;
 }
 
-static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **date, double d, double u, int p0, int r0, int r1, char **list)
+static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **date, struct find *find, char **list)
 {
 	werase(win);
 	wrefresh(win);
@@ -155,9 +148,9 @@ static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **
 	double last = 0;
 	
 	bool sn = FALSE;
-	if (p0 == 10)
+	if (find->p0 == 10)
 	{
-		p0 = 11;
+		find->p0 = 11;
 		sn = TRUE;
 	}
 		
@@ -169,15 +162,15 @@ static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **
 		double jd_ut = swe_julday(cdata->utc_year, cdata->utc_mon, 
 		cdata->utc_mday, cdata->utc_hour, cdata->gflag);
 	
-		swe_calc_ut(jd_ut, p0, iflag, xx, serr);
+		swe_calc_ut(jd_ut, find->p0, iflag, xx, serr);
 		
 		if (sn == TRUE)
 			meantosouth(xx);
 			
-		if (cdata->year < r0 || cdata->year > r1)
+		if (cdata->year < find->r0 || cdata->year > find->r1)
 			return c;
 	
-		bool hit = xx[LONG] > d && xx[LONG] < u && (last < d || last > u); 
+		bool hit = xx[LONG] > find->sd0 && xx[LONG] < find->su0 && (last < find->sd0 || last > find->su0); 
 		
 		if (hit)
 		{
@@ -191,15 +184,14 @@ static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **
 		
 		if (iter++ % 10000 == 0)
 		{
-			progress_bar(win, cdata, r0, r1);
+			progress_bar(win, cdata, find->r0, find->r1);
 			enanosleep(10);
 		}
 		last = xx[LONG];
 	}
 }
 
-static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date **date,
-double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char **list)
+static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date **date, struct find *find, char **list)
 {
 	werase(win);
 	wrefresh(win);
@@ -218,14 +210,14 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 	const double day_sec = 86400.0, max_angle = 0.5, max_step = day_sec, min_step = 1.0;
 	
 	bool sn0 = FALSE, sn1 = FALSE;
-	if (p0 == 10)
+	if (find->p0 == 10)
 	{
-		p0 = 11;
+		find->p0 = 11;
 		sn0 = TRUE;
 	}
-	if (p1 == 10)
+	if (find->p1 == 10)
 	{
-		p1 = 11;
+		find->p1 = 11;
 		sn1 = TRUE;
 	}
 		
@@ -239,8 +231,8 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		double jd_ut = swe_julday(cdata->utc_year, cdata->utc_mon, 
 		cdata->utc_mday, cdata->utc_hour, cdata->gflag);
 	
-		swe_calc_ut(jd_ut, p0, iflag, xx0, serr);
-		swe_calc_ut(jd_ut, p1, iflag, xx1, serr);
+		swe_calc_ut(jd_ut, find->p0, iflag, xx0, serr);
+		swe_calc_ut(jd_ut, find->p1, iflag, xx1, serr);
 		
 		if (sn0 == TRUE)
 			meantosouth(xx0);
@@ -249,16 +241,16 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 	
 		delta = (xx0[LONG] - xx1[LONG]);
 		rate = xx0[LONG_S] - xx1[LONG_S];
-		error = aspect_error(delta, a);
+		error = aspect_error(delta, find->a);
 	
 		const double tolerance = (fabs(rate) / day_sec) + 0.05;
 		
-		if (cdata->year < r0 || cdata->year > r1)
+		if (cdata->year < find->r0 || cdata->year > find->r1)
 			return c;
 	
 		double max_angle_step = max_angle;
-		if (orb > 0.0)
-			max_angle_step = fmin(max_angle, orb / 2.0);
+		if (find->orb > 0.0)
+			max_angle_step = fmin(max_angle, find->orb / 2.0);
 			
 		double step_sec;
 		if (fabs(rate) > 1e-9)
@@ -275,17 +267,30 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		if (step < 1)
 			step = 1;
 			
-		bool in_sign =
-		xx0[LONG] > d && xx0[LONG] < u &&
-		xx1[LONG] > d && xx1[LONG] < u;
-	
+		bool p0_in_s0 = find->has_s0 && xx0[LONG] >= find->sd0 && xx0[LONG] < find->su0;
+		bool p1_in_s0 = find->has_s0 && xx1[LONG] >= find->sd0 && xx1[LONG] < find->su0;
+			
+		bool p0_in_s1 = find->has_s0 && xx0[LONG] >= find->sd1 && xx0[LONG] < find->su1;
+		bool p1_in_s1 = find->has_s0 && xx1[LONG] >= find->sd1 && xx1[LONG] < find->su1;
+		
+		bool in;
+		
+		if (!find->has_s0 && !find->has_s1)
+			in = TRUE;
+		else if (find->has_s0 && find->has_s1)
+			in = (p0_in_s0 && p1_in_s1) || (p0_in_s1 && p1_in_s0);
+		else if (find->has_s0)
+			in = p0_in_s0 && p1_in_s0;
+		else
+			in = p0_in_s1 && p1_in_s1;
+		
 		bool crossing =
-		in_sign && have_prev && 
+		in && have_prev && 
 		prev_error * error < 0.0 &&
 		fabs(prev_error) + fabs(error) <= max_angle_step;
 			
 		bool hit = 
-		in_sign && fabs(error) <= orb + tolerance;
+		in && fabs(error) <= find->orb + tolerance;
 	
 		if ((hit || crossing) && !in_orb)
 		{
@@ -312,7 +317,7 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 		
 		if (iter++ % 10000 == 0)
 		{
-			progress_bar(win, cdata, r0, r1);
+			progress_bar(win, cdata, find->r0, find->r1);
 			enanosleep(10);
 		}
 	}
@@ -384,7 +389,7 @@ WINDOW *win, WINDOW *subwin, struct date **date, char **list, size_t c)
 }
 
 static struct field_spec ingress_field[] = {
-	{ F_SIGN,	"sign",		12,	1,	1,	FALSE,	NULL },
+	{ F_SIGN0,	"sign",		12,	1,	1,	FALSE,	NULL },
 	{ F_PL0,	"planet",	12,	4,	1,	FALSE,	NULL },
 	{ F_LR,		"lo year",	12,	7,	1,	FALSE,	NULL },
 	{ F_HR,		"hi year",	12,	10,	1,	FALSE,	NULL },
@@ -392,14 +397,15 @@ static struct field_spec ingress_field[] = {
 };
 
 static struct field_spec aspect_field[] = {
-	{ F_SIGN,	"sign",		12,	1,	1,	FALSE,	NULL },
-	{ F_PL0,	"planet",	12,	4,	1,	FALSE,	NULL },
-	{ F_PL1,	"planet",	12,	7,	1,	FALSE,	NULL },
-	{ F_LR,		"lo year",	12,	10,	1,	FALSE,	NULL },
-	{ F_HR,		"hi year",	12,	13,	1,	FALSE,	NULL },
-	{ F_ASPECT,	"aspect",	12,	16, 1,	FALSE,	"0" },
-	{ F_ORB,	"orb",		12,	19,	1,	FALSE,	"0" },
-	{ F_FIND,	" ",		8, 22,	1,	TRUE,	"[ find ]"}
+	{ F_SIGN0,	"sign",		12,	1,	1,	FALSE,	NULL },
+	{ F_SIGN1,	"sign",		12,	4,	1,	FALSE,	NULL },
+	{ F_PL0,	"planet",	12,	7,	1,	FALSE,	NULL },
+	{ F_PL1,	"planet",	12,	10,	1,	FALSE,	NULL },
+	{ F_LR,		"lo year",	12,	13,	1,	FALSE,	NULL },
+	{ F_HR,		"hi year",	12,	16,	1,	FALSE,	NULL },
+	{ F_ASPECT,	"aspect",	12,	19, 1,	FALSE,	"0" },
+	{ F_ORB,	"orb",		12,	22,	1,	FALSE,	"0" },
+	{ F_FIND,	" ",		8, 25,	1,	TRUE,	"[ find ]"}
 };
 
 FIELD *make_field(const struct field_spec *spec)
@@ -431,11 +437,27 @@ static FIELD *fid(struct field_spec *spec, FIELD **field, size_t count, int id)
 	return NULL;
 }
 
-static char *fval(struct field_spec *spec, FIELD **field, size_t count, int id)
+static char *fval(struct ui *ui, struct field_spec *spec, struct find *find, FIELD **field, size_t count, int id)
 {
 	FIELD *f = fid(spec, field, count, id);
 	char *val = field_buffer(f, 0);
+	if (!val)
+		return NULL;
 	ftrim(f, val);
+	if (id == F_PL0 || id == F_PL1)
+		pl_name(ui, val);
+	if (id == F_SIGN0)
+	{
+		find->has_s0 = val[0] != '\0' && strcmp(val, "all") != 0;
+		if (find->has_s0)
+			sign_long(ui, val, &find->sd0, &find->su0);
+	}
+	if (id == F_SIGN1)
+	{
+		find->has_s1 = val[0] != '\0' && strcmp(val, "all") != 0;
+		if (find->has_s1)
+			sign_long(ui, val, &find->sd1, &find->su1);
+	}
 	return val;
 }
 
@@ -459,6 +481,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	if (ret == CANCEL)
 		return;
 		
+	struct find *find = ecalloc(1, sizeof *find);
 	struct field_spec *spec = NULL;
 	size_t count = 0;
 	if (ret == FIND_ASPECT)
@@ -472,7 +495,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		count = ARR_COUNT(ingress_field);
 	}
 		
-	int width = 16, sy = 3, sx = (COLS - width), height = (ret == FIND_ASPECT) ? 26 : 17;
+	int width = 16, sy = 3, sx = (COLS - width), height = (ret == FIND_ASPECT) ? 28 : 17;
 	
 	WINDOW *win = newwin(height, width, sy, sx);
 	WINDOW *subwin = derwin(win, height - 2, width - 2, 1, 1);
@@ -558,45 +581,33 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	}
 	curs_set(0);
 	
-	char *sign, *p0, *p1, *r0, *r1, *a, *orb;
-	int du[2] = {0};
-	
 	cdata[ui->cc]->mon = 1;
 	cdata[ui->cc]->mday = 1;
 	
 	if (ret == FIND_ASPECT)
 	{
-		sign = fval(spec, field, count, F_SIGN);
-		p0 = fval(spec, field, count, F_PL0);
-		p1 = fval(spec, field, count, F_PL1);
-		r0 = fval(spec, field, count, F_LR);
-		r1 = fval(spec, field, count, F_HR);
-		a = fval(spec, field, count, F_ASPECT);
-		orb = fval(spec, field, count, F_ORB);
+		fval(ui, spec, find, field, count, F_SIGN0);
+		fval(ui, spec, find, field, count, F_SIGN1);
+		find->p0 = estrtol(fval(ui, spec, find, field, count, F_PL0), SE_SUN);
+		find->p1 = estrtol(fval(ui, spec, find, field, count, F_PL1), SE_MOON);
+		find->r0 = estrtol(fval(ui, spec, find, field, count, F_LR), 1970);
+		find->r1 = estrtol(fval(ui, spec, find, field, count, F_HR), 1970);
+		find->orb = estrtod(fval(ui, spec, find, field, count, F_ORB), 0.0);
+		find->a = estrtod(fval(ui, spec, find, field, count, F_ASPECT), 0.0);
+		cdata[ui->cc]->year = find->r0;
 		
-		sign_long(ui, sign, du);
-		pl_name(ui, p0);
-		pl_name(ui, p1);
-		cdata[ui->cc]->year = estrtol(r0, 1970);
-	
-		c = find_aspect(win, cdata[ui->cc], date, du[0], du[1], 
-		estrtol(p0, SE_SUN), estrtol(p1, SE_MOON), estrtol(r0, 1970),
-		estrtol(r1, 1970), estrtod(orb, 1.0), estrtod(a, 0.0), list);
+		c = find_aspect(win, cdata[ui->cc], date, find, list);
 	}
 	
 	if (ret == FIND_INGRESS)
 	{
-		sign = fval(spec, field, count, F_SIGN);
-		p0 = fval(spec, field, count, F_PL0);
-		r0 = fval(spec, field, count, F_LR);
-		r1 = fval(spec, field, count, F_HR);
-		
-		sign_long(ui, sign, du);
-		pl_name(ui, p0);
-		cdata[ui->cc]->year = estrtol(r0, 1970);
-		
-		c = find_sign_ingress(win, cdata[ui->cc], date, du[0], du[1],
-		estrtol(p0, SE_SUN), estrtol(r0, 1970), estrtol(r1, 1970), list);
+		fval(ui, spec, find, field, count, F_SIGN0);
+		find->p0 = estrtol(fval(ui, spec, find, field, count, F_PL0), SE_SUN);
+		find->r0 = estrtol(fval(ui, spec, find, field, count, F_LR), 1970);
+		find->r1 = estrtol(fval(ui, spec, find, field, count, F_HR), 1970);
+		cdata[ui->cc]->year = find->r0;
+	
+		c = find_sign_ingress(win, cdata[ui->cc], date, find, list);
 	}
 	
 	if (c > 0)
@@ -624,5 +635,6 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	free(list);
 	for (size_t i = 0; i < c; ++i)
 		free(date[i]);
+	free(find);
 	free(date);
 }
