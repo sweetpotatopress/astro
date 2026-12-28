@@ -9,8 +9,10 @@ ncurses
 iana timezone database  
 
 ##### INSTALL
+download `git clone --depth 10 https://codeberg.org/yamlynn/astro.git`  
+enter `cd astro`  
 build `make`  
-install `doas make install`
+install `doas make install`  
 
 recommended terminal size: 48x145+
 
