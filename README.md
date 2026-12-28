@@ -41,6 +41,8 @@ e		 	load chart
 	d		delete
 	esc		cancel  
 	
+s			solar return
+	
 t (outer wheel menu)
 			transits
 			synastry
@@ -54,17 +56,37 @@ z (time lord menu)
 			firdaria
 
 f (find menu)
-			aspect find
-			sign entry find
+			aspect
+			sign ingress
 			
-h			house system menu
-s			solar return
+h (house system menu)
+			whole
+			equal
+			porphyry
+			alcabitus
+			campanus
+			regiomontanus
+			placidus
+			morinus
+			carter
+			polich
+			koch
+			aries
 
 c			default config
 	tab		fill current chart info
 	enter	set default
 	space	toggle buttons
 	esc		cancel
+
+j			write diary
+	esc		save entry
+	
+[J]			read diary
+	j/k		down/up line
+	h/l		prev/next entry
+	ctrl+e	scroll down
+	ctrl+y	scroll up
 	
 r			redraw chart  
 [R]			redraw config chart
@@ -74,15 +96,6 @@ g			toggle gregorian/julian calendar
 o 			toggle right table
 p			toggle left table
 	[P]		next page
-	
-j			write diary
-	esc		save entry
-	
-[J]			read diary
-	j/k		down/up line
-	h/l		prev/next entry
-	ctrl+e	scroll down
-	ctrl+y	scroll up
 
 q			exit astro  
 ```
