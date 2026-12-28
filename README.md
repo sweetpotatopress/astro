@@ -9,8 +9,7 @@ ncurses
 iana timezone database  
 
 ##### INSTALL
-download `git clone --depth 10 https://codeberg.org/yamlynn/astro.git`  
-enter `cd astro`  
+clone `git clone --depth 10 https://codeberg.org/yamlynn/astro.git && cd astro`
 build `make`  
 install `doas make install`  
 
