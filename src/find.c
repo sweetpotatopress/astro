@@ -25,6 +25,7 @@ struct find {
 	bool has_s0, has_s1;
 	int p0, p1, r0, r1;
 	double orb, a;
+	size_t size;
 };
 
 static void sign_long(struct ui *ui, char *str, double *d, double *u)
@@ -121,16 +122,22 @@ static double aspect_error(double delta, double aspect)
 	return (fabs(err1) <= fabs(err2)) ? err1 : err2;
 }
 
-static void record_hit(struct cdata *cdata, char **list, struct date **date, size_t *c)
+static void record_hit(struct cdata *cdata, char ***list, struct date ***date, struct find *find, size_t *c)
 {
-	list[*c] = ecalloc(1, MAXBUF);
-	date[*c] = ecalloc(1, sizeof(**date));
-	fill_date(date[*c], cdata);
-	snprintf(list[*c], MAXBUF, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
+	if (*c >= find->size)
+	{
+		find->size *= 2;
+		*list = erealloc(*list, find->size * sizeof **list);
+		*date = erealloc(*date, find->size * sizeof **date);
+	}
+	(*list)[*c] = ecalloc(1, 32);
+	(*date)[*c] = ecalloc(1, sizeof *(*date)[*c]);
+	fill_date((*date)[*c], cdata);
+	snprintf((*list)[*c], 32, "%d.%d.%d ", cdata->year, cdata->mon, cdata->mday);
 	(*c)++;
 }
 
-static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **date, struct find *find, char **list)
+static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date ***date, struct find *find, char ***list)
 {
 	werase(win);
 	wrefresh(win);
@@ -173,11 +180,7 @@ static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **
 		bool hit = xx[LONG] > find->sd0 && xx[LONG] < find->su0 && (last < find->sd0 || last > find->su0); 
 		
 		if (hit)
-		{
-			if (c >= MAXBUF)
-				return c;
-			record_hit(cdata, list, date, &c);
-		}
+			record_hit(cdata, list, date, find, &c);
 		
 		t+= step;
 		cpt(cdata, &temp, &t, OUT);
@@ -191,7 +194,7 @@ static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **
 	}
 }
 
-static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date **date, struct find *find, char **list)
+static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date ***date, struct find *find, char ***list)
 {
 	werase(win);
 	wrefresh(win);
@@ -293,11 +296,7 @@ static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date **date, 
 		in && fabs(error) <= find->orb + tolerance;
 	
 		if ((hit || crossing) && !in_orb)
-		{
-			if (c >= MAXBUF)
-				return c;
-			record_hit(cdata, list, date, &c);
-		}
+			record_hit(cdata, list, date, find, &c);
 		else if (fabs(rate) > 1e-9)
 		{
 			double correction_sec = (-error / rate) * day_sec;
@@ -331,7 +330,7 @@ WINDOW *win, WINDOW *subwin, struct date **date, char **list, size_t c)
 	for (size_t i = 0; i < c; ++i)
 		item[i] = new_item(list[i], NULL);
 	item[c] = NULL;
-
+	
 	MENU *menu = new_menu(item);	
 	
 	set_menu_win(menu, win);
@@ -517,8 +516,9 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	pos_form_cursor(form);
 	curs_set(1);
 	
-	char **list = ecalloc(MAXBUF, sizeof(*list));
-	struct date **date = ecalloc(MAXBUF, sizeof(*date));
+	find->size = MAXBUF;
+	char **list = ecalloc(find->size, sizeof(*list));
+	struct date **date = ecalloc(find->size, sizeof(*date));
 	
 	int done = 0, ch = 0;
 	size_t c = 0;
@@ -596,7 +596,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		find->a = estrtod(fval(ui, spec, find, field, count, F_ASPECT), 0.0);
 		cdata[ui->cc]->year = find->r0;
 		
-		c = find_aspect(win, cdata[ui->cc], date, find, list);
+		c = find_aspect(win, cdata[ui->cc], &date, find, &list);
 	}
 	
 	if (ret == FIND_INGRESS)
@@ -607,7 +607,7 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 		find->r1 = estrtol(fval(ui, spec, find, field, count, F_HR), 1970);
 		cdata[ui->cc]->year = find->r0;
 	
-		c = find_sign_ingress(win, cdata[ui->cc], date, find, list);
+		c = find_sign_ingress(win, cdata[ui->cc], &date, find, &list);
 	}
 	
 	if (c > 0)
