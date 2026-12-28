@@ -73,7 +73,7 @@ static void ftb(struct ui *ui, FIELD **field, char **buffer)
 	}
 }
 
-void planet_defaults(double **planet, char *buf)
+static void planet_defaults(double **planet, char *buf)
 {
 	for (int i = 0; i < MAX_PL; ++i)
 	{
@@ -197,7 +197,7 @@ struct side {
 	WINDOW *win, *sub;
 };
 
-static void rebuild(struct side *s, char *head)
+static void rebuild(struct side *s, const char *head)
 {
 	if (s->menu)
 	{
@@ -238,8 +238,8 @@ static void fixedstar_menu(struct ui *ui, double **planet, char *buffer)
 	int y = (LINES - win_h) - CWINY;
 	int x = (COLS - win_w * 2);
 	
-	char *lhead = "enabled";
-	char *rhead = "disabled";
+	const char *lhead = "enabled";
+	const char *rhead = "disabled";
 	
 	for (int i = 0; i < PLLIM; ++i)
 		buffer[i] = '1';
@@ -381,7 +381,7 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	ui->config_win = newwin(CWINY, CWINX, CWIN_Y, CWIN_X);
 	ui->config_subwin = derwin(ui->config_win, CWINY-4, CWINX-2, 3, 1);
 	
-	char *header = "defaults: [tab]fill [space]toggle [enter]set";
+	const char *header = "defaults: [tab]fill [space]toggle [enter]set";
 	
 	mvwin(ui->config_win, (LINES - CWINY), (COLS - CWINX));
 	wresize(ui->config_win, CWINY, CWINX);

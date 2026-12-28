@@ -43,10 +43,10 @@ char *xstrdup(const char *s)
 	return memcpy(d, s, l+1);
 }
 
-char *xstrtok(char *s, const char *delim)
+const char *xstrtok(char *s, const char *delim)
 { // doesnt skip repeating delims :3
 	static char *p = NULL;
-	static char *e = "E";
+	static const char *e = "E";
 	char *start;
 	
 	if (s)

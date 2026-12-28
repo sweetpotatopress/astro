@@ -90,12 +90,12 @@ static void fill_cdata(struct cdata *dst, struct date *date)
 static void progress_bar(WINDOW *win, struct cdata *cdata, int r0, int r1)
 {
 	double whole = r1 - r0;
-	double part = r1 - cdata->year;
+	int part = r1 - cdata->year;
 	double percent = (part/whole) * 100;
 	
-	char *dance[10] = { "<(^_^)>", "<(^.^<)~", "~(>^.^)>", "~(>^.^<)", "<(0.0)>"};
+	const char *dance[10] = { "<(^_^)>", "<(^.^<)~", "~(>^.^)>", "~(>^.^<)", "<(0.0)>"};
 	
-	int rp = 100 - percent;
+	int rp = 100 - (int)percent;
 	
 	int star = 0;
 	if (rp > 0)
@@ -103,7 +103,7 @@ static void progress_bar(WINDOW *win, struct cdata *cdata, int r0, int r1)
 		
 	for(int i = 0; i <= star; ++i)
 	{
-		srand(part);
+		srand((unsigned int)part);
 		int d = rand() % 5;
 		mvwprintw(win, 2, 3, "        ");
 		mvwprintw(win, 2, 3, "%s", dance[d]);
@@ -128,7 +128,7 @@ static double aspect_error(double delta, double aspect)
 	return (fabs(err1) <= fabs(err2)) ? err1 : err2;
 }
 
-static void record_hit(struct cdata *cdata, char **list, struct date **date, int *c)
+static void record_hit(struct cdata *cdata, char **list, struct date **date, size_t *c)
 {
 	list[*c] = ecalloc(1, MAXBUF);
 	date[*c] = ecalloc(1, sizeof(**date));
@@ -137,7 +137,7 @@ static void record_hit(struct cdata *cdata, char **list, struct date **date, int
 	(*c)++;
 }
 
-static int find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **date, double d, double u, int p0, int r0, int r1, char **list)
+static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **date, double d, double u, int p0, int r0, int r1, char **list)
 {
 	werase(win);
 	wrefresh(win);
@@ -151,7 +151,7 @@ static int find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **dat
 	double xx[6];
 	char serr[AS_MAXCH];
 	time_t step = 43200;
-	int c = 0;
+	size_t c = 0;
 	double last = 0;
 	
 	bool sn = FALSE;
@@ -198,7 +198,7 @@ static int find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **dat
 	}
 }
 
-static int find_aspect(WINDOW *win, struct cdata *cdata, struct date **date,
+static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date **date,
 double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char **list)
 {
 	werase(win);
@@ -213,7 +213,7 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 	double xx0[6], xx1[6];
 	char serr[AS_MAXCH];
 	time_t step = 1;
-	int c = 0;
+	size_t c = 0;
 	
 	const double day_sec = 86400.0, max_angle = 0.5, max_step = day_sec, min_step = 1.0;
 	
@@ -316,15 +316,14 @@ double d, double u, int p0, int p1, int r0, int r1, double orb, double a, char *
 			enanosleep(10);
 		}
 	}
-	return -1;
 }
 
 static void print_asp_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
-WINDOW *win, WINDOW *subwin, struct date **date, char **list, int c)
+WINDOW *win, WINDOW *subwin, struct date **date, char **list, size_t c)
 {
 	ITEM **item = ecalloc(c+1, sizeof(*item));
 	
-	for (int i = 0; i < c; ++i)
+	for (size_t i = 0; i < c; ++i)
 		item[i] = new_item(list[i], NULL);
 	item[c] = NULL;
 
@@ -379,7 +378,7 @@ WINDOW *win, WINDOW *subwin, struct date **date, char **list, int c)
 	set_menu_items(menu, NULL);
 	free_menu(menu);
 	
-	for (int i = 0; i < c; ++i)
+	for (size_t i = 0; i < c; ++i)
 		free_item(item[i]);
 	free(item);
 }
@@ -498,7 +497,8 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	char **list = ecalloc(MAXBUF, sizeof(*list));
 	struct date **date = ecalloc(MAXBUF, sizeof(*date));
 	
-	int done = 0, ch = 0, c = 0;
+	int done = 0, ch = 0;
+	size_t c = 0;
 	
 	FIELD *find_field = fid(spec, field, count, F_FIND);
 	
@@ -619,10 +619,10 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	delwin(subwin);
 	delwin(win);
 	
-	for (int i = 0; i < c; ++i)
+	for (size_t i = 0; i < c; ++i)
 		free(list[i]);
 	free(list);
-	for (int i = 0; i < c; ++i)
+	for (size_t i = 0; i < c; ++i)
 		free(date[i]);
 	free(date);
 }

@@ -220,7 +220,7 @@ static void cusp_init(struct cdata *cdata, struct pxx *pxx)
 		cdata->anchor = pxx->dasc[LONG];
 }
 
-void twelfth_part(double **planet)
+static void twelfth_part(double **planet)
 {
 	int c = MAX_OW;
 	for (int i = 0; i < c; ++i)
@@ -232,7 +232,7 @@ void twelfth_part(double **planet)
 	}
 }
 
-void antiscia(double **planet)
+static void antiscia(double **planet)
 {
 	int c = MAX_OW;
 	for (int i = 0; i < c; ++i)

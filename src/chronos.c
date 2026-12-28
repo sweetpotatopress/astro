@@ -87,7 +87,7 @@ int sect(struct pxx *pxx)
 	return sect = (dist > 180.0) ? DAY_SECT : NIGHT_SECT;
 }
 
-double calc_lot(int chart_sect, double asc, double l0, double l1)
+static double calc_lot(int chart_sect, double asc, double l0, double l1)
 {
 	double lot = (chart_sect == DAY_SECT) ? l0 - l1 : l1 - l0;
 	norm360(&lot);
@@ -397,7 +397,7 @@ struct fperiod {
 	int hour;
 };
 
-void cp_period(struct fperiod *period, struct cdata *cdata, int c)
+static void cp_period(struct fperiod *period, struct cdata *cdata, int c)
 {
 	period[c].jd_ut = cdata->jd_ut;
 	period[c].year = cdata->year;

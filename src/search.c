@@ -200,7 +200,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	if (fp == NULL)
 		ERR_EXIT("ERR: city_search fopen");
 	
-	char *field[SMAX] = {0};
+	const char *field[SMAX] = {0};
 	
 	size_t tmpmax = 16;
 	struct sr **result = ecalloc(tmpmax, sizeof(struct sr *));
@@ -215,7 +215,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 			
 		memset(field, 0, sizeof field);
 		
-		char *token = xstrtok(buffer, "\t");
+		const char *token = xstrtok(buffer, "\t");
 		int field_count = 0;
 	
 		while (token != NULL && field_count < SMAX)

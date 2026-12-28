@@ -65,7 +65,7 @@ void degree_color(WINDOW *win, struct cdata *cdata, struct ui *ui, int y, int x,
 	wattroff(win, COLOR_PAIR(ui->sign_elem[sign]));
 }
 
-void string_color(WINDOW *win, int y, int x, char *str, int color)
+void string_color(WINDOW *win, int y, int x, const char *str, int color)
 {
 	wattron(win, COLOR_PAIR(color));
 	mvwprintw(win, y, x, "%s", str);
@@ -420,7 +420,7 @@ static void draw_aspect(WINDOW *win, struct cdata *cdata, double **planet)
 
 		}
 		if (cdata->owf < TRANSIT)
-			mvwaddch(win, planet[i][PL_Y], planet[i][PL_X], '+');
+			mvwaddch(win, (int)planet[i][PL_Y], (int)planet[i][PL_X], '+');
 	}
 }
 

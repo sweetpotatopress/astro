@@ -99,7 +99,7 @@ void path_check(char *path, const char *s)
 void datadir_check(void)
 {
 	char path[MAXPATH] = {0};
-	char *check[] = { "local_dir", "share_dir", "config_dir", "config_home", "data_home", "charts", "diary" };
+	const char *check[] = { "local_dir", "share_dir", "config_dir", "config_home", "data_home", "charts", "diary" };
 	
 	for (int i = 0; i < ARR_COUNT(check); ++i)
 	{
@@ -168,7 +168,7 @@ static int compare_name(const void *a, const void *b)
 	return strcmp(ca->name, cb->name);
 }
 
-size_t name_to_item(char *filepath, struct fb *name, ITEM **item)
+static size_t name_to_item(char *filepath, struct fb *name, ITEM **item)
 {
 	struct dirent *entry;
 	struct stat st;
@@ -177,7 +177,7 @@ size_t name_to_item(char *filepath, struct fb *name, ITEM **item)
 	if (!dir)
 		ERR_EXIT("ERR: name_to_item opendir failure");
 
-	int count = 0;
+	size_t count = 0;
 	while ((entry = readdir(dir)) != NULL)
 	{
 		if (strcmp(entry->d_name, ".") != 0 && strcmp(entry->d_name, "..") != 0)
@@ -202,12 +202,12 @@ size_t name_to_item(char *filepath, struct fb *name, ITEM **item)
 
 	qsort(name, count, sizeof(*name), compare_name);
 		
-	for (int i = 0; i < count; ++i)
+	for (size_t i = 0; i < count; ++i)
 		item[i] = new_item(name[i].name, name[i].desc);
 	item[count] = NULL;
 	
 	closedir(dir);
-	return (size_t)count;
+	return count;
 }
 
 void back_dir(char *filepath, char *cur_dir)
@@ -222,7 +222,7 @@ void back_dir(char *filepath, char *cur_dir)
 	snprintf(cur_dir, MAXPATH, " %s", name);
 }
 
-static void rebuild_menu(struct ui *ui, char *path, char *ls)
+static void rebuild_menu(struct ui *ui, char *path, const char *ls)
 {
 	unpost_menu(ui->fb_menu);
 	set_menu_items(ui->fb_menu, NULL);
@@ -255,7 +255,7 @@ static void rebuild_menu(struct ui *ui, char *path, char *ls)
 	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
 }
 
-void popup_input(struct ui *ui, char *path, char *s0, char *s1)
+void popup_input(struct ui *ui, char *path, const char *s0, const char *s1)
 {
 	curs_set(1);
 	int height = 7;
@@ -340,7 +340,7 @@ void popup_input(struct ui *ui, char *path, char *s0, char *s1)
 	curs_set(0);
 }
 
-static int save_options(struct ui *ui, char *path, char *head, char *ls)
+static int save_options(struct ui *ui, char *path, const char *head, const char *ls)
 {
 	struct stat st;
 	ITEM *cur = NULL;
@@ -417,7 +417,7 @@ static int save_options(struct ui *ui, char *path, char *head, char *ls)
 	return ui->fb_save;
 }
 
-void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
+static void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
 {
 	char fn[MAXBUF];
 	char s[MAXBUF];
@@ -479,7 +479,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 		
 	if (fgets(buffer, MAXBUF, fp) != NULL)
 	{
-		char *it = xstrtok(buffer, ",");
+		const char *it = xstrtok(buffer, ",");
 				
 		while(count < FMAX)
 		{
@@ -513,7 +513,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 	fclose(fp);
 }
 
-void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, char *ls)
+static void load_options(struct cdata *cdata, struct ui *ui, char *path, const char *head, const char *ls)
 {
 	struct stat st;
 	ITEM *cur = NULL;
@@ -569,7 +569,7 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 				popup_input(ui, del, fn, "!!! type \"DELETE\" !!!");
 				if (strcmp(del, "DELETE") == 0)
 				{
-					int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+					n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
 					if (n >= MAXPATH)
 						ERR_EXIT("ERR: load_chart_data newpath too long");
 					remove(ui->fb_newpath);
@@ -593,7 +593,7 @@ void load_options(struct cdata *cdata, struct ui *ui, char *path, char *head, ch
 	}
 }
 
-void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char *ls, bool sl)
+void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, const char *ls, bool sl)
 {
 	ui->fb_save = 0;
 	ui->fb_c = file_count(path, 1) + 1;
@@ -667,7 +667,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, char *head, char *
 	delwin(ui->fb_win);
 }
 
-void io_chart(struct cdata *cdata, struct ui *ui, char *ls, bool sl)
+void io_chart(struct cdata *cdata, struct ui *ui, const char *ls, bool sl)
 {
 	char path[MAXPATH] = {0};
 	path_check(path, "charts");

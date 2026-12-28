@@ -375,7 +375,7 @@ void zodiacal_releasing(struct cdata **cdata, struct pxx **pxx, struct ui *ui, d
 		wattroff(win, COLOR_PAIR(current_layer+3));
 		mvwprintw(win, 1, 5+11, "}");
 		
-		char *ln[12] = { "fortune", "daimon", "necessity", "eros", "courage", "victory", "nemesis" };
+		const char *ln[12] = { "fortune", "daimon", "necessity", "eros", "courage", "victory", "nemesis" };
 		
 		mvwprintw(win, 1, width - 17, "[tab] %s", ln[sign_switch]);
 		

@@ -19,7 +19,7 @@
 #include "astro.h"
 #include "ui.h"
 
-static char *file_extension = ".md";
+static const char *file_extension = ".md";
 
 static void diary_path(char *full_path, int year, int mon, int mday)
 {
@@ -54,9 +54,9 @@ static void diary_path(char *full_path, int year, int mon, int mday)
 		ERR_EXIT("ERR: diary.c full_path too long");
 }
 
-static void save_diary(struct cdata *cdata, struct ui *ui, char *buf, int size)
+static void save_diary(struct cdata *cdata, struct ui *ui, char *buf, size_t size)
 {
-	int i = 0;
+	size_t i = 0;
 	for (; buf[i] != '\0' && isspace((unsigned char)buf[i]); ++i)
 		;
 	if (i == size || buf[i] == '\0')
@@ -67,7 +67,7 @@ static void save_diary(struct cdata *cdata, struct ui *ui, char *buf, int size)
 	set_localtime(&time);
 	set_timezone(cdata->timezone);
 	
-	char *tod = (time.hour > 11) ? "PM" : "AM";
+	const char *tod = (time.hour > 11) ? "PM" : "AM";
 	int th = time_format(time.hour);
 	
 	char full_path[MAXPATH] = {0};
@@ -83,7 +83,7 @@ static void save_diary(struct cdata *cdata, struct ui *ui, char *buf, int size)
 		th, time.min, time.sec, tod);
 	else
 		snprintf(header, MAXBUF, "%02d:%02d:%02d%s", th, time.min, time.sec, tod);
-	char *footer = "\n- - - - - - -";
+	const char *footer = "\n- - - - - - -";
 	
 	FILE *fp = fopen(full_path, "a");
 	if (!fp)
@@ -164,7 +164,7 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 {
 	char tmp[PCOL] = {0};
 	memcpy(tmp, buf[y], sizeof tmp);
-	int size = len[y];
+	size_t size = (size_t)len[y];
 	
 	*x = len[y-1];
 	
@@ -175,16 +175,16 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 		if (!last)
 			return FALSE;
 		
-		size = (last - tmp)+1;
+		size = (size_t)(last - tmp)+1;
 	}
-	if (len[y-1] + size >= CCOL)
+	if ((size_t)len[y-1] + size >= CCOL)
 		return FALSE;
-	if (size < len[y])
-		memmove(&buf[y][0], &buf[y][size], (len[y] - size));
+	if (size < (size_t)len[y])
+		memmove(&buf[y][0], &buf[y][size], ((size_t)len[y] - size));
 	
 	memcpy(buf[y-1]+len[y-1], tmp, size);
-	add_len(len, y-1, size);
-	minus_len(len, y, size);
+	add_len(len, y-1, (int)size);
+	minus_len(len, y, (int)size);
 	end_line(buf, y-1, len[y-1]);
 	end_line(buf, y, len[y]);
 	
@@ -193,7 +193,7 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 
 static void move_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int x)
 {
-	memcpy(buf[*y+1], buf[*y]+x, len[*y]-x);
+	memcpy(buf[*y+1], buf[*y]+x, (size_t)(len[*y]-x));
 	add_len(len, *y+1, len[*y]-x);
 	minus_len(len, *y, len[*y]-x);
 	end_line(buf, *y, len[*y]);
@@ -222,13 +222,13 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 		copy_line_down(buf, len, *y, my);
 		
 	// shift dst right by shift elements.
-	memmove(&buf[*y+1][shift], &buf[*y+1][0], (len[*y+1]));
+	memmove(&buf[*y+1][shift], &buf[*y+1][0], (size_t)(len[*y+1]));
 	
 	if (shift > word_len)
 		buf[*y+1][word_len] = ' ';
 	
 	// copy word to dst
-	memcpy(buf[*y+1], &buf[*y][word_start], word_len);
+	memcpy(buf[*y+1], &buf[*y][word_start], (size_t)word_len);
 	minus_len(len, *y, word_len);
 	
 	if (*y+1 > *my)
@@ -276,9 +276,9 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 		
 		if (ch > 31 && ch < 127)
 		{
-			memmove(&buf[y][x+1], &buf[y][x], (len[y] - x));
+			memmove(&buf[y][x+1], &buf[y][x], (size_t)(len[y] - x));
 				
-			buf[y][x] = ch;
+			buf[y][x] = (char)ch;
 			add_len(len, y, 1);
 			add_x(&x, 1);
 			
@@ -331,7 +331,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 				case '\t':
 					if (len[y]+ts <= CCOL)
 					{
-						memmove(&buf[y][x+ts], &buf[y][x], len[y]-x);
+						memmove(&buf[y][x+ts], &buf[y][x], (size_t)(len[y]-x));
 						for (int i = 0; i < ts; ++i)
 							buf[y][x+i] = ' ';
 						add_len(len, y, ts);
@@ -361,7 +361,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 						x = len[y];
 					minus_x(&x);
 
-					memmove(&buf[y][x], &buf[y][x+1], len[y] - x);
+					memmove(&buf[y][x], &buf[y][x+1], (size_t)(len[y] - x));
 					minus_len(len, y, 1);
 					break;
 				case 27:
@@ -389,7 +389,7 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	for (int line = 0; line <= my && n < PMAX-1; ++line)
 	{
 		size_t line_len = strlen(buf[line]);
-		memcpy(buf1+n, buf[line], line_len);
+		memcpy(buf1+n, buf[line], (size_t)line_len);
 		n += line_len;
 	}
 	buf1[n] = '\0';
@@ -402,7 +402,7 @@ struct ct {
 	int hour;
 	int min;
 	int sec;
-	char y;
+	int y;
 };
 
 static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
@@ -450,7 +450,7 @@ static int diary_to_pad(struct ui *ui, struct ct **ct, char *path)
 			
 		ly++;
 		if (ly == PLINE)
-			wresize(ui->pad, bm, PCOL);
+			wresize(ui->pad, (int)bm, PCOL);
 	}
 	free(buf);
 	fclose(fp);
@@ -592,19 +592,19 @@ static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct
 	cdata->sec = ct[*c]->sec;
 }
 
-static void free_ct(struct ct **ct, int n)
+static void free_ct(struct ct **ct, size_t n)
 {
-	for (int i = 0; i < n; ++i)
+	for (size_t i = 0; i < n; ++i)
 		free(ct[i]);
 	free(ct);
 }
 
 static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
-	int ent_max = 1024;	
+	size_t ent_max = 1024;	
 	
 	struct ct **ct = ecalloc(ent_max, sizeof(*ct));
-	for (int i = 0; i < ent_max; ++i)
+	for (size_t i = 0; i < ent_max; ++i)
 		ct[i] = ecalloc(1, sizeof(*ct[i]));
 	
 	char path[MAXPATH];
@@ -695,7 +695,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	}
 	curs_set(0);
 	
-	for (int i = 0; i < ent_max; ++i)
+	for (size_t i = 0; i < ent_max; ++i)
 		free(ct[i]);
 	free(ct);
 }

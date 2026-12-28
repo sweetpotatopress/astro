@@ -525,7 +525,7 @@ static void new_chart(struct cdata *cdata, struct pxx *pxx, struct ui *ui, doubl
 	}	
 }
 
-void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int color, char *status)
+void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int color, const char *status)
 {
 	if (cdata[ui->cc]->owf >= TRANSIT)
 	{
@@ -586,13 +586,13 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	update_panels();
 }
 
-int item_menu(char *head, const char **name, int *num, int count)
+int item_menu(const char *head, const char **name, int *num, size_t count)
 {
 	int ret = CANCEL;
 	
 	int header = 4;
 	int width = 23;
-	int height = count + header;
+	int height = (int)count + header;
 	
 	int sy = (LINES - height) / 2;
 	int sx = (COLS - width);
@@ -601,7 +601,7 @@ int item_menu(char *head, const char **name, int *num, int count)
 	WINDOW *subwin = derwin(win, height - header, width - 2, 3, 1);
 	ITEM **item = ecalloc(count+1, sizeof(ITEM *));
 	
-	for (int i = 0; i < count; i++)
+	for (size_t i = 0; i < count; i++)
 		item[i] = new_item(name[i], NULL);
 	item[count] = NULL;
 	
@@ -655,7 +655,7 @@ int item_menu(char *head, const char **name, int *num, int count)
 	unpost_menu(menu);
 	free_menu(menu);
 	
-	for (int i = 0; i < count+1; ++i)
+	for (size_t i = 0; i < count+1; ++i)
 		free_item(item[i]);
 	free(item);
 	
@@ -963,7 +963,7 @@ void right_table(struct cdata *cdata, struct ui *ui, double *planet[])
 	zo_color(ui->right_win, ui, 1, cx3, (int)cdata->se[EP_SIGN]);
 	mvwprintw(ui->right_win, 1, cx4, "-%2.f", cdata->se[EP_JUL]);
 	
-	char *header = " speed:--:-next--:-prev--";
+	const char *header = " speed:--:-next--:-prev--";
 	mvwprintw(ui->right_win, 2, 0, "%s", header);
    
     int i = 2, j = SE_MERCURY;

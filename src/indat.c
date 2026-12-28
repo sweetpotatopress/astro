@@ -32,7 +32,7 @@ static void setfield_localtime(FIELD *field[], struct cdata *cdata)
 	time_t now = time(NULL);
 	localtime_r(&now, &gt);
 	
-	char *tod = (gt.tm_hour > 11) ? "PM" : "AM";
+	const char *tod = (gt.tm_hour > 11) ? "PM" : "AM";
 	int th = time_format(gt.tm_hour);
 	
 	set_field_buffer(field[AMPM], 0, tod);
@@ -154,15 +154,13 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	size_t count = ARR_COUNT(input);
 	
 	bool gj = TRUE;
-	char *gn[2] = { "julian", "gregorian" };
+	const char *gn[2] = { "julian", "gregorian" };
 		
 	mvwin(ui->indat_win, (LINES - IWINY), (COLS - IWINX));
 	wresize(ui->indat_win, IWINY, IWINX);
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 	box(ui->indat_win, 0, 0);
-	
 	curs_set(1);
-	
 	keypad(ui->indat_win, TRUE);	
 	
 	FORM *form = make_form(ui->indat_win, ui->indat_subwin, spec, count, field);
@@ -172,7 +170,6 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 		mvwaddstr(ui->indat_win, spec[i].row+1, 1, spec[i].label);
 	
 	set_current_field(form, field[CITY]);
-	
 	wrefresh(ui->indat_win);
 	pos_form_cursor(form);
 	

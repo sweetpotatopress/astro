@@ -69,7 +69,7 @@ void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 	sy += 1;
 	if (cdata->hour >= 0)
 	{
-		char *tod = (cdata->hour > 11) ? "PM" : "AM";
+		const char *tod = (cdata->hour > 11) ? "PM" : "AM";
 		int th = time_format(cdata->hour);
 		mvwprintw(win, sy, sx, "%02d:%02d:%02d%s", th, cdata->min, cdata->sec, tod);
 	}
@@ -158,7 +158,7 @@ static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doub
 {
 	char ns[10][MAXBUF];
 	int syn[10] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
-	char *sname[10] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+	const char *sname[10] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 	const char *mn[10];
 	
 	for (int i = 0; i < 10; ++i)
@@ -195,7 +195,7 @@ static void synastry(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doub
 	cdata_clear(cdata[OUTERWHEEL]);
 }
 
-void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
+static void transit(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	animate_chart(cdata, pxx, ui, planet, zodiac);
 	
