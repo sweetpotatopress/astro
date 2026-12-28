@@ -210,7 +210,7 @@ static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date ***date,
 	time_t step = 1;
 	size_t c = 0;
 	
-	const double day_sec = 86400.0, max_angle = 0.5, max_step = day_sec, min_step = 1.0;
+	const double day_sec = 86400.0, max_angle = 3.0, max_step = day_sec, min_step = 1.0;
 	
 	bool sn0 = FALSE, sn1 = FALSE;
 	if (find->p0 == 10)
@@ -255,20 +255,12 @@ static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date ***date,
 		if (find->orb > 0.0)
 			max_angle_step = fmin(max_angle, find->orb / 2.0);
 			
-		double step_sec;
+		double step_sec = max_step;
 		if (fabs(rate) > 1e-9)
 			step_sec = max_angle_step * day_sec / fabs(rate);
-		else
-			step_sec = max_step;
 		
-		if (step_sec > max_step)
-			step_sec = max_step;
-		if (step_sec < min_step)
-			step_sec = min_step;
-				
+		step_sec = fmax(min_step, fmin(step_sec, max_step));
 		step = (time_t)llround(step_sec);
-		if (step < 1)
-			step = 1;
 			
 		bool p0_in_s0 = find->has_s0 && xx0[LONG] >= find->sd0 && xx0[LONG] < find->su0;
 		bool p1_in_s0 = find->has_s0 && xx1[LONG] >= find->sd0 && xx1[LONG] < find->su0;
@@ -297,15 +289,12 @@ static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date ***date,
 	
 		if ((hit || crossing) && !in_orb)
 			record_hit(cdata, list, date, find, &c);
+			
 		else if (fabs(rate) > 1e-9)
 		{
-			double correction_sec = (-error / rate) * day_sec;
+			double correction_sec = -error * day_sec / rate;
 			if (correction_sec > 0.0 && correction_sec < step)
-			{
 				step = (time_t)llround(correction_sec);
-				if (step < 1)
-					step = 1;
-			}
 		}
 		
 		in_orb = hit || crossing;
