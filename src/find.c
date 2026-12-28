@@ -114,14 +114,6 @@ static void meantosouth(double *xx)
 	norm360(&xx[LONG]);
 }
 
-static double aspect_error(double delta, double aspect)
-{
-	double err1 = remainder(delta - aspect, 360.0);
-	double err2 = remainder(delta + aspect, 360.0);
-	
-	return (fabs(err1) <= fabs(err2)) ? err1 : err2;
-}
-
 static void record_hit(struct cdata *cdata, char ***list, struct date ***date, struct find *find, size_t *c)
 {
 	if (*c >= find->size)
@@ -192,6 +184,14 @@ static size_t find_sign_ingress(WINDOW *win, struct cdata *cdata, struct date **
 		}
 		last = xx[LONG];
 	}
+}
+
+static double aspect_error(double delta, double aspect)
+{
+	double err1 = remainder(delta - aspect, 360.0);
+	double err2 = remainder(delta + aspect, 360.0);
+	
+	return (fabs(err1) <= fabs(err2)) ? err1 : err2;
 }
 
 static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date ***date, struct find *find, char ***list)
@@ -273,8 +273,8 @@ static size_t find_aspect(WINDOW *win, struct cdata *cdata, struct date ***date,
 		bool p0_in_s0 = find->has_s0 && xx0[LONG] >= find->sd0 && xx0[LONG] < find->su0;
 		bool p1_in_s0 = find->has_s0 && xx1[LONG] >= find->sd0 && xx1[LONG] < find->su0;
 			
-		bool p0_in_s1 = find->has_s0 && xx0[LONG] >= find->sd1 && xx0[LONG] < find->su1;
-		bool p1_in_s1 = find->has_s0 && xx1[LONG] >= find->sd1 && xx1[LONG] < find->su1;
+		bool p0_in_s1 = find->has_s1 && xx0[LONG] >= find->sd1 && xx0[LONG] < find->su1;
+		bool p1_in_s1 = find->has_s1 && xx1[LONG] >= find->sd1 && xx1[LONG] < find->su1;
 		
 		bool in;
 		
