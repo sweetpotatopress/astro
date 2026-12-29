@@ -510,7 +510,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 	cdata->hsys = estrtol(field[FHSYS], 'W');
 	
 	int tmp = estrtol(field[FCALENDAR], SE_GREG_CAL);
-	if (tmp == SE_JUL_CAL && cdata->year >= 1582)
+	if ((tmp == SE_JUL_CAL && cdata->year >= 1582) || (tmp == SE_GREG_CAL && cdata->year < 1582))
 		cdata->gtog = TRUE;
 	else
 		cdata->gtog = FALSE;
