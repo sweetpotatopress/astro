@@ -466,15 +466,6 @@ static void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
 	fclose(ifp);
 }
 
-void gregjul(struct cdata *cdata, int flag)
-{
-	if ((flag == SE_JUL_CAL && cdata->year >= 1582) || (flag == SE_GREG_CAL && cdata->year < 1582))
-		cdata->gtog = TRUE;
-	else
-		cdata->gtog = FALSE;
-	cdata->gflag = flag;
-}
-	
 void load_chart_data(struct cdata *cdata, char *path)
 {
 	char buffer[MAXBUF] = {0};

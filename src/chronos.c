@@ -194,6 +194,15 @@ void calculate_utc(struct cdata *cdata)
 	cdata->utc_min_offset = rem_min;
 }
 
+void gregjul(struct cdata *cdata, int flag)
+{
+	if ((flag == SE_JUL_CAL && cdata->year >= 1582) || (flag == SE_GREG_CAL && cdata->year < 1582))
+		cdata->gtog = TRUE;
+	else
+		cdata->gtog = FALSE;
+	cdata->gflag = flag;
+}
+
 void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x)
 {
 	if (x == IN)
