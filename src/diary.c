@@ -251,30 +251,6 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	}
 }
 
-void pad_fill(struct pad *pad, char *path)
-{
-	char buffer[MAXBUF];
-	int line = 0;
-	FILE *fp = fopen(path, "w");
-	if (!fp)
-		ERR_EXIT("ERR: pad_fill fopen");
-	
-	while (fgets(buffer, sizeof buffer, fp))
-	{
-		pad->len[line] = strlen(buffer);
-		if (pad->len[line] > 0)
-			pad->my = line;
-		pad->buf[line][pad->len[line]] = '\0';
-		memcpy(pad->buf[line], buffer, pad->len[line]+1);
-	}
-	for (int i = 0; i < PLINE; ++i)
-	{
-		pad->len[i] = strlen(pad->buf[i]);
-		if (pad->len[i] > 0)
-			pad->my = i;
-	}
-}
-
 int pad_write(struct ui *ui, struct pad *pad)
 {
 	int y = 0;

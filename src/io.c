@@ -514,6 +514,30 @@ void load_chart_data(struct cdata *cdata, char *path)
 	fclose(fp);
 }
 
+void pad_fill(struct pad *pad, char *path)
+{
+	char buffer[MAXBUF];
+	int line = 0;
+	FILE *fp = fopen(path, "r");
+	if (!fp)
+		ERR_EXIT("ERR: pad_fill fopen");
+	
+	while (fgets(buffer, sizeof buffer, fp))
+	{
+		pad->len[line] = strlen(buffer);
+		if (pad->len[line] > 0)
+			pad->my = line;
+		pad->buf[line][pad->len[line]] = '\0';
+		memcpy(pad->buf[line], buffer, pad->len[line]+1);
+	}
+	for (int i = 0; i < PLINE; ++i)
+	{
+		pad->len[i] = strlen(pad->buf[i]);
+		if (pad->len[i] > 0)
+			pad->my = i;
+	}
+}
+
 static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, char *path, const char *head, const char *ls)
 {
 	struct stat st;
