@@ -466,6 +466,15 @@ static void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
 	fclose(ifp);
 }
 
+void gregjul(struct cdata *cdata, int flag)
+{
+	if ((flag == SE_JUL_CAL && cdata->year >= 1582) || (flag == SE_GREG_CAL && cdata->year < 1582))
+		cdata->gtog = TRUE;
+	else
+		cdata->gtog = FALSE;
+	cdata->gflag = flag;
+}
+	
 void load_chart_data(struct cdata *cdata, char *path)
 {
 	char buffer[MAXBUF] = {0};
@@ -509,13 +518,8 @@ void load_chart_data(struct cdata *cdata, char *path)
 						
 	cdata->hsys = estrtol(field[FHSYS], 'W');
 	
-	int tmp = estrtol(field[FCALENDAR], SE_GREG_CAL);
-	if ((tmp == SE_JUL_CAL && cdata->year >= 1582) || (tmp == SE_GREG_CAL && cdata->year < 1582))
-		cdata->gtog = TRUE;
-	else
-		cdata->gtog = FALSE;
-	cdata->gflag = estrtol(field[FCALENDAR], SE_GREG_CAL);
-	
+	gregjul(cdata, estrtol(field[CALENDAR], SE_GREG_CAL));
+
 	fclose(fp);
 }
 

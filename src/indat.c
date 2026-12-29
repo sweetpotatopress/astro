@@ -117,7 +117,7 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 		case HOUSESYS:
 			break;
 		case CALENDAR:
-			cdata->gflag = (strcmp(buffer, "gregorian") == 0) ? SE_GREG_CAL : SE_JUL_CAL;
+			gregjul(cdata, (strcmp(buffer, "gregorian") == 0) ? SE_GREG_CAL : SE_JUL_CAL);
 			break;
 	}
 }
