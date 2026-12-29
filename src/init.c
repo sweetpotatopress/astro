@@ -256,6 +256,9 @@ void pxx_init(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 	calculate_utc(cdata);
 	weekday_check(cdata);
 
+	cdata->gflag = (cdata->utc_year < 1582) ? SE_JUL_CAL : SE_GREG_CAL;
+	if (cdata->gtog == TRUE)
+		cdata->gflag = !cdata->gflag;
 	cdata->jd_ut = swe_julday(cdata->utc_year, cdata->utc_mon, 
 	cdata->utc_mday, cdata->utc_hour, cdata->gflag);
 	

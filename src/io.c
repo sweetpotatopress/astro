@@ -508,6 +508,10 @@ void load_chart_data(struct cdata *cdata, char *path)
 	cdata->dlon = estrtod(field[FLON], 0.0);
 						
 	cdata->hsys = estrtol(field[FHSYS], 'W');
+	
+	int tmp = estrtol(field[FCALENDAR], SE_GREG_CAL);
+	if (cdata->gflag != tmp)
+		cdata->gtog = TRUE;
 	cdata->gflag = estrtol(field[FCALENDAR], SE_GREG_CAL);
 	
 	fclose(fp);

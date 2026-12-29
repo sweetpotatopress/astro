@@ -147,6 +147,7 @@ struct cdata {
 	int utc_mday;
 	int moonphase;
 	int gflag; // greg or jul flag
+	bool gtog; // gflag toggle
 	bool lt; // LMT flag
 	bool dt; // dst reverse
 	int rt; // realtime flag

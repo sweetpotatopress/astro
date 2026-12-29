@@ -458,11 +458,10 @@ void draw_chart(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	mvwprintw(win, 0, ui->win_w - (bar_end - 2), "%d :", ui->cc);
 	
 	if (cdata->dt == TRUE)
-	{
-		wattron(win, COLOR_PAIR(WATER));
-		mvwprintw(win, 0, ui->win_w - (bar_end + 2), "d");
-		wattroff(win, COLOR_PAIR(WATER));
-	}
+		string_color(win, 0, ui->win_w - (bar_end + 2), "d", WATER);
+	if (cdata->gtog == TRUE)
+		string_color(win, 0, ui->win_w - (bar_end + 4), "g", EARTH);
+		
 	for (int i = 0; i < ZMAX; ++i)
 		free(hd[i]);
 	free(hd);

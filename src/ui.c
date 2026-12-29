@@ -188,7 +188,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			cdata[ui->cc]->dt = !cdata[ui->cc]->dt;
 			break;
 		case 'g':
-			cdata[ui->cc]->gflag = !cdata[ui->cc]->gflag;
+			cdata[ui->cc]->gtog = !cdata[ui->cc]->gtog;
 			break;
 		case 'z':
 			timelord_menu(cdata, pxx, ui, planet, zodiac);
@@ -203,7 +203,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			break;
 		case 'R':
 			cdata[ui->cc]->df = FALSE;
-			cdata[ui->cc]->gflag = SE_GREG_CAL;
+			cdata[ui->cc]->gtog = FALSE;
 			cdata_clear(cdata[ui->cc]);
 			ecst_init(planet, cdata[ui->cc]->se);
 			planet_init(planet, ui->cc, pxx);
