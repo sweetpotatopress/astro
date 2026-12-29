@@ -449,7 +449,7 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	int n = 14;
 	int y = 0;
 	
-	init_pad(ui);
+	init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 	
 	cp_period(major, cdata[ui->cc], 0);

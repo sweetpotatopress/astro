@@ -220,12 +220,14 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			break;
 		case 'w':
 			cdata[ui->cc]->df = TRUE;
-			io_chart(cdata[ui->cc], ui, "save", SAVE);
+			io_chart(cdata[ui->cc], ui, "save", SAVE, FALSE);
 			break;
 		case 'e':
+			ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 			cdata[ui->cc]->df = TRUE;
-			io_chart(cdata[ui->cc], ui, "load", LOAD);
+			io_chart(cdata[ui->cc], ui, "load", LOAD, TRUE);
 			ecst_init(planet, cdata[ui->cc]->se);
+			ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 			break;
 		case 's':
 			ecst_init(planet, cdata[ui->cc]->se);
@@ -275,7 +277,7 @@ void timelord_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		firdaria(cdata, pxx, ui, planet, zodiac);
 }
 
-void init_pad(struct ui *ui)
+void init_pad(struct ui *ui, int y, int scr_h)
 {
 	ui->pad = newpad(PLINE, PCOL);
 	wbkgdset(ui->pad,COLOR_PAIR(M_COLOR));
@@ -286,11 +288,11 @@ void init_pad(struct ui *ui)
 	ui->pad_x = 0;
 	
 	// where on screen to start drawing
-	ui->scr_y = 2; 
+	ui->scr_y = y; 
 	ui->scr_x = COLS - PCOL;
 	
 	// height of displayed region
-	ui->scr_h = LINES - 4;
+	ui->scr_h = scr_h;
 	ui->scr_w = PCOL; // width
 
 	ui->inc = 4;

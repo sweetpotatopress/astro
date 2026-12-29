@@ -149,20 +149,23 @@ struct ui_sym {
 	const char *find_name[FIND_MAX];
 };
 
-#define PLINE 2560
-#define OLINE (PLINE-1)
-#define PCOL 48
-#define CCOL (PCOL-3)
-#define NCOL (PCOL-2)
-#define OCOL (PCOL-1)
-
-#define PMAX (PLINE * PCOL)
+#define LARGE_PAD_Y 2
+#define LARGE_PAD_SCR_H (LINES - 4)
+#define SMALL_PAD_Y 20
+#define SMALL_PAD_SCR_H (LINES - 22)
 
 #define FB_HEIGHT 16
 #define FB_WIDTH 25
 struct fb {
 	char *name;
 	char *desc;
+};
+
+struct pad {
+	char buf[PLINE][PCOL];
+	char buf1[PMAX];
+	int len[PLINE];
+	int my;
 };
 
 struct ui {

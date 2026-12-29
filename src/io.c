@@ -514,7 +514,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 	fclose(fp);
 }
 
-static void load_options(struct cdata *cdata, struct ui *ui, char *path, const char *head, const char *ls)
+static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, char *path, const char *head, const char *ls)
 {
 	struct stat st;
 	ITEM *cur = NULL;
@@ -577,6 +577,11 @@ static void load_options(struct cdata *cdata, struct ui *ui, char *path, const c
 				}
 				break;
 			}
+			case 'c':
+			{
+				pad_write(ui, pad);
+				break;
+			}
 			case 'q': case 27:
 				if (ch == 'q' || esc_case(ui->fb_win) == TRUE)
 				{
@@ -594,7 +599,7 @@ static void load_options(struct cdata *cdata, struct ui *ui, char *path, const c
 	}
 }
 
-void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, const char *ls, bool sl)
+void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, const char *ls, bool sl, bool lp)
 {
 	ui->fb_save = 0;
 	ui->fb_c = file_count(path, 1) + 1;
@@ -613,7 +618,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 	if (ui->fb_c > FB_HEIGHT)
 		ui->fb_height = FB_HEIGHT + ui->fb_header;
 	
-	ui->fb_sy = (LINES - ui->fb_height) / 2;
+	ui->fb_sy = 2;
 	ui->fb_sx = (COLS - ui->fb_width) - 2;
 	ui->fb_save = 0;
 	
@@ -639,6 +644,13 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 	post_menu(ui->fb_menu);
 	wrefresh(ui->fb_win);
 	
+	struct pad *pad = ecalloc(1, sizeof *pad);
+	if (lp == TRUE)
+	{
+		init_pad(ui, SMALL_PAD_Y, SMALL_PAD_SCR_H);
+		pad_refresh(ui);
+	}
+
 	if (sl == SAVE)
 	{
 		if (save_options(ui, path, head, ls) == 1)
@@ -646,8 +658,13 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 	}
 	else
 	{
-		load_options(cdata, ui, path, head, ls);
+		load_options(cdata, ui, pad, path, head, ls);
 		memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
+	}
+	
+	if (lp == TRUE)
+	{
+		delwin(ui->pad);
 	}
 	
 	unpost_menu(ui->fb_menu);
@@ -658,6 +675,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 		free(ui->name[i].name);
 		free(ui->name[i].desc);
 	}
+	free(pad);
 	free(ui->name);
 	free(ui->fb_item);
 	free(ui->fb_base_dir);
@@ -668,12 +686,12 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 	delwin(ui->fb_win);
 }
 
-void io_chart(struct cdata *cdata, struct ui *ui, const char *ls, bool sl)
+void io_chart(struct cdata *cdata, struct ui *ui, const char *ls, bool sl, bool lp)
 {
 	char path[MAXPATH] = {0};
 	path_check(path, "charts");
 	
-	print_fb(cdata, ui, path, "/charts", ls, sl);
+	print_fb(cdata, ui, path, "/charts", ls, sl, lp);
 	if (ui->fb_cancel == TRUE)
 		ui->fb_cancel = FALSE;
 }

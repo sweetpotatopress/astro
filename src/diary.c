@@ -54,12 +54,12 @@ static void diary_path(char *full_path, int year, int mon, int mday)
 		ERR_EXIT("ERR: diary.c full_path too long");
 }
 
-static void save_diary(struct cdata *cdata, struct ui *ui, char *buf, size_t size)
+static void save_diary(struct cdata *cdata, struct ui *ui, struct pad *pad, size_t size)
 {
 	size_t i = 0;
-	for (; buf[i] != '\0' && isspace((unsigned char)buf[i]); ++i)
+	for (; pad->buf1[i] != '\0' && isspace((unsigned char)pad->buf1[i]); ++i)
 		;
-	if (i == size || buf[i] == '\0')
+	if (i == size || pad->buf1[i] == '\0')
 		return;
 		
 	struct cdata time = {0};
@@ -89,7 +89,7 @@ static void save_diary(struct cdata *cdata, struct ui *ui, char *buf, size_t siz
 	if (!fp)
 		ERR_EXIT("ERR: diary fopen");
 
-	fprintf(fp, "%s\n%s%s\n", header, buf, footer);
+	fprintf(fp, "%s\n%s%s\n", header, pad->buf1, footer);
 		
 	fclose(fp);
 }
@@ -251,16 +251,38 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	}
 }
 
-static int pad_write(struct ui *ui, char buf[PLINE][PCOL], char buf1[PMAX])
+void pad_fill(struct pad *pad, char *path)
 {
-	int my = 0;
+	char buffer[MAXBUF];
+	int line = 0;
+	FILE *fp = fopen(path, "w");
+	if (!fp)
+		ERR_EXIT("ERR: pad_fill fopen");
+	
+	while (fgets(buffer, sizeof buffer, fp))
+	{
+		pad->len[line] = strlen(buffer);
+		if (pad->len[line] > 0)
+			pad->my = line;
+		pad->buf[line][pad->len[line]] = '\0';
+		memcpy(pad->buf[line], buffer, pad->len[line]+1);
+	}
+	for (int i = 0; i < PLINE; ++i)
+	{
+		pad->len[i] = strlen(pad->buf[i]);
+		if (pad->len[i] > 0)
+			pad->my = i;
+	}
+}
+
+int pad_write(struct ui *ui, struct pad *pad)
+{
 	int y = 0;
 	int x = 0;
 	
-	int len[PLINE] = {0};
 	int ts = 4;
 	
-	wmove(ui->pad, y, len[y]);
+	wmove(ui->pad, y, pad->len[y]);
 	pad_refresh(ui);
 	curs_set(1);
 	int ch;
@@ -270,25 +292,25 @@ static int pad_write(struct ui *ui, char buf[PLINE][PCOL], char buf1[PMAX])
 		center_pad(ui, y);
 		if (x < 0)
 			x = 0;
-		if (x > len[y])
-			x = len[y];
+		if (x > pad->len[y])
+			x = pad->len[y];
 		
 		if (ch > 31 && ch < 127)
 		{
-			memmove(&buf[y][x+1], &buf[y][x], (size_t)(len[y] - x));
+			memmove(&pad->buf[y][x+1], &pad->buf[y][x], (size_t)(pad->len[y] - x));
 				
-			buf[y][x] = (char)ch;
-			add_len(len, y, 1);
+			pad->buf[y][x] = (char)ch;
+			add_len(pad->len, y, 1);
 			add_x(&x, 1);
 			
 			if (x == CCOL && ch == 32)
 			{
-				end_line(buf, y, len[y]);
+				end_line(pad->buf, y, pad->len[y]);
 				down_line(&y);
 				x = 0;
 			}
-			else if (len[y] == CCOL)
-				move_word_down(buf, len, &y, &x, &my);
+			else if (pad->len[y] == CCOL)
+				move_word_down(pad->buf, pad->len, &y, &x, &pad->my);
 		}
 		else
 		{
@@ -301,71 +323,71 @@ static int pad_write(struct ui *ui, char buf[PLINE][PCOL], char buf1[PMAX])
 					up_pad(ui);
 					break;
 				case KEY_DOWN:
-					end_line(buf, y, len[y]);
+					end_line(pad->buf, y, pad->len[y]);
 					down_line(&y);
-					if (x > len[y])
-						x = len[y];
+					if (x > pad->len[y])
+						x = pad->len[y];
 					break;
 				case KEY_UP:
-					if (y > 0 && y == my && len[y] == 0)
-						my--;
-					end_line(buf, y, len[y]);
+					if (y > 0 && y == pad->my && pad->len[y] == 0)
+						pad->my--;
+					end_line(pad->buf, y, pad->len[y]);
 					up_line(&y);
-					if (x > len[y])
-						x = len[y];
+					if (x > pad->len[y])
+						x = pad->len[y];
 					break;
 				case KEY_LEFT:
 					minus_x(&x);
 					break;
 				case KEY_RIGHT:
 					add_x(&x, 1);
-					if (x > len[y])
-						x = len[y];
+					if (x > pad->len[y])
+						x = pad->len[y];
 					break;
 				case '\n':
-					copy_line_down(buf, len, y, &my);
-					move_line_seg_down(buf, len, &y, x);
+					copy_line_down(pad->buf, pad->len, y, &pad->my);
+					move_line_seg_down(pad->buf, pad->len, &y, x);
 					x = 0;
 					break;
 				case '\t':
 					if (x < 0 || y < 0)
 						break;
-					if (len[y]+ts <= CCOL)
+					if (pad->len[y]+ts <= CCOL)
 					{
-						memmove(&buf[y][x+ts], &buf[y][x], (size_t)(len[y]-x));
+						memmove(&pad->buf[y][x+ts], &pad->buf[y][x], (size_t)(pad->len[y]-x));
 						for (int i = 0; i < ts; ++i)
-							buf[y][x+i] = ' ';
-						add_len(len, y, ts);
+							pad->buf[y][x+i] = ' ';
+						add_len(pad->len, y, ts);
 						add_x(&x, ts);
 					}
 					break;
 				case 127: case 8: case KEY_BACKSPACE:
-					if (y == 0 && len[y] == 0 && x == 0)
+					if (y == 0 && pad->len[y] == 0 && x == 0)
 						break;
 					if (y == 0 && x == 0)
 						break;
-					if (len[y] <= 0)
+					if (pad->len[y] <= 0)
 					{
-						copy_line_up(buf, len, y, &my);
-						end_line(buf, y, len[y]);
+						copy_line_up(pad->buf, pad->len, y, &pad->my);
+						end_line(pad->buf, y, pad->len[y]);
 						up_line(&y);
-						x = len[y];
+						x = pad->len[y];
 						break;
 					}
 					else if (x == 0 && y > 0)
 					{
-						bool f = move_line_seg_up(buf, len, y, &x);
+						bool f = move_line_seg_up(pad->buf, pad->len, y, &x);
 						up_line(&y);
 						if (f == FALSE)
-							x = len[y];
+							x = pad->len[y];
 						break;
 					}
-					if (x > len[y])
-						x = len[y];
+					if (x > pad->len[y])
+						x = pad->len[y];
 					minus_x(&x);
 
-					memmove(&buf[y][x], &buf[y][x+1], (size_t)(len[y] - x));
-					minus_len(len, y, 1);
+					memmove(&pad->buf[y][x], &pad->buf[y][x+1], (size_t)(pad->len[y] - x));
+					minus_len(pad->len, y, 1);
 					break;
 				case 27:
 					if (esc_case(ui->pad) == TRUE)
@@ -373,13 +395,13 @@ static int pad_write(struct ui *ui, char buf[PLINE][PCOL], char buf1[PMAX])
 					break;
 			}
 		}
-		my = (my < y) ? y : my;
+		pad->my = (pad->my < y) ? y : pad->my;
 			
-		end_line(buf, y, len[y]);
+		end_line(pad->buf, y, pad->len[y]);
 			
 		werase(ui->pad);
-		for (int ty = 0; ty <= my; ty++)
-			mvwprintw(ui->pad, ty, 0, "%s", buf[ty]);
+		for (int ty = 0; ty <= pad->my; ty++)
+			mvwprintw(ui->pad, ty, 0, "%s", pad->buf[ty]);
 	
 		//mvwprintw(ui->pad, 15, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, len[y], my);
 		wmove(ui->pad, y, x);
@@ -388,15 +410,14 @@ static int pad_write(struct ui *ui, char buf[PLINE][PCOL], char buf1[PMAX])
 	curs_set(0);
 	
 	size_t n = 0;
-	for (int line = 0; line <= my && n < PMAX-1; ++line)
+	for (int line = 0; line <= pad->my && n < PMAX-1; ++line)
 	{
-		size_t line_len = strlen(buf[line]);
-		memcpy(buf1+n, buf[line], (size_t)line_len);
+		size_t line_len = strlen(pad->buf[line]);
+		memcpy(pad->buf1+n, pad->buf[line], (size_t)line_len);
 		n += line_len;
 	}
-	buf1[n] = '\0';
+	pad->buf1[n] = '\0';
 	
-	delwin(ui->pad);
 	return n;
 }
 
@@ -612,7 +633,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	char path[MAXPATH];
 	path_check(path, "diary");
 	
-	print_fb(cdata[ui->cc], ui, path, "/diary", "load", LOAD);
+	print_fb(cdata[ui->cc], ui, path, "/diary", "load", LOAD, FALSE);
 	if (ui->fb_cancel == TRUE)
 	{
 		ui->fb_cancel = FALSE;
@@ -668,7 +689,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 				break;
 			case 'J':
 				path_check(path, "diary");
-				print_fb(cdata[ui->cc], ui, path, "/diary", "load", LOAD);
+				print_fb(cdata[ui->cc], ui, path, "/diary", "load", LOAD, FALSE);
 				if (ui->fb_cancel == TRUE)
 				{
 					ui->fb_cancel = FALSE;
@@ -713,14 +734,14 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 	wrefresh(ui->main_win);
 
-	init_pad(ui);
+	init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
+	struct pad *pad = ecalloc(1, sizeof *pad);
 	
 	if (ch == 'j')
 	{		
-		char buf[PLINE][PCOL] = {0};
-		char buf1[PMAX] = {0};
-		int n = pad_write(ui, buf, buf1);
-		save_diary(cdata[ui->cc], ui, buf1, n);
+		int n = pad_write(ui, pad);
+		save_diary(cdata[ui->cc], ui, pad, n);
+		delwin(ui->pad);
 	}
 	if (ch == 'J')
 		diary_read(cdata, pxx, ui, planet, zodiac);
@@ -732,6 +753,7 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 	delwin(ui->pad);
 	free(tmp);
+	free(pad);
 }
 
 
