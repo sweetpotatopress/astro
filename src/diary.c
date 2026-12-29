@@ -251,13 +251,12 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	}
 }
 
-static void diary_write(struct cdata *cdata, struct ui *ui)
+static int pad_write(struct ui *ui, char buf[PLINE][PCOL], char buf1[PMAX])
 {
 	int my = 0;
 	int y = 0;
 	int x = 0;
 	
-	char buf[PLINE][PCOL] = {0};
 	int len[PLINE] = {0};
 	int ts = 4;
 	
@@ -329,6 +328,8 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					x = 0;
 					break;
 				case '\t':
+					if (x < 0 || y < 0)
+						break;
 					if (len[y]+ts <= CCOL)
 					{
 						memmove(&buf[y][x+ts], &buf[y][x], (size_t)(len[y]-x));
@@ -340,6 +341,8 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 					break;
 				case 127: case 8: case KEY_BACKSPACE:
 					if (y == 0 && len[y] == 0 && x == 0)
+						break;
+					if (y == 0 && x == 0)
 						break;
 					if (len[y] <= 0)
 					{
@@ -384,7 +387,6 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	}
 	curs_set(0);
 	
-	char buf1[PMAX] = {0};
 	size_t n = 0;
 	for (int line = 0; line <= my && n < PMAX-1; ++line)
 	{
@@ -394,8 +396,8 @@ static void diary_write(struct cdata *cdata, struct ui *ui)
 	}
 	buf1[n] = '\0';
 	
-	save_diary(cdata, ui, buf1, n);
 	delwin(ui->pad);
+	return n;
 }
 
 struct ct {
@@ -714,7 +716,12 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	init_pad(ui);
 	
 	if (ch == 'j')
-		diary_write(cdata[ui->cc], ui);
+	{		
+		char buf[PLINE][PCOL] = {0};
+		char buf1[PMAX] = {0};
+		int n = pad_write(ui, buf, buf1);
+		save_diary(cdata[ui->cc], ui, buf1, n);
+	}
 	if (ch == 'J')
 		diary_read(cdata, pxx, ui, planet, zodiac);
 		
