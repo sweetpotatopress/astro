@@ -446,7 +446,7 @@ static void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
 		
 	const char *sep = "#######";
 
-	fprintf(ifp, "%s,%s,%s,%d,%d,%d,%d,%d,%d,%s,%f,%f,%d,%d\n%s",
+	fprintf(ifp, "%s,%s,%s,%d,%d,%d,%d,%d,%d,%s,%f,%f,%d,%d\n%s\n",
 		cdata->city,
 		cdata->state,
 		cdata->country,
@@ -542,6 +542,7 @@ void pad_fill(struct ui *ui, struct pad *pad, char *path)
 		memcpy(pad->buf[line], buffer, pad->len[line]+1);
 		line++;
 	}
+	fclose(fp);
 	if (line > 0)
 		line--;
 	char *p = strrchr(pad->buf[line], '\n');
@@ -557,6 +558,82 @@ void pad_fill(struct ui *ui, struct pad *pad, char *path)
 	for (int ty = 0; ty <= pad->my; ty++)
 		mvwprintw(ui->pad, ty, 0, "%s", pad->buf[ty]);
 	pad_refresh(ui);
+}
+
+static void save_comment(struct pad *pad, char *path)
+{
+	char tmp[MAXPATH];
+	if (snprintf(tmp, MAXPATH, "%s.tmp", path) >= MAXPATH)
+		ERR_EXIT("ERR: save_comment path");
+		
+	FILE *in = fopen(path, "r");
+	if (!in)
+		ERR_EXIT("ERR: save_comment in fopen");
+	FILE *out = fopen(tmp, "w");
+	if (!out)
+		ERR_EXIT("ERR: save_comment out fopen");
+	char buffer[MAXBUF];
+	for (int i = 0; i < 2; ++i)
+	{
+		if (fgets(buffer, sizeof buffer, in))
+			fputs(buffer, out);
+	}
+	fputs(pad->buf1, out);
+	
+	if (rename(tmp, path) != 0)
+		ERR_EXIT("ERR: save_comment rename");
+
+	fclose(in);
+	fclose(out);
+}
+
+static void add_newline(char *path)
+{
+	FILE *fp = fopen(path, "r+");
+	if (!fp)
+		return;
+	
+	int ch, last = EOF;
+	
+	while ((ch = fgetc(fp)) != EOF)
+	{
+		if (ch == '\n')
+		{
+			fclose(fp);
+			return;
+		}
+		last = ch;
+	}
+	
+	if (last != EOF)
+	{
+		fseek(fp, 0, SEEK_END);
+		fputc('\n', fp);
+	}
+	fclose(fp);
+}
+
+static void com_convert(char *path)
+{
+	FILE *fp = fopen(path, "r+");
+	if (!fp)
+		return;
+	
+	char buf[MAXBUF];
+	
+	if (!fgets(buf, sizeof buf, fp))
+	{
+		fclose(fp);
+		return;
+	}
+	
+	long pos = ftell(fp);
+	if (!fgets(buf, sizeof buf, fp) || strcmp(buf, "#######\n") != 0)
+	{
+		fseek(fp, pos, SEEK_SET);
+		fputs("#######\n", fp);
+	}
+	fclose(fp);
 }
 
 static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, char *path, const char *head, const char *ls, bool lp)
@@ -577,6 +654,8 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 		int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
 		if (n >= MAXPATH)
 			ERR_EXIT("ERR: load_chart_data newpath too long");
+		add_newline(ui->fb_newpath);
+		com_convert(ui->fb_newpath);
 	
 		switch(ch)
 		{
@@ -619,7 +698,11 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 			}
 			case 'c':
 				if (lp == TRUE)
+				{
+
 					pad_write(ui, pad);
+					save_comment(pad, ui->fb_newpath);
+				}
 				break;
 			case 'q': case 27:
 				if (ch == 'q' || esc_case(ui->fb_win) == TRUE)
@@ -638,6 +721,9 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 		n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
 		if (n >= MAXPATH)
 			ERR_EXIT("ERR: load_chart_data newpath too long");
+		add_newline(ui->fb_newpath);
+		com_convert(ui->fb_newpath);
+	
 		if (lp == TRUE)
 			pad_fill(ui, pad, ui->fb_newpath);
 		
