@@ -443,6 +443,7 @@ void cp_struct(struct cdata *dst, struct cdata *src)
 	dst->gflag = src->gflag;
 	dst->dt = src->dt;
 	dst->lt = src->lt;
+	snprintf(dst->city, MAXBUF, "%s", src->city);
 	snprintf(dst->state, MAXBUF, "%s", src->state);
 	snprintf(dst->country, MAXBUF, "%s", src->country);
 	snprintf(dst->timezone, MAXBUF, "%s", src->timezone);

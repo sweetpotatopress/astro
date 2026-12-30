@@ -638,8 +638,6 @@ static void com_convert(char *path)
 static void load_options(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
 struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 {
-	cdata[ui->cc]->preview = TRUE;
-	cp_struct(cdata[CPWHEEL], cdata[ui->cc]);
 	struct stat st;
 	ITEM *cur = NULL;
 	ITEM *last = NULL;
@@ -712,10 +710,11 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 				{
 					done = TRUE;
 					ui->fb_cancel = TRUE;
-					cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
 				}
 				break;
 		}
+		if (done == TRUE)
+			break;
 		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm' || ch == 'd')
 			rebuild_menu(ui, path, ls, lp);
 	
@@ -730,8 +729,10 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 		if (ch == 'h' || ch == 'l' || ch == 'j' || ch == 'k')
 		{
 			if (lp == TRUE)
+			{
 				pad_fill(ui, pad, ui->fb_newpath);
-		
+				pad_refresh(ui);
+			}
 			if ((stat(ui->fb_newpath, &st) != 0 || !S_ISDIR(st.st_mode)) && (last != cur))
 			{
 				snprintf(cdata[ui->cc]->chart_name, MAXBUF, "%s", selected);
@@ -739,7 +740,6 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 				wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "load");
 				print_menu_ui(ui, ls, lp);
 			}
-			pad_refresh(ui);
 		}
 		post_menu(ui->fb_menu);
 		doupdate();
@@ -790,9 +790,10 @@ char *path, const char *head, const char *ls, bool sl, bool lp)
 	post_menu(ui->fb_menu);
 	wrefresh(ui->fb_win);
 	
-	struct pad *pad = ecalloc(1, sizeof *pad);
+	struct pad *pad = {0};
 	if (lp == TRUE)
 	{
+		pad = ecalloc(1, sizeof *pad);
 		init_pad(ui, SMALL_PAD_Y, SMALL_PAD_SCR_H);
 		pad_refresh(ui);
 	}
@@ -838,7 +839,11 @@ const char *ls, bool sl, bool lp)
 	char path[MAXPATH] = {0};
 	path_check(path, "charts");
 	
+	cp_struct(cdata[CPWHEEL], cdata[ui->cc]);
 	print_fb(cdata, pxx, ui, planet, zodiac, path, "/charts", ls, sl, lp);
 	if (ui->fb_cancel == TRUE)
+	{
+		cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
 		ui->fb_cancel = FALSE;
+	} 
 }

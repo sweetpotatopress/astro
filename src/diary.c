@@ -379,7 +379,7 @@ int pad_write(struct ui *ui, struct pad *pad)
 		for (int ty = 0; ty <= pad->my; ty++)
 			mvwprintw(ui->pad, ty, 0, "%s", pad->buf[ty]);
 	
-		mvwprintw(ui->pad, 15, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, pad->len[y], pad->my);
+		//mvwprintw(ui->pad, 15, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, pad->len[y], pad->my);
 		wmove(ui->pad, y, x);
 		pad_refresh(ui);
 	}
@@ -598,6 +598,14 @@ static void free_ct(struct ct **ct, size_t n)
 	free(ct);
 }
 
+static void diary_set_name(struct cdata *cdata, char *path)
+{
+	char cp[MAXPATH];
+	memcpy(cp, path, MAXPATH);
+	char buf[3][8] = {0};
+	dir_date(cdata, cp, buf);
+}
+
 static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac)
 {
 	size_t ent_max = 1024;	
@@ -616,10 +624,8 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 		free_ct(ct, ent_max);
 		return;
 	}
-	char cp[MAXPATH];
-	memcpy(cp, path, MAXPATH);
-	char buf[3][8] = {0};
-	dir_date(cdata[ui->cc], cp, buf);
+	init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
+	diary_set_name(cdata[ui->cc], path);
 
 	int cm = diary_to_pad(ui, ct, path);	
 	
@@ -664,16 +670,31 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 				up_line(&y);
 				break;
 			case 'J':
+			{
+				char op[MAXPATH];
+				memcpy(op, path, MAXPATH);
+				
 				path_check(path, "diary");
+				cp_struct(cdata[CPWHEEL], cdata[ui->cc]);
 				print_fb(cdata, pxx, ui, planet, zodiac, path, "/diary", "load", LOAD, FALSE);
 				if (ui->fb_cancel == TRUE)
 				{
 					ui->fb_cancel = FALSE;
+					memcpy(path, op, MAXPATH);
+					cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
+					diary_set_name(cdata[ui->cc], path);
+					cm = diary_to_pad(ui, ct, path);
+					load_chart_data(cdata[ui->cc], path);
+					wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 					break;
 				}
 				werase(ui->pad);
+				delwin(ui->pad);
+				init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
+				diary_set_name(cdata[ui->cc], path);
 				cm = diary_to_pad(ui, ct, path);
 				break;
+			}	
 			case '\n':
 				down_line(&y);
 				break;
@@ -710,11 +731,11 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 	wrefresh(ui->main_win);
 
-	init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
 	struct pad *pad = ecalloc(1, sizeof *pad);
 	
 	if (ch == 'j')
 	{		
+		init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
 		int n = pad_write(ui, pad);
 		save_diary(cdata[ui->cc], ui, pad, n);
 		delwin(ui->pad);
