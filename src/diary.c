@@ -253,8 +253,8 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 
 int pad_write(struct ui *ui, struct pad *pad)
 {
-	int y = 0;
-	int x = 0;
+	int y = pad->my;
+	int x = pad->len[pad->my];
 	
 	int ts = 4;
 	
@@ -379,7 +379,7 @@ int pad_write(struct ui *ui, struct pad *pad)
 		for (int ty = 0; ty <= pad->my; ty++)
 			mvwprintw(ui->pad, ty, 0, "%s", pad->buf[ty]);
 	
-		//mvwprintw(ui->pad, 15, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, len[y], my);
+		mvwprintw(ui->pad, 15, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, pad->len[y], pad->my);
 		wmove(ui->pad, y, x);
 		pad_refresh(ui);
 	}

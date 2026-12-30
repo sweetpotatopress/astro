@@ -241,14 +241,11 @@ static void rebuild_menu(struct ui *ui, char *path, const char *ls)
 	if (ui->fb_c > FB_HEIGHT)
 		ui->fb_height = FB_HEIGHT + ui->fb_header;
 			
-	ui->fb_sy = (LINES - ui->fb_height) / 2;
-	
 	mvwin(ui->fb_win, ui->fb_sy, ui->fb_sx);
 	wresize(ui->fb_win, ui->fb_height, ui->fb_width);
 	wresize(ui->fb_subwin, ui->fb_height - ui->fb_header, ui->fb_width - 2);
 	
 	set_menu_items(ui->fb_menu, ui->fb_item);
-	box(ui->fb_win, 0, 0);
 	
 	mvwprintw(ui->fb_win, 1, 1, "%s", ui->fb_cur_dir);
 	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
@@ -446,8 +443,10 @@ static void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
 	FILE *ifp = fopen(newpath, "w");
 	if (!ifp)
 		ERR_EXIT("ERR: save_chart ifp fopen");
+		
+	const char *sep = "#######";
 
-	fprintf(ifp, "%s,%s,%s,%d,%d,%d,%d,%d,%d,%s,%f,%f,%d,%d",
+	fprintf(ifp, "%s,%s,%s,%d,%d,%d,%d,%d,%d,%s,%f,%f,%d,%d\n%s",
 		cdata->city,
 		cdata->state,
 		cdata->country,
@@ -461,7 +460,8 @@ static void save_file_name(struct ui *ui, struct cdata *cdata, char *path)
 		cdata->dlat,
 		cdata->dlon,
 		cdata->hsys,
-		cdata->gflag);
+		cdata->gflag,
+		sep);
 		
 	fclose(ifp);
 }
@@ -514,14 +514,24 @@ void load_chart_data(struct cdata *cdata, char *path)
 	fclose(fp);
 }
 
-void pad_fill(struct pad *pad, char *path)
+void pad_fill(struct ui *ui, struct pad *pad, char *path)
 {
+	werase(ui->pad);
+	memset(pad->buf, 0, sizeof pad->buf);
+	memset(pad->buf1, 0, sizeof pad->buf1);
 	char buffer[MAXBUF];
 	int line = 0;
 	FILE *fp = fopen(path, "r");
 	if (!fp)
-		ERR_EXIT("ERR: pad_fill fopen");
+		return;
 	
+	while (fgets(buffer, sizeof buffer, fp))
+	{
+		if (line++ == 2)
+			break;
+	}
+	
+	line = 0;
 	while (fgets(buffer, sizeof buffer, fp))
 	{
 		pad->len[line] = strlen(buffer);
@@ -529,16 +539,24 @@ void pad_fill(struct pad *pad, char *path)
 			pad->my = line;
 		pad->buf[line][pad->len[line]] = '\0';
 		memcpy(pad->buf[line], buffer, pad->len[line]+1);
+		line++;
 	}
+	char *p = strrchr(pad->buf[line-1], '\n');
+	if (p)
+		*p = '\0';
+		
 	for (int i = 0; i < PLINE; ++i)
 	{
 		pad->len[i] = strlen(pad->buf[i]);
 		if (pad->len[i] > 0)
 			pad->my = i;
 	}
+	for (int ty = 0; ty <= pad->my; ty++)
+		mvwprintw(ui->pad, ty, 0, "%s", pad->buf[ty]);
+	pad_refresh(ui);
 }
 
-static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, char *path, const char *head, const char *ls)
+static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 {
 	struct stat st;
 	ITEM *cur = NULL;
@@ -553,6 +571,10 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 		cur = current_item(ui->fb_menu);
 		selected = item_description(cur);
 		
+		int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+		if (n >= MAXPATH)
+			ERR_EXIT("ERR: load_chart_data newpath too long");
+	
 		switch(ch)
 		{
 			case 'j': case KEY_DOWN:
@@ -565,10 +587,6 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 				if ((int)ui->fb_c == 0)
 					break;
 	
-				int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
-				if (n >= MAXPATH)
-					ERR_EXIT("ERR: load_chart_data newpath too long");
-
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
@@ -593,19 +611,13 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 				snprintf(fn, MAXBUF, "delete \"%s\"?", selected);
 				popup_input(ui, del, fn, "!!! type \"DELETE\" !!!");
 				if (strcmp(del, "DELETE") == 0)
-				{
-					n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
-					if (n >= MAXPATH)
-						ERR_EXIT("ERR: load_chart_data newpath too long");
 					remove(ui->fb_newpath);
-				}
 				break;
 			}
 			case 'c':
-			{
-				pad_write(ui, pad);
+				if (lp == TRUE)
+					pad_write(ui, pad);
 				break;
-			}
 			case 'q': case 27:
 				if (ch == 'q' || esc_case(ui->fb_win) == TRUE)
 				{
@@ -616,8 +628,16 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 		}
 		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm' || ch == 'd')
 			rebuild_menu(ui, path, ls);
-			
-		box(ui->fb_win, 0, 0);
+	
+		cur = current_item(ui->fb_menu);
+		selected = item_description(cur);
+		
+		n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
+		if (n >= MAXPATH)
+			ERR_EXIT("ERR: load_chart_data newpath too long");
+		if (lp == TRUE)
+			pad_fill(ui, pad, ui->fb_newpath);
+		
 		post_menu(ui->fb_menu);
 		doupdate();
 	}
@@ -643,14 +663,13 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 		ui->fb_height = FB_HEIGHT + ui->fb_header;
 	
 	ui->fb_sy = 2;
-	ui->fb_sx = (COLS - ui->fb_width) - 2;
+	ui->fb_sx = (COLS - 50);
 	ui->fb_save = 0;
 	
 	ui->fb_win = newwin(ui->fb_height, ui->fb_width, ui->fb_sy, ui->fb_sx);
 	ui->fb_subwin = derwin(ui->fb_win, ui->fb_height - ui->fb_header, ui->fb_width - 2, 3, 1);
 	ui->fb_menu = new_menu(ui->fb_item);
 	
-	box(ui->fb_win, 0, 0);
 	keypad(ui->fb_win, TRUE);
 	wbkgdset(ui->fb_win, COLOR_PAIR(M_COLOR));
 	
@@ -682,7 +701,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 	}
 	else
 	{
-		load_options(cdata, ui, pad, path, head, ls);
+		load_options(cdata, ui, pad, path, head, ls, lp);
 		memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
 	}
 	

@@ -219,8 +219,10 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			ecst_init(planet, cdata[ui->cc]->se);
 			break;
 		case 'w':
+			ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 			cdata[ui->cc]->df = TRUE;
 			io_chart(cdata[ui->cc], ui, "save", SAVE, FALSE);
+			ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 			break;
 		case 'e':
 			ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
