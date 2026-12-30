@@ -224,12 +224,14 @@ void back_dir(char *filepath, char *cur_dir)
 
 static void print_menu_ui(struct ui *ui, const char *ls, bool lp)
 {
-	mvwprintw(ui->fb_win, 1, 1, "%s", ui->fb_cur_dir);
+	mvwhline(ui->fb_win, 0, 0, ' ', ui->fb_width);
+	mvwprintw(ui->fb_win, 0, 1, "%s", ui->fb_cur_dir);
 	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
 	if (lp == TRUE)
 		mvwprintw(ui->fb_win, 1, ui->fb_width - 19, "[c]comment ");
 	
-	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
+	mvwhline(ui->fb_win, 1, 1, ACS_HLINE, ui->fb_width - 2);
+	mvwhline(ui->fb_win, ui->fb_height, 0, ' ', ui->fb_width);
 }
 
 static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
@@ -700,7 +702,6 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 			case 'c':
 				if (lp == TRUE)
 				{
-
 					pad_write(ui, pad);
 					save_comment(pad, ui->fb_newpath);
 				}
@@ -729,18 +730,17 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 		if (ch == 'h' || ch == 'l' || ch == 'j' || ch == 'k')
 		{
 			if (lp == TRUE)
-			{
 				pad_fill(ui, pad, ui->fb_newpath);
-				pad_refresh(ui);
-			}
 			if ((stat(ui->fb_newpath, &st) != 0 || !S_ISDIR(st.st_mode)) && (last != cur))
 			{
 				snprintf(cdata[ui->cc]->chart_name, MAXBUF, "%s", selected);
 				load_chart_data(cdata[ui->cc], ui->fb_newpath);
-				wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "load");
-				print_menu_ui(ui, ls, lp);
 			}
+			wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
+			pad_refresh(ui);
+			print_menu_ui(ui, ls, lp);
 		}
+		
 		post_menu(ui->fb_menu);
 		doupdate();
 	}
@@ -761,7 +761,7 @@ char *path, const char *head, const char *ls, bool sl, bool lp)
 	
 	ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
 	
-	ui->fb_header = 4;
+	ui->fb_header = 2;
 	ui->fb_width = FB_WIDTH;
 	ui->fb_height = (int)ui->fb_c + ui->fb_header;
 	if (ui->fb_c > FB_HEIGHT)
@@ -772,7 +772,7 @@ char *path, const char *head, const char *ls, bool sl, bool lp)
 	ui->fb_save = 0;
 	
 	ui->fb_win = newwin(ui->fb_height, ui->fb_width, ui->fb_sy, ui->fb_sx);
-	ui->fb_subwin = derwin(ui->fb_win, ui->fb_height - ui->fb_header, ui->fb_width - 2, 3, 1);
+	ui->fb_subwin = derwin(ui->fb_win, ui->fb_height - ui->fb_header, ui->fb_width - 2, 2, 1);
 	ui->fb_menu = new_menu(ui->fb_item);
 	
 	keypad(ui->fb_win, TRUE);
@@ -796,6 +796,7 @@ char *path, const char *head, const char *ls, bool sl, bool lp)
 		pad = ecalloc(1, sizeof *pad);
 		init_pad(ui, SMALL_PAD_Y, SMALL_PAD_SCR_H);
 		pad_refresh(ui);
+		doupdate();
 	}
 
 	if (sl == SAVE)

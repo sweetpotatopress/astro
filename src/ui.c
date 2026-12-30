@@ -338,7 +338,7 @@ void up_pad(struct ui *ui)
 
 void pad_refresh(struct ui *ui)
 {
-	prefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+	pnoutrefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
 }
 
 void pad_read(struct ui *ui)
@@ -387,6 +387,7 @@ void pad_read(struct ui *ui)
 	
 		wmove(ui->pad, y, 0);
 		pad_refresh(ui);
+		doupdate();
 	}
 	curs_set(0);
 }
@@ -587,8 +588,8 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		top_panel(ui->right_panel);
 	if (ui->left_trig == TRUE)
 		top_panel(ui->left_panel);
-	update_panels();
 	wnoutrefresh(ui->main_win);
+	update_panels();
 	if (cdata[ui->cc]->preview)
 		wnoutrefresh(ui->fb_win);
 }

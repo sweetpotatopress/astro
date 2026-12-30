@@ -382,6 +382,7 @@ int pad_write(struct ui *ui, struct pad *pad)
 		//mvwprintw(ui->pad, 15, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, pad->len[y], pad->my);
 		wmove(ui->pad, y, x);
 		pad_refresh(ui);
+		doupdate();
 	}
 	curs_set(0);
 	
@@ -635,8 +636,9 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	wmove(ui->pad, y, 0);
 	
 	wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
-	wrefresh(ui->main_win);
+	wnoutrefresh(ui->main_win);
 	pad_refresh(ui);
+	doupdate();
 	curs_set(1);
 
 	int ch;
@@ -688,7 +690,6 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 					wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 					break;
 				}
-				werase(ui->pad);
 				delwin(ui->pad);
 				init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
 				diary_set_name(cdata[ui->cc], path);
@@ -712,6 +713,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	
 		wmove(ui->pad, y, 0);
 		pad_refresh(ui);
+		doupdate();
 	}
 	curs_set(0);
 	
