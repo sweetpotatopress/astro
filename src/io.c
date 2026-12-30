@@ -524,14 +524,15 @@ void pad_fill(struct ui *ui, struct pad *pad, char *path)
 	FILE *fp = fopen(path, "r");
 	if (!fp)
 		return;
-	
+		
 	while (fgets(buffer, sizeof buffer, fp))
 	{
-		if (line++ == 2)
+		if (line == 1)
 			break;
+		line++;
 	}
-	
 	line = 0;
+	
 	while (fgets(buffer, sizeof buffer, fp))
 	{
 		pad->len[line] = strlen(buffer);
@@ -541,7 +542,9 @@ void pad_fill(struct ui *ui, struct pad *pad, char *path)
 		memcpy(pad->buf[line], buffer, pad->len[line]+1);
 		line++;
 	}
-	char *p = strrchr(pad->buf[line-1], '\n');
+	if (line > 0)
+		line--;
+	char *p = strrchr(pad->buf[line], '\n');
 	if (p)
 		*p = '\0';
 		
