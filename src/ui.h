@@ -155,7 +155,7 @@ struct ui_sym {
 #define SMALL_PAD_SCR_H (LINES - 22)
 
 #define FB_HEIGHT 16
-#define FB_WIDTH 25
+#define FB_WIDTH PCOL
 struct fb {
 	char *name;
 	char *desc;

@@ -222,7 +222,7 @@ void back_dir(char *filepath, char *cur_dir)
 	snprintf(cur_dir, MAXPATH, " %s", name);
 }
 
-static void rebuild_menu(struct ui *ui, char *path, const char *ls)
+static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
 {
 	unpost_menu(ui->fb_menu);
 	set_menu_items(ui->fb_menu, NULL);
@@ -249,6 +249,9 @@ static void rebuild_menu(struct ui *ui, char *path, const char *ls)
 	
 	mvwprintw(ui->fb_win, 1, 1, "%s", ui->fb_cur_dir);
 	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
+	if (lp == TRUE)
+		mvwprintw(ui->fb_win, 1, ui->fb_width - 19, "[c]comment ");
+	
 	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
 }
 
@@ -406,7 +409,7 @@ static int save_options(struct ui *ui, char *path, const char *head, const char 
 				break;
 		}
 		if (ch == 'h' || ch == 'l' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm')
-			rebuild_menu(ui, path, ls);
+			rebuild_menu(ui, path, ls, FALSE);
 			
 		post_menu(ui->fb_menu);
 		doupdate();
@@ -713,7 +716,7 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 				break;
 		}
 		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm' || ch == 'd')
-			rebuild_menu(ui, path, ls);
+			rebuild_menu(ui, path, ls, lp);
 	
 		cur = current_item(ui->fb_menu);
 		selected = item_description(cur);
@@ -771,6 +774,9 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 	
 	mvwprintw(ui->fb_win, 1, 1, " %s", head);
 	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
+	if (lp == TRUE)
+		mvwprintw(ui->fb_win, 1, ui->fb_width - 19, "[c]comment ");
+	
 	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
 
 	post_menu(ui->fb_menu);
