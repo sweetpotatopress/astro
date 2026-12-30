@@ -738,11 +738,12 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 				load_chart_data(cdata[ui->cc], ui->fb_newpath);
 			}
 			wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
-			if (lp && ui->pad != NULL)
+			if (ui->pad != NULL)
 				pad_refresh(ui);
 			print_menu_ui(ui, ls, lp);
 		}
 		
+		unpost_menu(ui->fb_menu);
 		post_menu(ui->fb_menu);
 		doupdate();
 	}
