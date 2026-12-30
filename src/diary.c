@@ -609,7 +609,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	char path[MAXPATH];
 	path_check(path, "diary");
 	
-	print_fb(cdata[ui->cc], ui, path, "/diary", "load", LOAD, FALSE);
+	print_fb(cdata, pxx, ui, planet, zodiac, path, "/diary", "load", LOAD, FALSE);
 	if (ui->fb_cancel == TRUE)
 	{
 		ui->fb_cancel = FALSE;
@@ -665,7 +665,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 				break;
 			case 'J':
 				path_check(path, "diary");
-				print_fb(cdata[ui->cc], ui, path, "/diary", "load", LOAD, FALSE);
+				print_fb(cdata, pxx, ui, planet, zodiac, path, "/diary", "load", LOAD, FALSE);
 				if (ui->fb_cancel == TRUE)
 				{
 					ui->fb_cancel = FALSE;

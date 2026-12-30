@@ -159,6 +159,7 @@ struct cdata {
 	bool gtog; // gflag toggle
 	bool lt; // LMT flag
 	bool dt; // dst reverse
+	bool preview; // faster loading during load menu
 	int rt; // realtime flag
 	int df; // drawn chart flag
 	int owf; // outer wheel flag
@@ -260,9 +261,9 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 int pad_write(struct ui *ui, struct pad *pad);
 // io.c
 void path_check(char *path, const char *s);
-void io_chart(struct cdata *cdata, struct ui *ui, const char *ls, bool sl, bool lp);
+void io_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, const char *ls, bool sl, bool lp);
 void load_chart_data(struct cdata *cdata, char *path);
-void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, const char *ls, bool sl, bool lp);
+void print_fb(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, char *path, const char *head, const char *ls, bool sl, bool lp);
 void datadir_check(void);
 size_t file_count(const char *path, const int r);
 void back_dir(char *filepath, char *cur_dir);

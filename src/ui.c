@@ -221,13 +221,13 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 		case 'w':
 			ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 			cdata[ui->cc]->df = TRUE;
-			io_chart(cdata[ui->cc], ui, "save", SAVE, FALSE);
+			io_chart(cdata, pxx, ui, planet, zodiac, "save", SAVE, FALSE);
 			ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 			break;
 		case 'e':
 			ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 			cdata[ui->cc]->df = TRUE;
-			io_chart(cdata[ui->cc], ui, "load", LOAD, TRUE);
+			io_chart(cdata, pxx, ui, planet, zodiac, "load", LOAD, TRUE);
 			ecst_init(planet, cdata[ui->cc]->se);
 			ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 			break;
@@ -567,7 +567,6 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		cdata[ui->cc]->owf = tmp;
 		if (ui->rf == FALSE)
 			wheel_cycx(ui);
-		wnoutrefresh(ui->main_win);
 	}
 	else if (cdata[ui->cc]->owf < TRANSIT && ui->rf == FALSE)
 	{
@@ -588,6 +587,9 @@ void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	if (ui->left_trig == TRUE)
 		top_panel(ui->left_panel);
 	update_panels();
+	wnoutrefresh(ui->main_win);
+	if (cdata[ui->cc]->preview)
+		wnoutrefresh(ui->fb_win);
 }
 
 int item_menu(const char *head, const char **name, int *num, size_t count)

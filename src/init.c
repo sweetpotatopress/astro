@@ -292,9 +292,11 @@ void pxx_init(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **plan
 	planet[SE_MEAN_NODE][LONG] = (planet[SE_TRUE_NODE][LONG] + 180);
 	norm360(&planet[SE_MEAN_NODE][LONG]);
 
-	retro_station(cdata->jd_ut, planet);
-	
-	eclipse(cdata->jd_ut, cdata->le, cdata->se);
+	if (!cdata->preview)
+	{
+		retro_station(cdata->jd_ut, planet);
+		eclipse(cdata->jd_ut, cdata->le, cdata->se);
+	}
 	
 	cusp_init(cdata, pxx);
 

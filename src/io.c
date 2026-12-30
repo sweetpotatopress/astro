@@ -222,6 +222,16 @@ void back_dir(char *filepath, char *cur_dir)
 	snprintf(cur_dir, MAXPATH, " %s", name);
 }
 
+static void print_menu_ui(struct ui *ui, const char *ls, bool lp)
+{
+	mvwprintw(ui->fb_win, 1, 1, "%s", ui->fb_cur_dir);
+	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
+	if (lp == TRUE)
+		mvwprintw(ui->fb_win, 1, ui->fb_width - 19, "[c]comment ");
+	
+	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
+}
+
 static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
 {
 	unpost_menu(ui->fb_menu);
@@ -246,13 +256,7 @@ static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
 	wresize(ui->fb_subwin, ui->fb_height - ui->fb_header, ui->fb_width - 2);
 	
 	set_menu_items(ui->fb_menu, ui->fb_item);
-	
-	mvwprintw(ui->fb_win, 1, 1, "%s", ui->fb_cur_dir);
-	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
-	if (lp == TRUE)
-		mvwprintw(ui->fb_win, 1, ui->fb_width - 19, "[c]comment ");
-	
-	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
+	print_menu_ui(ui, ls, lp);
 }
 
 void popup_input(struct ui *ui, char *path, const char *s0, const char *s1)
@@ -560,7 +564,6 @@ void pad_fill(struct ui *ui, struct pad *pad, char *path)
 	}
 	for (int ty = 0; ty <= pad->my; ty++)
 		mvwprintw(ui->pad, ty, 0, "%s", pad->buf[ty]);
-	pad_refresh(ui);
 }
 
 static void save_comment(struct pad *pad, char *path)
@@ -632,10 +635,13 @@ static void com_convert(char *path)
 	fclose(fp);
 }
 
-static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, char *path, const char *head, const char *ls, bool lp)
+static void load_options(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
+struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 {
+	cdata[ui->cc]->preview = TRUE;
 	struct stat st;
 	ITEM *cur = NULL;
+	ITEM *last = NULL;
 	const char *selected = NULL;
 	
 	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
@@ -645,6 +651,7 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 	while (!done && (ch = wgetch(ui->fb_win)))
 	{
 		cur = current_item(ui->fb_menu);
+		last = cur;
 		selected = item_description(cur);
 		
 		int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
@@ -671,8 +678,8 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 					break;
 				}
 				
-				snprintf(cdata->chart_name, MAXBUF, "%s", selected);
-				load_chart_data(cdata, ui->fb_newpath);
+				snprintf(cdata[ui->cc]->chart_name, MAXBUF, "%s", selected);
+				load_chart_data(cdata[ui->cc], ui->fb_newpath);
 				
 				done = TRUE;
 				break;
@@ -718,15 +725,28 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 			ERR_EXIT("ERR: load_chart_data newpath too long");
 		com_convert(ui->fb_newpath);
 	
-		if (lp == TRUE)
-			pad_fill(ui, pad, ui->fb_newpath);
+		if (ch == 'h' || ch == 'l' || ch == 'j' || ch == 'k')
+		{
+			if (lp == TRUE)
+				pad_fill(ui, pad, ui->fb_newpath);
 		
+			if ((stat(ui->fb_newpath, &st) != 0 || !S_ISDIR(st.st_mode)) && (last != cur))
+			{
+				snprintf(cdata[ui->cc]->chart_name, MAXBUF, "%s", selected);
+				load_chart_data(cdata[ui->cc], ui->fb_newpath);
+				wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "load");
+				print_menu_ui(ui, ls, lp);
+			}
+			pad_refresh(ui);
+		}
 		post_menu(ui->fb_menu);
 		doupdate();
 	}
+	cdata[ui->cc]->preview = FALSE;
 }
 
-void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, const char *ls, bool sl, bool lp)
+void print_fb(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
+char *path, const char *head, const char *ls, bool sl, bool lp)
 {
 	ui->fb_save = 0;
 	ui->fb_c = file_count(path, 1) + 1;
@@ -763,12 +783,7 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 	set_menu_win(ui->fb_menu, ui->fb_win);
 	set_menu_sub(ui->fb_menu, ui->fb_subwin);
 	
-	mvwprintw(ui->fb_win, 1, 1, " %s", head);
-	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
-	if (lp == TRUE)
-		mvwprintw(ui->fb_win, 1, ui->fb_width - 19, "[c]comment ");
-	
-	mvwhline(ui->fb_win, 2, 1, ACS_HLINE, ui->fb_width - 2);
+	print_menu_ui(ui, ls, lp);
 
 	post_menu(ui->fb_menu);
 	wrefresh(ui->fb_win);
@@ -783,11 +798,11 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 	if (sl == SAVE)
 	{
 		if (save_options(ui, path, head, ls) == 1)
-			save_file_name(ui, cdata, path);
+			save_file_name(ui, cdata[ui->cc], path);
 	}
 	else
 	{
-		load_options(cdata, ui, pad, path, head, ls, lp);
+		load_options(cdata, pxx, ui, planet, zodiac, pad, path, head, ls, lp);
 		memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
 	}
 	
@@ -815,12 +830,13 @@ void print_fb(struct cdata *cdata, struct ui *ui, char *path, const char *head, 
 	delwin(ui->fb_win);
 }
 
-void io_chart(struct cdata *cdata, struct ui *ui, const char *ls, bool sl, bool lp)
+void io_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
+const char *ls, bool sl, bool lp)
 {
 	char path[MAXPATH] = {0};
 	path_check(path, "charts");
 	
-	print_fb(cdata, ui, path, "/charts", ls, sl, lp);
+	print_fb(cdata, pxx, ui, planet, zodiac, path, "/charts", ls, sl, lp);
 	if (ui->fb_cancel == TRUE)
 		ui->fb_cancel = FALSE;
 }
