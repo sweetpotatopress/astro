@@ -435,7 +435,7 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	if (ch == 'j')
 	{		
 		init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
-		int n = pad_write(ui, pad);
+		size_t n = pad_write(ui, pad);
 		save_diary(cdata[ui->cc], ui, pad, n);
 	}
 	if (ch == 'J')

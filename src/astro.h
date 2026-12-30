@@ -263,7 +263,7 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 struct pad;
 void init_pad(struct ui *ui, int y, int scr_h);
 void pad_fill(struct ui *ui, struct pad *pad, char *path);
-int pad_write(struct ui *ui, struct pad *pad);
+size_t pad_write(struct ui *ui, struct pad *pad);
 void up_line(int *y);
 void down_line(int *y);
 void down_pad(struct ui *ui);

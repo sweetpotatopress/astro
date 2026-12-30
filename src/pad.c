@@ -257,11 +257,11 @@ void pad_fill(struct ui *ui, struct pad *pad, char *path)
 	
 	while (fgets(buffer, sizeof buffer, fp))
 	{
-		pad->len[line] = strlen(buffer);
+		pad->len[line] = (int)strlen(buffer);
 		if (pad->len[line] > 0)
 			pad->my = line;
 		pad->buf[line][pad->len[line]] = '\0';
-		memcpy(pad->buf[line], buffer, pad->len[line]+1);
+		memcpy(pad->buf[line], buffer, (size_t)pad->len[line]+1);
 		line++;
 	}
 	fclose(fp);
@@ -273,7 +273,7 @@ void pad_fill(struct ui *ui, struct pad *pad, char *path)
 		
 	for (int i = 0; i < PLINE; ++i)
 	{
-		pad->len[i] = strlen(pad->buf[i]);
+		pad->len[i] = (int)strlen(pad->buf[i]);
 		if (pad->len[i] > 0)
 			pad->my = i;
 	}
@@ -281,7 +281,7 @@ void pad_fill(struct ui *ui, struct pad *pad, char *path)
 		mvwprintw(ui->pad, ty, 0, "%s", pad->buf[ty]);
 }
 
-int pad_write(struct ui *ui, struct pad *pad)
+size_t pad_write(struct ui *ui, struct pad *pad)
 {
 	int y = pad->my;
 	int x = pad->len[pad->my];
