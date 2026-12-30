@@ -258,9 +258,10 @@ int pad_write(struct ui *ui, struct pad *pad)
 	
 	int ts = 4;
 	
-	wmove(ui->pad, y, pad->len[y]);
+	wmove(ui->pad, y, x);
 	pad_refresh(ui);
 	curs_set(1);
+	doupdate();
 	int ch;
 	bool done = FALSE;
 	while (!done && (ch = wgetch(ui->pad)) != ERR)
