@@ -639,6 +639,7 @@ static void load_options(struct cdata **cdata, struct pxx **pxx, struct ui *ui, 
 struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 {
 	cdata[ui->cc]->preview = TRUE;
+	cp_struct(cdata[CPWHEEL], cdata[ui->cc]);
 	struct stat st;
 	ITEM *cur = NULL;
 	ITEM *last = NULL;
@@ -711,6 +712,7 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 				{
 					done = TRUE;
 					ui->fb_cancel = TRUE;
+					cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
 				}
 				break;
 		}
