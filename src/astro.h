@@ -261,8 +261,9 @@ FIELD *make_field(const struct field_spec *spec);
 void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 // pad.c
 struct pad;
-int pad_write(struct ui *ui, struct pad *pad);
 void init_pad(struct ui *ui, int y, int scr_h);
+void pad_fill(struct ui *ui, struct pad *pad, char *path);
+int pad_write(struct ui *ui, struct pad *pad);
 void up_line(int *y);
 void down_line(int *y);
 void down_pad(struct ui *ui);
