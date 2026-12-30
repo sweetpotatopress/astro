@@ -684,13 +684,13 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 					ui->fb_cancel = FALSE;
 					memcpy(path, op, MAXPATH);
 					cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
-					diary_set_name(cdata[ui->cc], path);
 					cm = diary_to_pad(ui, ct, path);
 					load_chart_data(cdata[ui->cc], path);
 					wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 					break;
 				}
 				delwin(ui->pad);
+				ui->pad = NULL;
 				init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
 				diary_set_name(cdata[ui->cc], path);
 				cm = diary_to_pad(ui, ct, path);
@@ -707,11 +707,12 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 					done = TRUE;
 				break;
 		}
-		curs_set(1);
 		enanosleep(10);
 		flushinp();
 	
 		wmove(ui->pad, y, 0);
+		wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
+		curs_set(1);
 		pad_refresh(ui);
 		doupdate();
 	}
@@ -740,7 +741,6 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 		init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
 		int n = pad_write(ui, pad);
 		save_diary(cdata[ui->cc], ui, pad, n);
-		delwin(ui->pad);
 	}
 	if (ch == 'J')
 		diary_read(cdata, pxx, ui, planet, zodiac);
@@ -751,6 +751,7 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	
 	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 	delwin(ui->pad);
+	ui->pad = NULL;
 	free(tmp);
 	free(pad);
 }

@@ -226,12 +226,11 @@ static void print_menu_ui(struct ui *ui, const char *ls, bool lp)
 {
 	mvwhline(ui->fb_win, 0, 0, ' ', ui->fb_width);
 	mvwprintw(ui->fb_win, 0, 1, "%s", ui->fb_cur_dir);
-	mvwprintw(ui->fb_win, 1, ui->fb_width - 8, ": %s", ls);
+	mvwprintw(ui->fb_win, 0, ui->fb_width - 8, ": %s", ls);
 	if (lp == TRUE)
-		mvwprintw(ui->fb_win, 1, ui->fb_width - 19, "[c]comment ");
+		mvwprintw(ui->fb_win, 0, ui->fb_width - 19, "[c]comment ");
 	
 	mvwhline(ui->fb_win, 1, 1, ACS_HLINE, ui->fb_width - 2);
-	mvwhline(ui->fb_win, ui->fb_height, 0, ' ', ui->fb_width);
 }
 
 static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
@@ -737,7 +736,8 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 				load_chart_data(cdata[ui->cc], ui->fb_newpath);
 			}
 			wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
-			pad_refresh(ui);
+			if (lp && ui->pad != NULL)
+				pad_refresh(ui);
 			print_menu_ui(ui, ls, lp);
 		}
 		
@@ -813,6 +813,7 @@ char *path, const char *head, const char *ls, bool sl, bool lp)
 	if (lp == TRUE)
 	{
 		delwin(ui->pad);
+		ui->pad = NULL;
 	}
 	
 	unpost_menu(ui->fb_menu);
