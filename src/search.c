@@ -14,9 +14,6 @@
 
 #include <string.h>
 #include <stdlib.h>
-#include <ncurses.h>
-#include <form.h>
-#include <menu.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"

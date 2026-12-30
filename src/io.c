@@ -17,10 +17,6 @@
 #include <dirent.h>
 #include <string.h>
 #include <sys/stat.h>
-#include <time.h>
-#include <ncurses.h>
-#include <form.h>
-#include <menu.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
@@ -222,44 +218,6 @@ void back_dir(char *filepath, char *cur_dir)
 	snprintf(cur_dir, MAXPATH, " %s", name);
 }
 
-static void print_menu_ui(struct ui *ui, const char *ls, bool lp)
-{
-	mvwhline(ui->fb_win, 0, 0, ' ', ui->fb_width);
-	mvwprintw(ui->fb_win, 0, 1, "%s", ui->fb_cur_dir);
-	mvwprintw(ui->fb_win, 0, ui->fb_width - 8, ": %s", ls);
-	if (lp == TRUE)
-		mvwprintw(ui->fb_win, 0, ui->fb_width - 19, "[c]comment ");
-	
-	mvwhline(ui->fb_win, 1, 1, ACS_HLINE, ui->fb_width - 2);
-}
-
-static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
-{
-	unpost_menu(ui->fb_menu);
-	set_menu_items(ui->fb_menu, NULL);
-	for (size_t i = 0; i < ui->fb_c; ++i)
-	{
-		free_item(ui->fb_item[i]);
-		free(ui->name[i].name);
-		free(ui->name[i].desc);
-	}
-	werase(ui->fb_win);
-	wnoutrefresh(ui->fb_win);
-	
-	ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
-			
-	ui->fb_height = (int)ui->fb_c + ui->fb_header;
-	if (ui->fb_c > FB_HEIGHT)
-		ui->fb_height = FB_HEIGHT + ui->fb_header;
-			
-	mvwin(ui->fb_win, ui->fb_sy, ui->fb_sx);
-	wresize(ui->fb_win, ui->fb_height, ui->fb_width);
-	wresize(ui->fb_subwin, ui->fb_height - ui->fb_header, ui->fb_width - 2);
-	
-	set_menu_items(ui->fb_menu, ui->fb_item);
-	print_menu_ui(ui, ls, lp);
-}
-
 void popup_input(struct ui *ui, char *path, const char *s0, const char *s1)
 {
 	curs_set(1);
@@ -343,6 +301,44 @@ void popup_input(struct ui *ui, char *path, const char *s0, const char *s1)
 	delwin(subwin);
 	delwin(win);
 	curs_set(0);
+}
+
+static void print_menu_ui(struct ui *ui, const char *ls, bool lp)
+{
+	mvwhline(ui->fb_win, 0, 0, ' ', ui->fb_width);
+	mvwprintw(ui->fb_win, 0, 1, "%s", ui->fb_cur_dir);
+	mvwprintw(ui->fb_win, 0, ui->fb_width - 8, ": %s", ls);
+	if (lp == TRUE)
+		mvwprintw(ui->fb_win, 0, ui->fb_width - 19, "[c]comment ");
+	
+	mvwhline(ui->fb_win, 1, 1, ACS_HLINE, ui->fb_width - 2);
+}
+
+static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
+{
+	unpost_menu(ui->fb_menu);
+	set_menu_items(ui->fb_menu, NULL);
+	for (size_t i = 0; i < ui->fb_c; ++i)
+	{
+		free_item(ui->fb_item[i]);
+		free(ui->name[i].name);
+		free(ui->name[i].desc);
+	}
+	werase(ui->fb_win);
+	wnoutrefresh(ui->fb_win);
+	
+	ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
+			
+	ui->fb_height = (int)ui->fb_c + ui->fb_header;
+	if (ui->fb_c > FB_HEIGHT)
+		ui->fb_height = FB_HEIGHT + ui->fb_header;
+			
+	mvwin(ui->fb_win, ui->fb_sy, ui->fb_sx);
+	wresize(ui->fb_win, ui->fb_height, ui->fb_width);
+	wresize(ui->fb_subwin, ui->fb_height - ui->fb_header, ui->fb_width - 2);
+	
+	set_menu_items(ui->fb_menu, ui->fb_item);
+	print_menu_ui(ui, ls, lp);
 }
 
 static int save_options(struct ui *ui, char *path, const char *head, const char *ls)
@@ -656,8 +652,7 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 		last = cur;
 		selected = item_description(cur);
 		
-		int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
-		if (n >= MAXPATH)
+		if (snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected) >= MAXPATH)
 			ERR_EXIT("ERR: load_chart_data newpath too long");
 		com_convert(ui->fb_newpath);
 	
@@ -723,8 +718,7 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 		cur = current_item(ui->fb_menu);
 		selected = item_description(cur);
 		
-		n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
-		if (n >= MAXPATH)
+		if (snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected) >= MAXPATH)
 			ERR_EXIT("ERR: load_chart_data newpath too long");
 		com_convert(ui->fb_newpath);
 	

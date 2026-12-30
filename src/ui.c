@@ -12,7 +12,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. if not, see <https://www.gnu.org/licenses/>
 
-#include <ncurses.h>
 #include <string.h>
 #include "swephexp.h"
 #include "astro.h"
@@ -277,119 +276,6 @@ void timelord_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 		zodiacal_releasing(cdata, pxx, ui, planet, zodiac);
 	else if (ret == FIRDAR)
 		firdaria(cdata, pxx, ui, planet, zodiac);
-}
-
-void init_pad(struct ui *ui, int y, int scr_h)
-{
-	ui->pad = newpad(PLINE, PCOL);
-	wbkgdset(ui->pad,COLOR_PAIR(M_COLOR));
-	keypad(ui->pad, TRUE);
-	
-	// upper left corner in pad
-	ui->pad_y = 0; 
-	ui->pad_x = 0;
-	
-	// where on screen to start drawing
-	ui->scr_y = y; 
-	ui->scr_x = COLS - PCOL;
-	
-	// height of displayed region
-	ui->scr_h = scr_h;
-	ui->scr_w = PCOL; // width
-
-	ui->inc = 4;
-	ui->tl = 0;
-	ui->bl = ui->scr_h;
-}
-
-void up_line(int *y)
-{
-	if (*y > 0)
-		(*y)--;
-}
-
-void down_line(int *y)
-{
-	if (*y < OLINE)
-		(*y)++;
-}
-
-void down_pad(struct ui *ui)
-{
-	if (ui->pad_y < OLINE - ui->scr_h - 1)
-	{
-		ui->pad_y += ui->inc;
-		ui->tl += ui->inc;
-		ui->bl += ui->inc;
-	}
-}
-
-void up_pad(struct ui *ui)
-{
-	if (ui->pad_y >= 0) 
-	{
-		ui->pad_y -= ui->inc;
-		ui->tl -= ui->inc;
-		ui->bl -= ui->inc;
-	}
-	if (ui->pad_y < 0)
-		ui->pad_y = 0;
-}
-
-void pad_refresh(struct ui *ui)
-{
-	pnoutrefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
-}
-
-void pad_read(struct ui *ui)
-{
-	int y = 0;
-	
-	wmove(ui->pad, y, 0);
-	
-	pad_refresh(ui);
-	curs_set(1);
-
-	int ch;
-	bool done = FALSE;
-	while (!done && (ch = wgetch(ui->pad)) != ERR)
-	{
-		if (y >= ui->bl)
-			down_pad(ui);
-		else if (y <= ui->tl)
-			up_pad(ui);
-	
-		switch(ch)
-		{
-			case CTRLE:
-				down_pad(ui);
-				y+= ui->inc;
-				break;
-			case CTRLY:
-				up_pad(ui);
-				y-= ui->inc;
-				break;
-			case KEY_DOWN: case 'j':
-				down_line(&y);
-				break;
-			case KEY_UP: case 'k':
-				up_line(&y);
-				break;
-			case '\n':
-				down_line(&y);
-				break;
-			case 'q': case 27:
-				if (ch == 'q' || esc_case(ui->pad) == TRUE)
-					done = TRUE;
-				break;
-		}
-		curs_set(1);
-	
-		wmove(ui->pad, y, 0);
-		pad_refresh(ui);
-		doupdate();
-	}
-	curs_set(0);
 }
 
 void wheel_cycx(struct ui *ui)

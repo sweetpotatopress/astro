@@ -12,10 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. if not, see <https://www.gnu.org/licenses/>
 
-#include <ncurses.h>
 #include <strings.h>
-#include <form.h>
-#include <time.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"

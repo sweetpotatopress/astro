@@ -1,18 +1,20 @@
-// copyright (c) 2026 yam lynn
-// this program is free software: you can redistribute it and/or modify
-// it under the terms of the gnu affero general public license
-// as published by the free software foundation,
-// either version 3 of the license, or (at your option) any later version.
+// Copyright (C) 2026 yam lynn
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License
+// as published by the Free Software Foundation,
+// either version 3 of the License, or (at your option) any later version.
 
-// this program is distributed in the hope that it will be useful,
-// but without any warranty; without even the implied warranty
-// of merchantibility or fitness for a particular purpose.
-// see the gnu affero general public license for more details.
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty
+// of MERCHANTIBILITY or FITNESS FOR A PARTICULAR PURPOSE.
+// See the GNU Affero General Public License for more details.
 
-// you should have received a copy of the gnu affero general public license
+// You should have received a copy of the GNU Affero General Public License
 // along with this program. if not, see <https://www.gnu.org/licenses/>
+
 #pragma once
 
+#include <time.h>
 #include <ncurses.h>
 #include <menu.h>
 #include <panel.h>
@@ -256,9 +258,18 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 FORM *make_form(WINDOW *win, WINDOW *subwin, struct field_spec *spec, size_t count,  FIELD **field);
 FIELD *make_field(const struct field_spec *spec);
 // diary.c
-struct pad;
 void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
+// pad.c
+struct pad;
 int pad_write(struct ui *ui, struct pad *pad);
+void init_pad(struct ui *ui, int y, int scr_h);
+void up_line(int *y);
+void down_line(int *y);
+void down_pad(struct ui *ui);
+void up_pad(struct ui *ui);
+void center_pad(struct ui *ui, int y);
+void pad_refresh(struct ui *ui);
+void pad_read(struct ui *ui);
 // io.c
 void path_check(char *path, const char *s);
 void io_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, const char *ls, bool sl, bool lp);
@@ -310,13 +321,6 @@ void ui_init(struct ui *ui);
 bool esc_case(WINDOW *win);
 int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 void timelord_menu(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac);
-void init_pad(struct ui *ui, int y, int scr_h);
-void up_line(int *y);
-void down_line(int *y);
-void down_pad(struct ui *ui);
-void up_pad(struct ui *ui);
-void pad_refresh(struct ui *ui);
-void pad_read(struct ui *ui);
 int item_menu(const char *head, const char **name, int *num, size_t count);
 void wheel_cycx(struct ui *ui);
 void wheel_init(WINDOW *win, struct ui *ui, int ro, int po, int ao);

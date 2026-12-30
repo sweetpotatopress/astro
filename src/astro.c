@@ -13,10 +13,7 @@
 // along with this program. if not, see <https://www.gnu.org/licenses/>
 
 #include <unistd.h>
-#include <time.h>
 #include <errno.h>
-#include <ncurses.h>
-#include <panel.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"

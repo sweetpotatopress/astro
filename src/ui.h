@@ -11,10 +11,6 @@
 
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. if not, see <https://www.gnu.org/licenses/>
-#pragma once
-
-#include <ncurses.h>
-#include <panel.h>
 
 #define CHARTMAX 10
 #define OUTERWHEEL 11

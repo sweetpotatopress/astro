@@ -16,8 +16,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <time.h>
-#include <ncurses.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"

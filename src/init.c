@@ -13,7 +13,6 @@
 // along with this program. if not, see <https://www.gnu.org/licenses/>
  
 #include <stdlib.h>
-#include <time.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"

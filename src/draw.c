@@ -13,8 +13,6 @@
 // along with this program. if not, see <https://www.gnu.org/licenses/>
 
 #include <math.h>
-#include <ncurses.h>
-#include <panel.h>
 #include "swephexp.h"
 #include "astro.h"
 #include "ui.h"
