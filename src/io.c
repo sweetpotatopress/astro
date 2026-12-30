@@ -590,7 +590,7 @@ static void save_comment(struct pad *pad, char *path)
 	fclose(out);
 }
 
-static void add_newline(char *path)
+static void com_convert(char *path)
 {
 	FILE *fp = fopen(path, "r+");
 	if (!fp)
@@ -608,19 +608,12 @@ static void add_newline(char *path)
 		last = ch;
 	}
 	
-	if (last != EOF)
+	if (ch == EOF && last != EOF)
 	{
 		fseek(fp, 0, SEEK_END);
 		fputc('\n', fp);
 	}
-	fclose(fp);
-}
-
-static void com_convert(char *path)
-{
-	FILE *fp = fopen(path, "r+");
-	if (!fp)
-		return;
+	rewind(fp);
 	
 	char buf[MAXBUF];
 	
@@ -657,7 +650,6 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 		int n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
 		if (n >= MAXPATH)
 			ERR_EXIT("ERR: load_chart_data newpath too long");
-		add_newline(ui->fb_newpath);
 		com_convert(ui->fb_newpath);
 	
 		switch(ch)
@@ -724,7 +716,6 @@ static void load_options(struct cdata *cdata, struct ui *ui, struct pad *pad, ch
 		n = snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
 		if (n >= MAXPATH)
 			ERR_EXIT("ERR: load_chart_data newpath too long");
-		add_newline(ui->fb_newpath);
 		com_convert(ui->fb_newpath);
 	
 		if (lp == TRUE)
