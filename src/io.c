@@ -351,6 +351,7 @@ static int save_options(struct ui *ui, char *path, const char *head, const char 
 	ITEM *cur = NULL;
 	const char *selected = NULL;
 	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
+	print_menu_ui(ui, ls, FALSE);
 	
 	bool done = FALSE;
 	int ch = 0;
@@ -645,6 +646,7 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 	const char *selected = NULL;
 	
 	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
+	print_menu_ui(ui, ls, lp);
 	
 	bool done = FALSE;
 	int ch = 0;
@@ -745,6 +747,7 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 		doupdate();
 	}
 	cdata[ui->cc]->preview = FALSE;
+	memset(ui->fb_cur_dir, 0, MAXBUF);
 }
 
 void print_fb(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
