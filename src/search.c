@@ -185,6 +185,11 @@ static int compare_cities(const void *a, const void *b)
 		return -1;
 	if (la > lb)
 		return 1;
+		
+	int cc = strcmp(ca->country, cb->country);
+	if (cc != 0)
+		return cc;
+		
 	return strcmp(ca->city, cb->city);
 }
 
