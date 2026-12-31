@@ -12,10 +12,13 @@ iana timezone database
 build `make`  
 install `doas make install`  
 
-recommended terminal size: 48x145+
+recommended terminal size: 48x145+  
 
 ##### KEYBINDS  
 ```
+<S-x> denotes shift+x  
+<C-x> denotes ctrl+x  
+
 i			input chart data  
 	F1		clear fields  
 	tab		fill local time  
@@ -38,6 +41,7 @@ w			save chart
 	
 e		 	load chart  
 	l/enter	choose  
+	c		write comment  
 	d		delete
 	esc		cancel  
 	
@@ -73,7 +77,9 @@ h (house system menu)
 			koch
 			aries
 
-c			default config
+c			open chart comments
+
+<S-c>		default config
 	tab		fill current chart info
 	enter	set default
 	space	toggle buttons
@@ -82,20 +88,20 @@ c			default config
 j			write diary
 	esc		save entry
 	
-[J]			read diary
+<S-j>		read diary
 	j/k		down/up line
 	h/l		prev/next entry
-	ctrl+e	scroll down
-	ctrl+y	scroll up
+	<C-e>	scroll down
+	<C-y>	scroll up
 	
 r			redraw chart  
-[R]			redraw config chart
+<S-r>		redraw config chart
 
 d			toggle DST
 g			toggle gregorian/julian calendar
 o 			toggle right table
 p			toggle left table
-	[P]		next page
+	<S-p>	next page
 
 q			exit astro  
 ```
