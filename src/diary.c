@@ -447,5 +447,6 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 	delwin(ui->pad.pad);
 	ui->pad.pad = NULL;
+	pad_clear(ui);
 	free(tmp);
 }
