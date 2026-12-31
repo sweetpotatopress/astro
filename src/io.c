@@ -498,6 +498,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 	memcpy(cdata->city, field[FCITY], strlen(field[FCITY]) + 1);
 	memcpy(cdata->state, field[FSTATE], strlen(field[FSTATE]) + 1);
 	memcpy(cdata->country, field[FCOUNTRY], strlen(field[FCOUNTRY]) + 1);
+	memcpy(cdata->chart_path, path, strlen(path) +1);
 					
 	cdata->year = estrtol(field[FYEAR], 1970);
 	cdata->mon = estrtol(field[FMONTH], 1);
@@ -519,7 +520,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 	fclose(fp);
 }
 
-static void save_comment(struct pad *pad, char *path)
+void save_comment(struct pad *pad, char *path)
 {
 	char tmp[MAXPATH];
 	if (snprintf(tmp, MAXPATH, "%s.tmp", path) >= MAXPATH)
@@ -593,7 +594,6 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 {
 	struct stat st;
 	ITEM *cur = NULL;
-	ITEM *last = NULL;
 	const char *selected = NULL;
 	
 	snprintf(ui->fb_cur_dir, MAXPATH, " %s", head);
@@ -604,7 +604,6 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 	while (!done && (ch = wgetch(ui->fb_win)))
 	{
 		cur = current_item(ui->fb_menu);
-		last = cur;
 		selected = item_description(cur);
 		
 		if (snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected) >= MAXPATH)
@@ -681,7 +680,7 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 		{
 			if (lp == TRUE)
 				pad_fill(ui, pad, ui->fb_newpath);
-			if ((stat(ui->fb_newpath, &st) != 0 || !S_ISDIR(st.st_mode)) && (last != cur))
+			if ((stat(ui->fb_newpath, &st) != 0 || !S_ISDIR(st.st_mode)))
 			{
 				snprintf(cdata[ui->cc]->chart_name, MAXBUF, "%s", selected);
 				load_chart_data(cdata[ui->cc], ui->fb_newpath);

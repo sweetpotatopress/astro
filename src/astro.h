@@ -134,6 +134,7 @@ struct cdata {
 	char *latitude;
 	char *longitude;
 	char *chart_name;
+	char *chart_path;
 	double dlat;
 	double dlon;
 	double utc_hour; //0.0 .. 23.999999;
@@ -275,6 +276,7 @@ void pad_read(struct ui *ui);
 void path_check(char *path, const char *s);
 void io_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, const char *ls, bool sl, bool lp);
 void load_chart_data(struct cdata *cdata, char *path);
+void save_comment(struct pad *pad, char *path);
 void print_fb(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, char *path, const char *head, const char *ls, bool sl, bool lp);
 void datadir_check(void);
 size_t file_count(const char *path, const int r);

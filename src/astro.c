@@ -146,6 +146,7 @@ int main(int argc, char *argv[])
 		cdata[i]->country = ecalloc(1, MAXBUF);
 		cdata[i]->timezone = ecalloc(1, MAXBUF);
 		cdata[i]->chart_name = ecalloc(1, MAXBUF);
+		cdata[i]->chart_path = ecalloc(1, MAXPATH);
 		strncpy(cdata[i]->city, "0", MAXBUF);
 		strncpy(cdata[i]->state, "0", MAXBUF);
 		strncpy(cdata[i]->country, "0", MAXBUF);
@@ -221,6 +222,7 @@ int main(int argc, char *argv[])
 		free(cdata[i]->country);
 		free(cdata[i]->timezone);
 		free(cdata[i]->chart_name);
+		free(cdata[i]->chart_path);
 		free(cdata[i]);
 		free(pxx[i]);
 	}

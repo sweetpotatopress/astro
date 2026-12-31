@@ -20,6 +20,7 @@
 void cdata_clear(struct cdata *cdata)
 {
 	memset(cdata->chart_name, 0, MAXBUF);
+	memset(cdata->chart_path, 0, MAXPATH);
 	memset(cdata->city, 0, MAXBUF);
 	memset(cdata->country, 0, MAXBUF);
 	memset(cdata->state, 0, MAXBUF);
