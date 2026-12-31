@@ -178,7 +178,7 @@ int main(int argc, char *argv[])
 	
 	for (int i = 0; i < DATAMAX; ++i)
 	{
-		for (int c = 0; c < SPXXMAX; ++c)
+		for (int c = 0; c < MAX_PL; ++c)
 		{
 			planet_init(planet, i, pxx);
 			planet[c][DRAWF] = TRUE;
