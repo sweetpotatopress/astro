@@ -158,6 +158,7 @@ struct fb {
 };
 
 struct pad {
+	WINDOW *pad;
 	char buf[PLINE][PCOL];
 	char buf1[PMAX];
 	int len[PLINE];
@@ -209,8 +210,8 @@ struct ui {
 	int timelord[TLNAME_MAX];
 	int find[FIND_MAX];
 	struct ui_sym sym;
-	WINDOW *pad;
 	
+	struct pad pad;
 	// upper left corner in pad
 	int pad_y;
 	int pad_x;

@@ -261,10 +261,10 @@ FIELD *make_field(const struct field_spec *spec);
 // diary.c
 void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 // pad.c
-struct pad;
 void init_pad(struct ui *ui, int y, int scr_h);
-void pad_fill(struct ui *ui, struct pad *pad, char *path);
-size_t pad_write(struct ui *ui, struct pad *pad);
+void pad_clear(struct ui *ui);
+void pad_fill(struct ui *ui, char *path);
+size_t pad_write(struct ui *ui);
 void up_line(int *y);
 void down_line(int *y);
 void down_pad(struct ui *ui);
@@ -276,7 +276,7 @@ void pad_read(struct ui *ui);
 void path_check(char *path, const char *s);
 void io_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, const char *ls, bool sl, bool lp);
 void load_chart_data(struct cdata *cdata, char *path);
-void save_comment(struct pad *pad, char *path);
+void save_comment(struct ui *ui, char *path);
 void print_fb(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, char *path, const char *head, const char *ls, bool sl, bool lp);
 void datadir_check(void);
 size_t file_count(const char *path, const int r);

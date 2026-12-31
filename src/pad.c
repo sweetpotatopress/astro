@@ -19,9 +19,9 @@
 
 void init_pad(struct ui *ui, int y, int scr_h)
 {
-	ui->pad = newpad(PLINE, PCOL);
-	wbkgdset(ui->pad,COLOR_PAIR(M_COLOR));
-	keypad(ui->pad, TRUE);
+	ui->pad.pad = newpad(PLINE, PCOL);
+	wbkgdset(ui->pad.pad,COLOR_PAIR(M_COLOR));
+	keypad(ui->pad.pad, TRUE);
 	
 	// upper left corner in pad
 	ui->pad_y = 0; 
@@ -42,7 +42,7 @@ void init_pad(struct ui *ui, int y, int scr_h)
 
 void pad_refresh(struct ui *ui)
 {
-	pnoutrefresh(ui->pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
+	pnoutrefresh(ui->pad.pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
 }
 
 void up_line(int *y)
@@ -236,11 +236,18 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	}
 }
 
-void pad_fill(struct ui *ui, struct pad *pad, char *path)
+void pad_clear(struct ui *ui)
 {
-	werase(ui->pad);
-	memset(pad->buf, 0, sizeof pad->buf);
-	memset(pad->buf1, 0, sizeof pad->buf1);
+	memset(ui->pad.buf, 0, sizeof ui->pad.buf);
+	memset(ui->pad.buf1, 0, sizeof ui->pad.buf1);
+	memset(ui->pad.len, 0, sizeof ui->pad.len);
+	ui->pad.my = 0;
+}
+
+void pad_fill(struct ui *ui, char *path)
+{
+	werase(ui->pad.pad);
+	pad_clear(ui);
 	char buffer[MAXBUF];
 	int line = 0;
 	FILE *fp = fopen(path, "r");
@@ -257,67 +264,67 @@ void pad_fill(struct ui *ui, struct pad *pad, char *path)
 	
 	while (fgets(buffer, sizeof buffer, fp))
 	{
-		pad->len[line] = (int)strlen(buffer);
-		if (pad->len[line] > 0)
-			pad->my = line;
-		pad->buf[line][pad->len[line]] = '\0';
-		memcpy(pad->buf[line], buffer, (size_t)pad->len[line]+1);
+		ui->pad.len[line] = (int)strlen(buffer);
+		if (ui->pad.len[line] > 0)
+			ui->pad.my = line;
+		ui->pad.buf[line][ui->pad.len[line]] = '\0';
+		memcpy(ui->pad.buf[line], buffer, (size_t)ui->pad.len[line]+1);
 		line++;
 	}
 	fclose(fp);
 	if (line > 0)
 		line--;
-	char *p = strrchr(pad->buf[line], '\n');
+	char *p = strrchr(ui->pad.buf[line], '\n');
 	if (p)
 		*p = '\0';
 		
 	for (int i = 0; i < PLINE; ++i)
 	{
-		pad->len[i] = (int)strlen(pad->buf[i]);
-		if (pad->len[i] > 0)
-			pad->my = i;
+		ui->pad.len[i] = (int)strlen(ui->pad.buf[i]);
+		if (ui->pad.len[i] > 0)
+			ui->pad.my = i;
 	}
-	for (int ty = 0; ty <= pad->my; ty++)
-		mvwprintw(ui->pad, ty, 0, "%s", pad->buf[ty]);
+	for (int ty = 0; ty <= ui->pad.my; ty++)
+		mvwprintw(ui->pad.pad, ty, 0, "%s", ui->pad.buf[ty]);
 }
 
-size_t pad_write(struct ui *ui, struct pad *pad)
+size_t pad_write(struct ui *ui)
 {
-	int y = pad->my;
-	int x = pad->len[pad->my];
+	int y = ui->pad.my;
+	int x = ui->pad.len[ui->pad.my];
 	
 	int ts = 4;
 	
-	wmove(ui->pad, y, x);
+	wmove(ui->pad.pad, y, x);
 	pad_refresh(ui);
 	curs_set(1);
 	doupdate();
 	int ch;
 	bool done = FALSE;
-	while (!done && (ch = wgetch(ui->pad)) != ERR)
+	while (!done && (ch = wgetch(ui->pad.pad)) != ERR)
 	{
 		center_pad(ui, y);
 		if (x < 0)
 			x = 0;
-		if (x > pad->len[y])
-			x = pad->len[y];
+		if (x > ui->pad.len[y])
+			x = ui->pad.len[y];
 		
 		if (ch > 31 && ch < 127)
 		{
-			memmove(&pad->buf[y][x+1], &pad->buf[y][x], (size_t)(pad->len[y] - x));
+			memmove(&ui->pad.buf[y][x+1], &ui->pad.buf[y][x], (size_t)(ui->pad.len[y] - x));
 				
-			pad->buf[y][x] = (char)ch;
-			add_len(pad->len, y, 1);
+			ui->pad.buf[y][x] = (char)ch;
+			add_len(ui->pad.len, y, 1);
 			add_x(&x, 1);
 			
 			if (x == CCOL && ch == 32)
 			{
-				end_line(pad->buf, y, pad->len[y]);
+				end_line(ui->pad.buf, y, ui->pad.len[y]);
 				down_line(&y);
 				x = 0;
 			}
-			else if (pad->len[y] == CCOL)
-				move_word_down(pad->buf, pad->len, &y, &x, &pad->my);
+			else if (ui->pad.len[y] == CCOL)
+				move_word_down(ui->pad.buf, ui->pad.len, &y, &x, &ui->pad.my);
 		}
 		else
 		{
@@ -330,101 +337,101 @@ size_t pad_write(struct ui *ui, struct pad *pad)
 					up_pad(ui);
 					break;
 				case KEY_DOWN:
-					end_line(pad->buf, y, pad->len[y]);
+					end_line(ui->pad.buf, y, ui->pad.len[y]);
 					down_line(&y);
-					if (x > pad->len[y])
-						x = pad->len[y];
+					if (x > ui->pad.len[y])
+						x = ui->pad.len[y];
 					break;
 				case KEY_UP:
-					if (y > 0 && y == pad->my && pad->len[y] == 0)
-						pad->my--;
-					end_line(pad->buf, y, pad->len[y]);
+					if (y > 0 && y == ui->pad.my && ui->pad.len[y] == 0)
+						ui->pad.my--;
+					end_line(ui->pad.buf, y, ui->pad.len[y]);
 					up_line(&y);
-					if (x > pad->len[y])
-						x = pad->len[y];
+					if (x > ui->pad.len[y])
+						x = ui->pad.len[y];
 					break;
 				case KEY_LEFT:
 					minus_x(&x);
 					break;
 				case KEY_RIGHT:
 					add_x(&x, 1);
-					if (x > pad->len[y])
-						x = pad->len[y];
+					if (x > ui->pad.len[y])
+						x = ui->pad.len[y];
 					break;
 				case '\n':
-					copy_line_down(pad->buf, pad->len, y, &pad->my);
-					move_line_seg_down(pad->buf, pad->len, &y, x);
+					copy_line_down(ui->pad.buf, ui->pad.len, y, &ui->pad.my);
+					move_line_seg_down(ui->pad.buf, ui->pad.len, &y, x);
 					x = 0;
 					break;
 				case '\t':
 					if (x < 0 || y < 0)
 						break;
-					if (pad->len[y]+ts <= CCOL)
+					if (ui->pad.len[y]+ts <= CCOL)
 					{
-						memmove(&pad->buf[y][x+ts], &pad->buf[y][x], (size_t)(pad->len[y]-x));
+						memmove(&ui->pad.buf[y][x+ts], &ui->pad.buf[y][x], (size_t)(ui->pad.len[y]-x));
 						for (int i = 0; i < ts; ++i)
-							pad->buf[y][x+i] = ' ';
-						add_len(pad->len, y, ts);
+							ui->pad.buf[y][x+i] = ' ';
+						add_len(ui->pad.len, y, ts);
 						add_x(&x, ts);
 					}
 					break;
 				case 127: case 8: case KEY_BACKSPACE:
-					if (y == 0 && pad->len[y] == 0 && x == 0)
+					if (y == 0 && ui->pad.len[y] == 0 && x == 0)
 						break;
 					if (y == 0 && x == 0)
 						break;
-					if (pad->len[y] <= 0)
+					if (ui->pad.len[y] <= 0)
 					{
-						copy_line_up(pad->buf, pad->len, y, &pad->my);
-						end_line(pad->buf, y, pad->len[y]);
+						copy_line_up(ui->pad.buf, ui->pad.len, y, &ui->pad.my);
+						end_line(ui->pad.buf, y, ui->pad.len[y]);
 						up_line(&y);
-						x = pad->len[y];
+						x = ui->pad.len[y];
 						break;
 					}
 					else if (x == 0 && y > 0)
 					{
-						bool f = move_line_seg_up(pad->buf, pad->len, y, &x);
+						bool f = move_line_seg_up(ui->pad.buf, ui->pad.len, y, &x);
 						up_line(&y);
 						if (f == FALSE)
-							x = pad->len[y];
+							x = ui->pad.len[y];
 						break;
 					}
-					if (x > pad->len[y])
-						x = pad->len[y];
+					if (x > ui->pad.len[y])
+						x = ui->pad.len[y];
 					minus_x(&x);
 
-					memmove(&pad->buf[y][x], &pad->buf[y][x+1], (size_t)(pad->len[y] - x));
-					minus_len(pad->len, y, 1);
+					memmove(&ui->pad.buf[y][x], &ui->pad.buf[y][x+1], (size_t)(ui->pad.len[y] - x));
+					minus_len(ui->pad.len, y, 1);
 					break;
 				case 27:
-					if (esc_case(ui->pad) == TRUE)
+					if (esc_case(ui->pad.pad) == TRUE)
 						done = TRUE;
 					break;
 			}
 		}
-		pad->my = (pad->my < y) ? y : pad->my;
+		ui->pad.my = (ui->pad.my < y) ? y : ui->pad.my;
 			
-		end_line(pad->buf, y, pad->len[y]);
+		end_line(ui->pad.buf, y, ui->pad.len[y]);
 			
-		werase(ui->pad);
-		for (int ty = 0; ty <= pad->my; ty++)
-			mvwprintw(ui->pad, ty, 0, "%s", pad->buf[ty]);
+		werase(ui->pad.pad);
+		for (int ty = 0; ty <= ui->pad.my; ty++)
+			mvwprintw(ui->pad.pad, ty, 0, "%s", ui->pad.buf[ty]);
 	
-		//mvwprintw(ui->pad, 15, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, pad->len[y], pad->my);
-		wmove(ui->pad, y, x);
+		//mvwprintw(ui->pad.pad, 15, 0, "x: %d, y: %d, len[y]: %d my: %d", x, y, ui->pad.len[y], ui->pad.my);
+		wmove(ui->pad.pad, y, x);
 		pad_refresh(ui);
 		doupdate();
 	}
 	curs_set(0);
 	
 	size_t n = 0;
-	for (int line = 0; line <= pad->my && n < PMAX-1; ++line)
+	for (int line = 0; line <= ui->pad.my && n < PMAX-1; ++line)
 	{
-		size_t line_len = strlen(pad->buf[line]);
-		memcpy(pad->buf1+n, pad->buf[line], (size_t)line_len);
+		size_t line_len = strlen(ui->pad.buf[line]);
+		memcpy(ui->pad.buf1+n, ui->pad.buf[line], (size_t)line_len);
 		n += line_len;
 	}
-	pad->buf1[n] = '\0';
+	ui->pad.buf1[n] = '\0';
 	
 	return n;
 }
@@ -433,14 +440,14 @@ void pad_read(struct ui *ui)
 {
 	int y = 0;
 	
-	wmove(ui->pad, y, 0);
+	wmove(ui->pad.pad, y, 0);
 	
 	pad_refresh(ui);
 	curs_set(1);
 
 	int ch;
 	bool done = FALSE;
-	while (!done && (ch = wgetch(ui->pad)) != ERR)
+	while (!done && (ch = wgetch(ui->pad.pad)) != ERR)
 	{
 		if (y >= ui->bl)
 			down_pad(ui);
@@ -467,13 +474,13 @@ void pad_read(struct ui *ui)
 				down_line(&y);
 				break;
 			case 'q': case 27:
-				if (ch == 'q' || esc_case(ui->pad) == TRUE)
+				if (ch == 'q' || esc_case(ui->pad.pad) == TRUE)
 					done = TRUE;
 				break;
 		}
 		curs_set(1);
 	
-		wmove(ui->pad, y, 0);
+		wmove(ui->pad.pad, y, 0);
 		pad_refresh(ui);
 		doupdate();
 	}

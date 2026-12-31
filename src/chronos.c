@@ -471,14 +471,14 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	
 	for (int i = 0; i < n; ++i)
 	{
-		wattron(ui->pad, COLOR_PAIR (WATER));
-		mvwprintw(ui->pad, y++, 2, "%-18s %d.%s.%d",
+		wattron(ui->pad.pad, COLOR_PAIR (WATER));
+		mvwprintw(ui->pad.pad, y++, 2, "%-18s %d.%s.%d",
 		sym[major_symbol[i]],
 		major[i].year,
 		ui->sym.month[major[i].mon],
 		major[i].mday);
-		wattroff(ui->pad, COLOR_PAIR (WATER));
-		mvwprintw(ui->pad, y++, 0, "-------------------------------");
+		wattroff(ui->pad.pad, COLOR_PAIR (WATER));
+		mvwprintw(ui->pad.pad, y++, 0, "-------------------------------");
 		
 		if (sp[i%9] != no && sp[i%9] != so)
 		{
@@ -507,7 +507,7 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 					sym[major_symbol[i]],
 					sym[minor_symbol[i][j]]);
 					
-					mvwprintw(ui->pad, y++, 5, "%-18s %d.%s.%d",
+					mvwprintw(ui->pad.pad, y++, 5, "%-18s %d.%s.%d",
 					sub_name,
 					minor[i][j].year,
 					ui->sym.month[minor[i][j].mon],
@@ -525,7 +525,7 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
 	pad_read(ui);
 	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
-	delwin(ui->pad);
+	delwin(ui->pad.pad);
 }
 
 void pl_dayhour(WINDOW *win, struct cdata *cdata, int y, int x)

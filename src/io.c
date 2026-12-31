@@ -520,7 +520,7 @@ void load_chart_data(struct cdata *cdata, char *path)
 	fclose(fp);
 }
 
-void save_comment(struct pad *pad, char *path)
+void save_comment(struct ui *ui, char *path)
 {
 	char tmp[MAXPATH];
 	if (snprintf(tmp, MAXPATH, "%s.tmp", path) >= MAXPATH)
@@ -538,7 +538,7 @@ void save_comment(struct pad *pad, char *path)
 		if (fgets(buffer, sizeof buffer, in))
 			fputs(buffer, out);
 	}
-	fputs(pad->buf1, out);
+	fputs(ui->pad.buf1, out);
 	
 	if (rename(tmp, path) != 0)
 		ERR_EXIT("ERR: save_comment rename");
@@ -590,7 +590,7 @@ static void com_convert(char *path)
 }
 
 static void load_options(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac,
-struct pad *pad, char *path, const char *head, const char *ls, bool lp)
+char *path, const char *head, const char *ls, bool lp)
 {
 	struct stat st;
 	ITEM *cur = NULL;
@@ -652,8 +652,8 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 			case 'c':
 				if (lp == TRUE)
 				{
-					pad_write(ui, pad);
-					save_comment(pad, ui->fb_newpath);
+					pad_write(ui);
+					save_comment(ui, ui->fb_newpath);
 				}
 				break;
 			case 'q': case 27:
@@ -679,14 +679,14 @@ struct pad *pad, char *path, const char *head, const char *ls, bool lp)
 		if (ch == 'h' || ch == 'l' || ch == 'j' || ch == 'k')
 		{
 			if (lp == TRUE)
-				pad_fill(ui, pad, ui->fb_newpath);
+				pad_fill(ui, ui->fb_newpath);
 			if ((stat(ui->fb_newpath, &st) != 0 || !S_ISDIR(st.st_mode)))
 			{
 				snprintf(cdata[ui->cc]->chart_name, MAXBUF, "%s", selected);
 				load_chart_data(cdata[ui->cc], ui->fb_newpath);
 			}
 			wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
-			if (ui->pad != NULL)
+			if (ui->pad.pad != NULL)
 				pad_refresh(ui);
 			print_menu_ui(ui, ls, lp);
 		}
@@ -742,10 +742,8 @@ char *path, const char *head, const char *ls, bool sl, bool lp)
 	post_menu(ui->fb_menu);
 	wrefresh(ui->fb_win);
 	
-	struct pad *pad = {0};
 	if (lp == TRUE)
 	{
-		pad = ecalloc(1, sizeof *pad);
 		init_pad(ui, SMALL_PAD_Y, SMALL_PAD_SCR_H);
 		pad_refresh(ui);
 		doupdate();
@@ -758,14 +756,14 @@ char *path, const char *head, const char *ls, bool sl, bool lp)
 	}
 	else
 	{
-		load_options(cdata, pxx, ui, planet, zodiac, pad, path, head, ls, lp);
+		load_options(cdata, pxx, ui, planet, zodiac, path, head, ls, lp);
 		memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
 	}
 	
 	if (lp == TRUE)
 	{
-		delwin(ui->pad);
-		ui->pad = NULL;
+		delwin(ui->pad.pad);
+		ui->pad.pad = NULL;
 	}
 	
 	unpost_menu(ui->fb_menu);
@@ -776,7 +774,6 @@ char *path, const char *head, const char *ls, bool sl, bool lp)
 		free(ui->name[i].name);
 		free(ui->name[i].desc);
 	}
-	free(pad);
 	free(ui->name);
 	free(ui->fb_item);
 	free(ui->fb_base_dir);
