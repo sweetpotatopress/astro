@@ -255,6 +255,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 				doupdate();
 				pad_write(ui);
 				save_comment(ui, cdata[ui->cc]->chart_path);
+				pad_clear(ui);
 				ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 			}
 			break;
