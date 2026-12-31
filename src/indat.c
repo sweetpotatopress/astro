@@ -73,7 +73,6 @@ static void field_to_member (struct cdata *cdata, struct ui *ui, FORM *form, FIE
 	switch(index)
 	{
 		case CITY:
-			city_search(cdata, ui, field, form, buffer);
 			break;
 		case YEAR:
 			cdata->year = estrtol(buffer, 1970);
@@ -184,7 +183,13 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 				if (index == CITY)
 				{
 					form_driver(form, REQ_VALIDATION);
-					field_to_member(cdata[ui->cc], ui, form, field);
+					char *buf = field_buffer(field[CITY], 0);
+					ftrim(field[CITY], buf);
+					if (city_search(cdata[ui->cc], ui, field, form, buf) == CANCEL)
+					{
+						set_field_buffer(field[CITY], 0, "");
+						break;
+					}
 				}
 				if (index == HOUSESYS)
 				{

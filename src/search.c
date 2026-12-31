@@ -59,9 +59,10 @@ struct sr {
 	char *longitude;
 };
 
-static void print_search_menu(struct cdata *cdata, struct ui *ui, FIELD *cdata_field[], FORM *cdata_form,
+static int print_search_menu(struct cdata *cdata, struct ui *ui, FIELD *cdata_field[], FORM *cdata_form,
 struct sr **result, ITEM **item_result, size_t search_count)
 {
+	int cancel = 0;
 	enum { PAGE_MAX_ITEMS = 16 };
 	size_t page_count = (search_count + PAGE_MAX_ITEMS - 1) / PAGE_MAX_ITEMS;
 	size_t cur_page = 0;
@@ -158,6 +159,7 @@ struct sr **result, ITEM **item_result, size_t search_count)
 						werase(ui->search_win);
 						done = TRUE;
 						city_choice = TRUE;
+						cancel = CANCEL;
 					}
 					break;
 			}	
@@ -171,6 +173,7 @@ struct sr **result, ITEM **item_result, size_t search_count)
 		if (city_choice)
 			break;
 	}
+	return cancel;
 }
 
 static int compare_cities(const void *a, const void *b)
@@ -193,8 +196,9 @@ static int compare_cities(const void *a, const void *b)
 	return strcmp(ca->city, cb->city);
 }
 
-void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM *cdata_form, char *search)
+int city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM *cdata_form, char *search)
 {
+	int cancel = FALSE;
 	char db_path[MAXPATH] = {0};
 	path_check(db_path, "city-db");
 	
@@ -263,8 +267,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 		
 	if (search_count == 0)
 	{
-		mvprintw((LINES / 2) - 5, (COLS / 2) - 5, "no results, press any key");
-		getch();
+		cancel = CANCEL;
 		goto cleanup;
 	}
 	
@@ -286,7 +289,7 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 		item_result[i] = new_item(full[i], NULL);
 	}
 	
-	print_search_menu(cdata, ui, cdata_field, cdata_form, result, item_result, search_count);
+	cancel = print_search_menu(cdata, ui, cdata_field, cdata_form, result, item_result, search_count);
 	
 	cleanup:
 	for (size_t i = 0; i < search_count; ++i)
@@ -304,4 +307,6 @@ void city_search(struct cdata *cdata,  struct ui *ui, FIELD *cdata_field[], FORM
 	free(full);
 	free(item_result);
 	free(result);
+	
+	return cancel;
 }
