@@ -245,6 +245,20 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 				planet_init(planet, ui->cc, pxx);
 			}
 			break;
+		case 'c':
+			if (strlen(cdata[ui->cc]->chart_path) > 0 && access(cdata[ui->cc]->chart_path, F_OK) == 0)
+			{
+				ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
+				init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
+				pad_fill(ui, cdata[ui->cc]->chart_path);
+				pad_refresh(ui);
+				doupdate();
+				pad_write(ui);
+				save_comment(ui, cdata[ui->cc]->chart_path);
+				ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
+			}
+			break;
+	
 		case 'h':
 			if((ch = item_menu("house system", ui->sym.hname, ui->hsys, ARR_COUNT(ui->hsys))) != CANCEL)
 				cdata[ui->cc]->hsys = ch;

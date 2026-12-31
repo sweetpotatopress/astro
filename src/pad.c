@@ -14,6 +14,7 @@
 
 #include <string.h>
 #include <ctype.h>
+#include <unistd.h>
 #include "astro.h"
 #include "ui.h"
 
@@ -250,6 +251,8 @@ void pad_fill(struct ui *ui, char *path)
 	pad_clear(ui);
 	char buffer[MAXBUF];
 	int line = 0;
+	if (access(path, F_OK) == -1)
+		return;
 	FILE *fp = fopen(path, "r");
 	if (!fp)
 		return;
