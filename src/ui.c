@@ -352,6 +352,7 @@ void cp_struct(struct cdata *dst, struct cdata *src)
 	snprintf(dst->country, MAXBUF, "%s", src->country);
 	snprintf(dst->timezone, MAXBUF, "%s", src->timezone);
 	snprintf(dst->chart_name, MAXBUF, "%s", src->chart_name);
+	snprintf(dst->chart_path, MAXPATH, "%s", src->chart_path);
 }
 
 void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, bool x)
