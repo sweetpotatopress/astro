@@ -142,6 +142,7 @@ void ui_init(struct ui *ui)
 	show_panel(ui->main_panel);
 	
 	
+	ui->fb_restore_idx = -1;
 	ui->rf = FALSE;
 	ui->conf_timezone = ecalloc(1, MAXBUF);
 	

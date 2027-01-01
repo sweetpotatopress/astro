@@ -152,6 +152,7 @@ struct ui_sym {
 
 #define FB_HEIGHT 16
 #define FB_WIDTH PCOL
+#define FB_MAX_DIR 16
 struct fb {
 	char *name;
 	char *desc;
@@ -240,6 +241,10 @@ struct ui {
 	char fb_cur_dir[MAXPATH];
 	char *fb_base_dir;
 	char *fb_selected;
+	
+	int fb_saved_idx[FB_MAX_DIR];
+	size_t fb_saved_c;
+	int fb_restore_idx;
 	
 	size_t fb_c;
 	int fb_header;

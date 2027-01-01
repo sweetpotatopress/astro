@@ -338,6 +338,17 @@ static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
 	wresize(ui->fb_subwin, ui->fb_height - ui->fb_header, ui->fb_width - 2);
 	
 	set_menu_items(ui->fb_menu, ui->fb_item);
+	if (ui->fb_restore_idx >= 0 && ui->fb_c > 0)
+	{
+		int idx = ui->fb_restore_idx;
+		if ((size_t)idx >= ui->fb_c)
+			idx = ui->fb_c - 1;
+			
+		ITEM **items = menu_items(ui->fb_menu);
+		if (items && items[idx])
+			set_current_item(ui->fb_menu, items[idx]);
+	}
+	ui->fb_restore_idx = -1;
 	print_menu_ui(ui, ls, lp);
 }
 
@@ -379,6 +390,10 @@ static int save_options(struct ui *ui, char *path, const char *head, const char 
 				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
+					if (ui->fb_saved_c >= FB_MAX_DIR)
+						break;
+					ui->fb_saved_idx[ui->fb_saved_c++] = item_index(cur);
+	
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
 					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", selected);
 					break;
@@ -388,9 +403,13 @@ static int save_options(struct ui *ui, char *path, const char *head, const char 
 				if (strcmp(path, ui->fb_base_dir) == 0)
 					break;
 				back_dir(path, ui->fb_cur_dir);
+				if (ui->fb_saved_c > 0)
+					ui->fb_restore_idx = ui->fb_saved_idx[--ui->fb_saved_c];
 				break;
 			case 'm':
 			{
+				if (ui->fb_saved_c >= FB_MAX_DIR)
+					break;
 				char mdir[MAXBUF] = {0};
 				popup_input(ui, mdir, "- - makedir - -", "input directory name");
 				
@@ -624,6 +643,9 @@ char *path, const char *head, const char *ls, bool lp)
 	
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
+					if (ui->fb_saved_c >= FB_MAX_DIR)
+						break;
+					ui->fb_saved_idx[ui->fb_saved_c++] = item_index(cur);
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
 					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", selected);
 					break;
@@ -638,6 +660,8 @@ char *path, const char *head, const char *ls, bool lp)
 				if (strcmp(path, ui->fb_base_dir) == 0)
 					break;
 				back_dir(path, ui->fb_cur_dir);
+				if (ui->fb_saved_c > 0)
+					ui->fb_restore_idx = ui->fb_saved_idx[--ui->fb_saved_c];
 				break;
 			case 'd':
 			{
@@ -646,7 +670,10 @@ char *path, const char *head, const char *ls, bool lp)
 				snprintf(fn, MAXBUF, "delete \"%s\"?", selected);
 				popup_input(ui, del, fn, "!!! type \"DELETE\" !!!");
 				if (strcmp(del, "DELETE") == 0)
+				{
+					ui->fb_restore_idx = item_index(cur);
 					remove(ui->fb_newpath);
+				}
 				break;
 			}
 			case 'c':
