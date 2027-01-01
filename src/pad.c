@@ -268,14 +268,13 @@ void pad_fill(struct ui *ui, char *path)
 	while (fgets(buffer, sizeof buffer, fp) && line < PLINE)
 	{
 		size_t n = strlen(buffer);
-		if (n >= PCOL)
-			n = PCOL - 1;
-			
 		memcpy(ui->pad.buf[line], buffer, n);
 		ui->pad.buf[line][n] = '\0';
-		ui->pad.len[line] = (int)n;
 		
-		if (n > 0)
+		ui->pad.len[line] = (int)n;
+		if (n > 0 && ui->pad.buf[line][n-1] == '\n')
+			ui->pad.len[line]--;
+		if (ui->pad.len[line] > 0)
 			ui->pad.my = line;
 		line++;
 	}
@@ -288,7 +287,6 @@ void pad_fill(struct ui *ui, char *path)
 		
 	for (int i = 0; i < PLINE; ++i)
 	{
-		ui->pad.len[i] = (int)strlen(ui->pad.buf[i]);
 		if (ui->pad.len[i] > 0)
 			ui->pad.my = i;
 	}
