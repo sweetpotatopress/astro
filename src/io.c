@@ -688,8 +688,8 @@ char *path, const char *head, const char *ls, bool lp)
 				{
 					ui->fb_restore_idx = item_index(cur);
 					remove(ui->fb_newpath);
-					pad_clear(ui);
-					pad_refresh(ui);
+					if (ui->pad.pad)
+						pad_clear(ui);
 				}
 				break;
 			}
@@ -728,7 +728,7 @@ char *path, const char *head, const char *ls, bool lp)
 			load_chart_data(cdata[ui->cc], ui->fb_newpath);
 		}
 		wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
-		if (ui->pad.pad != NULL)
+		if (ui->pad.pad)
 			pad_refresh(ui);
 		print_menu_ui(ui, ls, lp);
 		
