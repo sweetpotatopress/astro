@@ -61,8 +61,8 @@ void cc_data(WINDOW *win, struct cdata *cdata, struct ui *ui)
 		
 	sy += 1;
 	if(cdata->year && cdata->mon && cdata->mday)
-		mvwprintw(win, sy, sx, "%s.%02d.%02d, %s", 
-		ui->sym.month[cdata->mon], cdata->mday, cdata->year, ui->sym.week[cdata->wday]);
+		mvwprintw(win, sy, sx, "%02d.%s.%02d %s", 
+		cdata->year, ui->sym.month[cdata->mon], cdata->mday, ui->sym.week[cdata->wday]);
 		
 	sy += 1;
 	if (cdata->hour >= 0)
