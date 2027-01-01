@@ -296,7 +296,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 
 		if (planet[i][DRAWF] == TRUE)
 		{
-			int yo = (y < ui->cy) ? 1 : -1;
+			int yo = (y < ui->cy+1) ? 1 : -1;
 
 			degree_color(win, cdata, ui, y+yo, deg_x-2, i, planet);
 			mvwaddstr(win, y, pl_x, symbol[i]);
