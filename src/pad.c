@@ -243,6 +243,7 @@ void pad_clear(struct ui *ui)
 	memset(ui->pad.buf1, 0, sizeof ui->pad.buf1);
 	memset(ui->pad.len, 0, sizeof ui->pad.len);
 	ui->pad.my = 0;
+	werase(ui->pad.pad);
 }
 
 void pad_fill(struct ui *ui, char *path)

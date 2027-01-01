@@ -679,6 +679,8 @@ char *path, const char *head, const char *ls, bool lp)
 				{
 					ui->fb_restore_idx = item_index(cur);
 					remove(ui->fb_newpath);
+					pad_clear(ui);
+					pad_refresh(ui);
 				}
 				break;
 			}
