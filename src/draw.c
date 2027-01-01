@@ -297,12 +297,12 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 
 		if (planet[i][DRAWF] == TRUE)
 		{
-			if (ui->cc == OUTERWHEEL)
-				y += (y < ui->cy) ? 1 : -1;
-			if (y <= 0)
+			if (y < 0)
 				y = 1;
+			if (y >= LINES-1)
+				y = LINES-2;
 
-			degree_color(win, cdata, ui, y-1, deg_x-2, i, planet);
+			degree_color(win, cdata, ui, y+1, deg_x-2, i, planet);
 			mvwaddstr(win, y, pl_x, symbol[i]);
 
 			if (cdata->owf <= SYNASTRY)
