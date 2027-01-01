@@ -403,14 +403,14 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 					done = TRUE;
 				break;
 		}
-		enanosleep(10);
-		flushinp();
-	
+
 		wmove(ui->pad.pad, y, 0);
 		wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 		curs_set(1);
 		pad_refresh(ui);
 		doupdate();
+		enanosleep(10);
+		flushinp();
 	}
 	curs_set(0);
 	
