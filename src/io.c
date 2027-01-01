@@ -710,7 +710,7 @@ char *path, const char *head, const char *ls, bool lp)
 		}
 		if (done == TRUE)
 			break;
-		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'm' || ch == 'd')
+		if (ch == 'h' || ch == 'l' || ch == '\n' || ch == KEY_LEFT || ch == KEY_RIGHT || ch == 'd')
 			rebuild_menu(ui, path, ls, lp);
 	
 		cur = current_item(ui->fb_menu);
@@ -720,20 +720,17 @@ char *path, const char *head, const char *ls, bool lp)
 			ERR_EXIT("ERR: load_chart_data newpath too long");
 		com_convert(ui->fb_newpath);
 	
-		if (ch == 'h' || ch == 'l' || ch == 'j' || ch == 'k')
+		if (lp == TRUE)
+			pad_fill(ui, ui->fb_newpath);
+		if ((stat(ui->fb_newpath, &st) != 0 || !S_ISDIR(st.st_mode)))
 		{
-			if (lp == TRUE)
-				pad_fill(ui, ui->fb_newpath);
-			if ((stat(ui->fb_newpath, &st) != 0 || !S_ISDIR(st.st_mode)))
-			{
-				snprintf(cdata[ui->cc]->chart_name, MAXBUF, "%s", selected);
-				load_chart_data(cdata[ui->cc], ui->fb_newpath);
-			}
-			wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
-			if (ui->pad.pad != NULL)
-				pad_refresh(ui);
-			print_menu_ui(ui, ls, lp);
+			snprintf(cdata[ui->cc]->chart_name, MAXBUF, "%s", selected);
+			load_chart_data(cdata[ui->cc], ui->fb_newpath);
 		}
+		wheel_arrange(cdata, pxx, ui, planet, zodiac, 0, "");
+		if (ui->pad.pad != NULL)
+			pad_refresh(ui);
+		print_menu_ui(ui, ls, lp);
 		
 		unpost_menu(ui->fb_menu);
 		post_menu(ui->fb_menu);
