@@ -79,13 +79,15 @@ static void pp_counts(struct cdata *cdata, int *max_count)
 		max_count[PP_D_MAX] = max_count[PP_PL_MAX];
 		max_count[PP_COUNT] = (cdata->hsys == 'N' || cdata->owf == TRANSIT) ? 12 : 16;
 		max_count[PP_LOW] = 0;
-		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH || cdata->owf == ANTISCIA || cdata->owf == CANTISCIA)
+
+		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH || 
+			cdata->owf == ANTISCIA || cdata->owf == CANTISCIA)
 		{
 			max_count[PP_D_MAX] = MAX_OW;
 			max_count[PP_COUNT] = MAX_OW;
 		}
 	}
-	else if (cdata->owf == FIXED)
+	else
 	{
 		max_count[PP_COUNT] = MAX_PL;
 		max_count[PP_D_MAX] = MAX_PL;
@@ -96,14 +98,15 @@ static void pp_counts(struct cdata *cdata, int *max_count)
 
 void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet)
 {
-	const int iter_count = 64;
+	const int iter_count = 32;
 	const int max_distance = 11;
 	const double convergence_thresh = 0.1;
-	const double str_base = 4.0;
+	const double str_base = 3.5;
+	const double min_gap = 0.01;
 
 	int max_count[5] = {0};
 	pp_counts(cdata, max_count);
-	
+
 	int ld = LONG;
 	if (cdata->owf == TWELFTH)
 		ld = DOD;
@@ -111,102 +114,175 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		ld = ANT;
 	else if (cdata->owf == CANTISCIA)
 		ld = CANT;
-		
+
 	double adjusted_pos[MAX_PL] = {0};
+
 	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
 		adjusted_pos[i] = planet[i][ld];
-		
-	for (int iter = 0; iter < iter_count; ++iter)
+
+	int order[MAX_PL];
+	int n = 0;
+
+	for (int i = max_count[PP_LOW]; i < max_count[PP_D_MAX]; ++i)
+	{
+		if (planet[i][DRAWF] == TRUE && n < MAX_PL)
+			order[n++] = i;
+	}
+
+	for (int i = 1; i < n; ++i)
+	{
+		int key = order[i];
+		int j = i - 1;
+
+		while (j >= 0 && planet[order[j]][ld] > planet[key][ld])
+		{
+			order[j + 1] = order[j];
+			--j;
+		}
+		order[j + 1] = key;
+	}
+
+	double old_pos[MAX_PL];
+	double proposed[MAX_PL];
+
+	for (int iter = 0; iter < iter_count && n > 1; ++iter)
 	{
 		double max_change = 0.0;
-		
-		for (int i = max_count[PP_LOW]; i < max_count[PP_D_MAX]; ++i)
+
+		for (int k = 0; k < n; ++k)
 		{
-			while (planet[i][DRAWF] == FALSE)
-				i++;
-			double current = adjusted_pos[i];
-			double degree_offset = 0.0;
-			
-			for (int j = max_count[PP_LOW]; j < max_count[PP_D_MAX]; ++j)
+			double p = adjusted_pos[order[k]];
+
+			if (k > 0)
 			{
-				while (planet[j][DRAWF] == FALSE)
-					j++;
-				if (i != j)
+				while (p < old_pos[k - 1])
+					p += 360.0;
+			}
+
+			old_pos[k] = p;
+		}
+
+		for (int k = 0; k < n; ++k)
+		{
+			double offset = 0.0;
+
+			for (int m = 0; m < n; ++m)
+			{
+				if (m != k)
 				{
-					double signed_distance = adjusted_pos[j] - current;
-					while (signed_distance > 180)
-						signed_distance -= 360;
-					while (signed_distance < -180)
-						signed_distance += 360;
+					double signed_distance = old_pos[m] - old_pos[k];
+
+					while (signed_distance > 180.0)
+						signed_distance -= 360.0;
+					while (signed_distance < -180.0)
+						signed_distance += 360.0;
+
 					double angle_distance = fabs(signed_distance);
-					
+
 					if (angle_distance < max_distance)
 					{
 						double strength = (max_distance - angle_distance) / max_distance;
-						
-						int place = (signed_distance > 0) ? -1 : 1;
-						
-						degree_offset += str_base * strength * place;
+						int place = (signed_distance > 0.0) ? -1 : 1;
+
+						offset += str_base * strength * place;
 					}
 				}
 			}
-			double new_long = current + degree_offset;
-			norm360(&new_long);
-				
-			double change = fabs(new_long - current);
-			max_change = (change > max_change) ? change : max_change;
-			
-			adjusted_pos[i] = new_long;
+			proposed[k] = old_pos[k] + offset;
 		}
+
+		for (int k = 0; k < n; ++k)
+		{
+			int prev = (k + n - 1) % n;
+			int next = (k + 1) % n;
+
+			double lower = old_pos[prev] + min_gap;
+			double upper = old_pos[next] - min_gap;
+
+			if (k == 0)
+				lower -= 360.0;
+			if (k == n - 1)
+				upper += 360.0;
+
+			double p = proposed[k];
+			while (p - old_pos[k] > 180.0)
+				p -= 360.0;
+			while (p - old_pos[k] < -180.0)
+				p += 360.0;
+
+			if (lower > upper)
+				p = old_pos[k];
+			else
+			{
+				if (p < lower)
+					p = lower;
+				if (p > upper)
+					p = upper;
+			}
+
+			double change = fabs(p - old_pos[k]);
+			if (change > max_change)
+				max_change = change;
+
+			adjusted_pos[order[k]] = p;
+		}
+
 		if (max_change < convergence_thresh)
 			break;
 	}
-	
-	const char **symbol = ui->sym.pl_sym; 
+
+	for (int k = 0; k < n; ++k)
+		norm360(&adjusted_pos[order[k]]);
+
+	const char **symbol = ui->sym.pl_sym;
+
 	for (int i = max_count[PP_LOW]; i < max_count[PP_COUNT]; ++i)
 	{
 		int radius = (i >= max_count[PP_PL_MAX]) ? ui->ar : ui->pr;
-		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH || cdata->owf == ANTISCIA || cdata->owf == CANTISCIA)
+
+		if (cdata->owf == SYNASTRY || cdata->owf == TWELFTH ||
+			cdata->owf == ANTISCIA || cdata->owf == CANTISCIA)
 			radius = ui->pr;
-			
+
 		double anchor = pxx->dasc[LONG];
+
 		if (cdata->hsys == 'W')
-			anchor = floor(cdata->sign_cusp[0] / 30.0) * 30;
+			anchor = floor(cdata->sign_cusp[0] / 30.0) * 30.0;
 		if (cdata->hsys == 'N' || cdata->owf > SYNASTRY)
 			anchor = cdata->cusp[0];
 		if (cdata->owf >= TRANSIT)
 			anchor = cdata->t_cusp;
-	
-		double zo_pos_radian = (adjusted_pos[i] - anchor) * M_PI / 180;
+
+		double zo_pos_radian = (adjusted_pos[i] - anchor) * M_PI / 180.0;
 		double cos_rad = cos(zo_pos_radian);
 		double sin_rad = sin(zo_pos_radian);
-		
+
 		int sym_len = (int)strlen(symbol[i]);
-		
+
 		int pl_x = (ui->cx - (int)lround(radius * cos_rad)) - sym_len / 2;
-		int deg_x = (ui->cx - (int)lround(radius * cos_rad));
+		int deg_x = ui->cx - (int)lround(radius * cos_rad);
 		int y = ui->cy + (int)lround(radius * sin_rad * 0.5);
-		
-		int x_in = (ui->cx - (int)lround((ui->ir) * cos_rad));
-		int y_in = ui->cy + (int)lround((ui->ir) * sin_rad * 0.5);
-		
+
+		int x_in = ui->cx - (int)lround(ui->ir * cos_rad);
+		int y_in = ui->cy + (int)lround(ui->ir * sin_rad * 0.5);
+
 		planet[i][PL_X] = x_in;
 		planet[i][PL_Y] = y_in;
-		
+
 		if (planet[i][DRAWF] == TRUE)
 		{
 			int yo = (y < ui->cy) ? 1 : -1;
-			degree_color(win, cdata, ui, y+yo, deg_x-2, i, planet);
+
+			degree_color(win, cdata, ui, y+yo, deg_x - 2, i, planet);
 			mvwaddstr(win, y, pl_x, symbol[i]);
-		
+
 			if (cdata->owf <= SYNASTRY)
 			{
 				if (planet[i][RETRO] > 0 && i != SE_TRUE_NODE)
 					string_color(win, y, pl_x-1, "r", FIRE);
-					
+
 				if ((int)planet[i][STATION] == STATION_R)
 					string_color(win, y, pl_x-2, "sr", EARTH);
-					
 				else if ((int)planet[i][STATION] == STATION_D)
 					string_color(win, y, pl_x-2, "sd", EARTH);
 			}
