@@ -20,6 +20,15 @@
 #define SMALL 27
 #define LARGE 48
 
+void bracketed_paste(bool x)
+{
+	if (x)
+		putp("\033[?2004h");
+	else
+		putp("\033[?2004l");
+	fflush(stdout);
+}
+		
 void ui_init(struct ui *ui)
 {
 	start_color();
@@ -32,6 +41,7 @@ void ui_init(struct ui *ui)
 	
 	define_key("\031", CTRLY);
 	define_key("\005", CTRLE);
+	bracketed_paste(TRUE);
 	
 	ui->sym = (struct ui_sym) {
 		.pl_sym = { "(o)", "(()", "(-o<)",
@@ -578,6 +588,63 @@ int item_menu(const char *head, const char **name, int *num, size_t count)
 	delwin(win);
 	
 	return ret; 
+}
+
+int paste(WINDOW *win, int ch)
+{
+    static int in_paste = 0;
+    static const char start_tail[] = "[200~";
+    static const char end_marker[] = "\033[201~";
+
+    if (in_paste) 
+    {
+        static int matched = 0;
+
+        if (ch == (unsigned char)end_marker[matched]) 
+        {
+            if (++matched == (int)sizeof(end_marker) - 1)
+            {
+                matched = 0;
+                in_paste = 0;
+            }
+        } 
+        else 
+            matched = (ch == '\033') ? 1 : 0;
+        return 1;
+    }
+
+    if (ch != '\033')
+        return 0;
+
+    int lookahead[sizeof(start_tail) - 1];
+    int got = 0;
+
+    wtimeout(win, 50);
+    for (; got < (int)sizeof(start_tail) - 1; ++got) 
+    {
+        lookahead[got] = wgetch(win);
+        if (lookahead[got] == ERR)
+            break;
+    }
+    wtimeout(win, -1);
+
+    int is_start = got == (int)sizeof(start_tail) - 1;
+    for (int i = 0; is_start && i < got; ++i) 
+    {
+        if (lookahead[i] != (unsigned char)start_tail[i])
+            is_start = 0;
+    }
+
+    if (is_start)
+    {
+        in_paste = 1;
+        return 1;
+    }
+
+    for (int i = got - 1; i >= 0; --i)
+        ungetch(lookahead[i]);
+
+    return 0;
 }
 
 void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch)

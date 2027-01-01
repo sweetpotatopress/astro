@@ -203,8 +203,12 @@ int main(int argc, char *argv[])
 	
 	int ch = 0;
 	bool done = 0;
+
 	while(!done && (ch = wgetch(ui->main_win)))
-		done = keybinds(cdata, pxx, ui, planet, zodiac, ch);
+	{
+		if (!paste(ui->main_win, ch))
+			done = keybinds(cdata, pxx, ui, planet, zodiac, ch);
+	}
 
 	del_panel(ui->right_panel);
 	del_panel(ui->left_panel);
@@ -212,6 +216,7 @@ int main(int argc, char *argv[])
 	delwin(ui->main_win);
 	delwin(ui->right_win);
 	delwin(ui->left_win);
+	bracketed_paste(FALSE);
 	endwin();
 	swe_close();
 	

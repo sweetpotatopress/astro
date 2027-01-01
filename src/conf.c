@@ -269,6 +269,8 @@ static void fixedstar_menu(struct ui *ui, double **planet, char *buffer)
 	int done = FALSE;
 	while (done != TRUE && (ch = wgetch(ui->main_win)))
 	{
+		if (paste(ui->main_win, ch))
+			continue;
 		struct side *src = a ? &right : &left;
 		struct side *dst = a ? &left : &right;
 		
@@ -413,6 +415,8 @@ int config_menu(struct cdata *cdata, struct ui *ui, double **planet)
 	int done = 0, ch = 0;
 	while (!done && (ch = wgetch(ui->config_win)))
 	{
+		if (paste(ui->config_win, ch))
+			continue;
 		switch (ch)
 		{
 			case ' ':

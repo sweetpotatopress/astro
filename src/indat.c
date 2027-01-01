@@ -174,6 +174,8 @@ void in_cdata(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	int done = 0, ch = 0;
 	while(!done && (ch = wgetch(ui->indat_win)))
 	{
+		if (paste(ui->indat_win, ch))
+			continue;
 		current = current_field(form);
 		index = field_index(current);
 		

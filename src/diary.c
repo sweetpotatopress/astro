@@ -341,6 +341,8 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	bool done = FALSE;
 	while (!done && (ch = wgetch(ui->pad.pad)) != ERR)
 	{
+		if (paste(ui->pad.pad, ch))
+			continue;
 		center_pad(ui, y);
 	
 		switch(ch)

@@ -112,7 +112,9 @@ struct sr **result, ITEM **item_result, size_t search_count)
 		
 		int ch, iret, done = 0, city_choice = 0;
 		while(!done && (ch = wgetch(ui->search_win)) != ERR)
-		{
+		{ 
+			if (paste(ui->search_win, ch))
+				continue;
 			switch(ch)
 			{
 				case 'j': case KEY_DOWN:

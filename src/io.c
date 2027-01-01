@@ -258,6 +258,8 @@ void popup_input(struct ui *ui, char *path, const char *s0, const char *s1)
 	int ch = 0;
 	while(done == FALSE && (ch = wgetch(win)))
 	{
+		if (paste(win, ch))
+			continue;
 		switch (ch)
 		{
 			case '\n':
@@ -364,6 +366,8 @@ static int save_options(struct ui *ui, char *path, const char *head, const char 
 	int ch = 0;
 	while (!done && (ch = wgetch(ui->fb_win)))
 	{
+		if (paste(ui->fb_win, ch))
+			continue;
 		cur = current_item(ui->fb_menu);
 		selected = item_description(cur);
 	
@@ -622,6 +626,8 @@ char *path, const char *head, const char *ls, bool lp)
 	int ch = 0;
 	while (!done && (ch = wgetch(ui->fb_win)))
 	{
+		if (paste(ui->fb_win, ch))
+			continue;
 		cur = current_item(ui->fb_menu);
 		selected = item_description(cur);
 		

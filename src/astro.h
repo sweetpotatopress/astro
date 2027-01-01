@@ -320,6 +320,7 @@ void set_localtime(struct cdata *cdata);
 int time_format(int th);
 void cpt(struct cdata *cdata, struct tm *temp, time_t *t, bool x);
 // ui.c
+void bracketed_paste(bool x);
 void ui_init(struct ui *ui);
 bool esc_case(WINDOW *win);
 int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
@@ -332,6 +333,7 @@ void house_idx(struct cdata *cdata, struct ui *ui, int h);
 void ui_resize(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, bool x);
 void wheel_arrange(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int color, const char *status);
 void cp_struct(struct cdata *dst, struct cdata *src);
+int paste(WINDOW *win, int ch);
 void table_trigger(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 void left_table(struct cdata *cdata, struct pxx *pxx, struct ui *ui, double **planet, int **zodiac);
 void right_table(struct cdata *cdata, struct ui *ui, double **planet);

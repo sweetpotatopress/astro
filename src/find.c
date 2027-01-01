@@ -525,6 +525,8 @@ void aspect_find(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	
 	while(!done && (ch = wgetch(win)))
 	{
+		if (paste(win, ch))
+			continue;
 		switch (ch)
 		{
 			case '\\': case '[': case ']':

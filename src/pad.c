@@ -293,6 +293,7 @@ void pad_fill(struct ui *ui, char *path)
 
 size_t pad_write(struct ui *ui)
 {
+	bracketed_paste(FALSE);
 	int y = ui->pad.my;
 	int x = ui->pad.len[ui->pad.my];
 	
@@ -436,6 +437,8 @@ size_t pad_write(struct ui *ui)
 	}
 	ui->pad.buf1[n] = '\0';
 	
+	bracketed_paste(TRUE);
+	
 	return n;
 }
 
@@ -452,6 +455,8 @@ void pad_read(struct ui *ui)
 	bool done = FALSE;
 	while (!done && (ch = wgetch(ui->pad.pad)) != ERR)
 	{
+		if (paste(ui->pad.pad, ch))
+			continue;
 		if (y >= ui->bl)
 			down_pad(ui);
 		else if (y <= ui->tl)

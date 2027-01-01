@@ -112,6 +112,8 @@ void realtime_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, doubl
 	int ch = 0;
 	while ((ch = wgetch(ui->main_win)))
 	{
+		if (paste(ui->main_win, ch))
+			continue;
 		set_localtime(cdata[ui->cc]);
 		wheel_arrange(cdata, pxx, ui, planet, zodiac, FIRE, "*live");
 		
@@ -301,6 +303,8 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	int ch = 0, anim_done = 0;
 	while(!anim_done && (ch = wgetch(ui->main_win)))
 	{
+		if (paste(ui->main_win, ch))
+			continue;
 		table_trigger(cdata, pxx, ui, planet, zodiac, ch);
 		
 		if (isdigit((unsigned char)ch))
