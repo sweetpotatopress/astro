@@ -184,6 +184,7 @@ static void star_name_of_record(struct fixed_star *stardata, char *star)
  */
 static int32 fixstar_cut_string(struct swe_data *swed, char *srecord, char *star, struct fixed_star *stardata, char *serr)
 {
+	(void)swed; //unused
   int i;
   char s[AS_MAXCH + 20];
   char *sde_d;
