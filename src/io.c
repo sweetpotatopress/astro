@@ -677,7 +677,7 @@ char *path, const char *head, const char *ls, bool lp)
 				break;
 			}
 			case 'c':
-				if (lp == TRUE)
+				if ((lp == TRUE) && (stat(ui->fb_newpath, &st) != 0 || !S_ISDIR(st.st_mode)))
 				{
 					pad_write(ui);
 					save_comment(ui, ui->fb_newpath);
