@@ -300,8 +300,8 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 	print_inc(ui->main_win, cdata, pxx, ui, planet, zodiac, label, advance);
 	doupdate();
 
-	int ch = 0, anim_done = 0;
-	while(!anim_done && (ch = wgetch(ui->main_win)))
+	int ch = 0, done = FALSE;
+	while(!done && (ch = wgetch(ui->main_win)))
 	{
 		if (paste(ui->main_win, ch))
 			continue;
@@ -423,8 +423,8 @@ void animate_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double
 					--inc;
 				break;
 				
-			case '\n': case 'q': case 't':
-				anim_done = 1;
+			case '\n': case 'q': case 't': case 27:
+				done = TRUE;
 				break;
 			case 'd':
 				cdata[chart]->dt = !cdata[chart]->dt;
