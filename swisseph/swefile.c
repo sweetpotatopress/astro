@@ -533,7 +533,7 @@ reselect:
       if (serr != NULL) {
 	char snam[AS_MAXCH];
 	swi_body_name_for_msg(ipli, snam);
-	sprintf(serr, "%s is not in ephemeris file %s", snam, fdp->fnam);
+	sprintf(serr, "%s is not in ephemeris file %.200s", snam, fdp->fnam);
       }
       return(NOT_AVAILABLE);
     }
@@ -667,7 +667,7 @@ FILE *swi_fopen(struct swe_data *swed, int ifno, char *fname, char *ephepath, ch
     if (fp != NULL) 
       return fp;
   }
-  sprintf(s, "SwissEph file '%s' not found in PATH '%s'", fname, ephepath);
+  snprintf(s, AS_MAXCH, "SwissEph file '%s' not found in PATH '%s'", fname, ephepath);
   s[AS_MAXCH-1] = '\0';		/* s must not be longer then AS_MAXCH */
   if (serr != NULL) {
     if (*serr != '\0' && strlen(serr) + strlen(s) + 3 < AS_MAXCH) 
@@ -1199,6 +1199,12 @@ static int read_const_planet(struct swe_data *swed, struct file_data *fdp, int i
     *smsg = "o";
     return RC_FILE_DAMAGE;
   }
+  // a file of an asteroid or planetary moon holds no planet; else
+  // pldat[SEI_ANYBODY] keeps the constants of the file before it
+  if (ifno == SEI_FILE_ANY_AST && ipli < SE_PLMOON_OFFSET) {
+    *smsg = "o";
+    return RC_FILE_DAMAGE;
+  }
   if (ipli >= SE_AST_OFFSET) {
     pdp = &swed->pldat[SEI_ANYBODY];
   } else if (ipli >= SE_PLMOON_OFFSET) {
@@ -1330,12 +1336,12 @@ static int read_const(struct swe_data *swed, int ifno, char *serr)
 fendian, ifno, serr);
   if (retc != OK)
     goto return_error;
-  fpos = ftell(fp);
+  fpos = (int32) ftell(fp);  // files < 2 GB
   if (fseek(fp, 0L, SEEK_END) != 0) {
     smsg = "g";
     goto file_damage;
   }
-  flen = ftell(fp);
+  flen = (int32) ftell(fp);
   if (lng != flen) {
     smsg = "h";
     goto file_damage;
@@ -1385,7 +1391,7 @@ freord, fendian, ifno, serr);
   /************************************* 
    * check CRC                         * 
    *************************************/
-  fpos = ftell(fp);
+  fpos = (int32) ftell(fp);  // files < 2 GB
   /* read CRC from file */
   retc = do_fread(swed, (void *) &ulng, 4, 1, 4, fp, SEI_CURR_FPOS, freord,
 fendian, ifno, serr);
@@ -1595,6 +1601,8 @@ static void rot_back(struct swe_data *swed, int ipli)
   uiy[0] =2.0 * qav * pav * cosih2;
   uiy[1] =(1.0 - qav * qav + pav * pav) * cosih2;
   uiy[2] =2.0 * qav * cosih2;
+  // a segment without coefficients keeps no neval of another one or file
+  pdp->neval = 0;
   /*     rotate to actual orientation in space.         */ 
   for (i = 0; i < nco; i++) {
     xrot = x[i][0] * uix[0] + x[i][1] * uiy[0] + x[i][2] * uiz[0];

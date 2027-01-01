@@ -1509,9 +1509,23 @@ static int32 HeliacalAngle(struct swe_data *swed, double Magn, double *dobs, dou
   return OK;
 }
 
+// geographic position of the heliacal functions: longitude and latitude
+// within +-360 and +-90, altitude a number; with a huge longitude the search
+// of swe_heliacal_ut() ran for minutes (1-jan-2027)
+static int32 check_dgeo(double *dgeo, char *serr)
+{
+  if (fabs(dgeo[0]) <= 360 && fabs(dgeo[1]) <= 90 && dgeo[2] == dgeo[2])
+    return OK;
+  if (serr != NULL)
+    strcpy(serr, "geographic position for heliacal events must be longitude -360 to 360, latitude -90 to 90");
+  return ERR;
+}
+
 int32 CALL_CONV swe_ctx_heliacal_angle(struct swe_data *swed, double tjdut, double *dgeo, double *datm, double *dobs, int32 helflag, double mag, double azi_obj, double azi_sun, double azi_moon, double alt_moon, double *dret, char *serr)
 {
   double datm_loc[4], dobs_loc[6];  // copies: the caller's arrays stay unchanged
+  if (check_dgeo(dgeo, serr) == ERR)
+    return ERR;
   if (dgeo[2] < SEI_ECL_GEOALT_MIN || dgeo[2] > SEI_ECL_GEOALT_MAX) {
     if (serr != NULL)
       sprintf(serr, "location for heliacal events must be between %.0f and %.0f m above sea", SEI_ECL_GEOALT_MIN, SEI_ECL_GEOALT_MAX);
@@ -1706,6 +1720,8 @@ static int32 heliacal_pheno_ut_body(struct swe_data *swed, double JDNDaysUT, dou
   char ObjectName[AS_MAXCH];
   double sunra;
   int32 iflag = helflag & (SEFLG_JPLEPH|SEFLG_SWIEPH);
+  if (check_dgeo(dgeo, serr) == ERR)
+    return ERR;
   if (dgeo[2] < SEI_ECL_GEOALT_MIN || dgeo[2] > SEI_ECL_GEOALT_MAX) {
     if (serr != NULL)
       sprintf(serr, "location for heliacal events must be between %.0f and %.0f m above sea", SEI_ECL_GEOALT_MIN, SEI_ECL_GEOALT_MAX);
@@ -3192,14 +3208,23 @@ static int32 heliacal_ut_body(struct swe_data *swed, double JDNDaysUTStart, doub
   double datm_loc[4], dobs_loc[6];  // copies: the caller's arrays stay unchanged
   int32 retval, Planet;
   int32 epheflag = helflag & (SEFLG_JPLEPH|SEFLG_SWIEPH);
+  char slat[40];
   char ObjectName[AS_MAXCH], serr[AS_MAXCH] = "", s[AS_MAXCH];  // serr initialised since 3.01.01
   double tjd0 = JDNDaysUTStart, tjd, dsynperiod, tjdmax, tadd;
   double xnut[6], latmax;
   int32 MaxCountSynodicPeriod = MAX_COUNT_SYNPER;
   char *sevent[7] = {"", "morning first", "evening last", "evening first", "morning last", "acronychal rising", "acronychal setting"};
+  if (check_dgeo(dgeo, serr_ret) == ERR)
+    return ERR;
   if (dgeo[2] < SEI_ECL_GEOALT_MIN || dgeo[2] > SEI_ECL_GEOALT_MAX) {
     if (serr_ret != NULL)
       sprintf(serr_ret, "location for heliacal events must be between %.0f and %.0f m above sea\n", SEI_ECL_GEOALT_MIN, SEI_ECL_GEOALT_MAX);
+    return ERR;
+  }
+  // event types 1 to 6; find_conjunct_sun() indexes tcon[] with it
+  if (TypeEvent < 1 || TypeEvent > 6) {
+    if (serr_ret != NULL)
+      sprintf(serr_ret, "TypeEvent for heliacal events must be between 1 and 6\n");
     return ERR;
   }
   swi_init_swed_if_start(swed);  /* first, so that the caches of this file in swed.helc are never wiped */
@@ -3221,9 +3246,10 @@ static int32 heliacal_ut_body(struct swe_data *swed, double JDNDaysUTStart, doub
     return ERR;
   }
   latmax = 90 - xnut[0] - HEL_LAT_REFRACTION;
-  if (fabs(dgeo[1]) >= latmax) {
+  if (!(fabs(dgeo[1]) < latmax)) {	/* also NaN */
     if (serr_ret != NULL)
-      sprintf(serr_ret, "heliacal events are not computed beyond geographic latitude %.2f N/S (90 - obliquity - refraction), where the Sun does not rise or set on some days\n", latmax);
+      sprintf(serr_ret, "heliacal events are not computed beyond geographic latitude %s N/S (90 - obliquity - refraction), where the Sun does not rise or set on some days\n",
+	      swi_fmt_double(latmax, 2, slat));
     return ERR;
   }
   /* note, the fixed stars functions rewrite the star name. The input string 
@@ -3278,7 +3304,7 @@ static int32 heliacal_ut_body(struct swe_data *swed, double JDNDaysUTStart, doub
 	    strcpy(s, ObjectName);
 	  else
 	    swe_ctx_get_planet_name(swed, Planet, s);
-	  sprintf(serr_ret, "%s (event type %d) does not exist for %s\n", sevent[TypeEvent], TypeEvent, s);
+	  sprintf(serr_ret, "%s (event type %d) does not exist for %.190s\n", sevent[TypeEvent], TypeEvent, s);
 	}
 	return ERR;
       }
@@ -3301,7 +3327,7 @@ static int32 heliacal_ut_body(struct swe_data *swed, double JDNDaysUTStart, doub
 	  strcpy(s, ObjectName);
 	else
 	  swe_ctx_get_planet_name(swed, Planet, s);
-	sprintf(serr_ret, "%s (event type %d) is not provided for %s\n", sevent[TypeEvent], TypeEvent, s);
+	sprintf(serr_ret, "%s (event type %d) is not provided for %.190s\n", sevent[TypeEvent], TypeEvent, s);
       }
       return ERR;
     }

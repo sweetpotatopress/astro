@@ -138,22 +138,17 @@ static int CMP_CALL_CONV fstar_node_compare(const void *node1, const void *node2
 
 static int32 fixstar_cut_string(struct swe_data *swed, char *srecord, char *star, struct fixed_star *stardata, char *serr);
 
-// opens the star file into swed->fixfp: sefstars.txt in the ephemeris path,
-// else the old fixstars.cat there; without a file (since 3.02) the built-in
+// opens the star file into swed->fixfp: sefstars.txt in the ephemeris path
+// (until 3.02.00 else the old fixstars.cat there); without a file (since 3.02) the built-in
 // stars swi_builtin_stars[] (swed->fixstar_builtin, fixfp stays NULL; not
 // with SE3_NOBUILTIN); the search happens once, until swe_close() or
 // swe_set_ephe_path(); ERR if nothing, with the message of the first search
 static int32 open_star_file(struct swe_data *swed, char *serr)
 {
-  swed->is_old_starfile = FALSE;
   if (swed->fixstar_builtin)
     return OK;
   if ((swed->fixfp = swi_fopen(swed, SEI_FILE_FIXSTAR, SE_STARFILE, swed->ephepath, serr)) != NULL)
     return OK;
-  if ((swed->fixfp = swi_fopen(swed, SEI_FILE_FIXSTAR, SE_STARFILE_OLD, swed->ephepath, NULL)) != NULL) {
-    swed->is_old_starfile = TRUE;
-    return OK;
-  }
 #ifndef SE3_NOBUILTIN
   swed->fixstar_builtin = TRUE;
   strcpy(swed->fidat[SEI_FILE_FIXSTAR].fnam, SE_STARFILE);
@@ -251,14 +246,9 @@ static int32 fixstar_cut_string(struct swe_data *swed, char *srecord, char *star
     de = -de_s / 3600.0 - de_m / 60.0 + de_d;
   }
   /* speed in ra and de, degrees per century */
-  if (swed->is_old_starfile == TRUE) {
-    ra_pm = ra_pm * 15 / 3600.0;
-    de_pm = de_pm / 3600.0;
-  } else {
-    ra_pm = ra_pm / 10.0 / 3600.0;
-    de_pm = de_pm / 10.0 / 3600.0;
-    parall /= 1000.0;
-  }
+  ra_pm = ra_pm / 10.0 / 3600.0;
+  de_pm = de_pm / 10.0 / 3600.0;
+  parall /= 1000.0;
   /* parallax, degrees */
   if (parall > 1) {
     parall = (1 / parall / 3600.0);
@@ -426,6 +416,11 @@ static int32 fixstar_calc(struct swe_data *swed, struct fixed_star *stardata, do
   iflag |= SEFLG_SPEED; /* we need this in order to work correctly */
   if (serr != NULL)
     *serr = '\0';
+  if (tjd != tjd) {
+    if (serr != NULL)
+      strcpy(serr, "swe_fixstar: tjd is not a number (NaN)");
+    return ERR;
+  }
   iflag = swi_plaus_iflag(swed, iflag, -1, tjd, serr);
   epheflag = iflag & SEFLG_EPHMASK;
   if (swi_init_swed_if_start(swed) == 1 && serr != NULL) {

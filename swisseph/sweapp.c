@@ -190,6 +190,8 @@ static int plan_light_time(struct swe_data *swed, int ipli, int iplmoon, int ifn
 	  if (retc != OK) {
 	    swi_close_jpl_file(swed);
 	    swed->jpl_file_is_open = FALSE;
+	    /* xsun is not valid: do not compute the asteroid with it */
+	    return(retc);
 	  } 
 	  /* asteroid */
 	  retc = swi_sweph(swed, t, ipli, ifno, iflag, xsun, NO_SAVE, xx, serr);

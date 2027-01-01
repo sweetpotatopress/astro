@@ -897,7 +897,7 @@ static double jplhora_dofs(double J)
   double t0, t1;
   double tofs = (J - DCOR_EPS_JPL_TJD0) / 365.25;
   double dofs = OFFSET_EPS_JPLHORIZONS;
-  if (tofs < 0) {
+  if (!(tofs >= 0)) {	/* also NaN */
     tofs = 0;
     dofs = dcor_eps_jpl[0];
   } else if (tofs >= NDCOR_EPS_JPL - 1) {
@@ -2084,7 +2084,7 @@ static double bessel(double *v, int n, double t)
 {
   int i, iy, k;
   double ans, p, B, d[6];
-  if (t <= 0) {
+  if (!(t > 0)) {	/* also NaN */
     ans = v[0]; 
     goto done;
   } 
@@ -2258,6 +2258,7 @@ static void swi_approx_jplhor(struct swe_data *swed, double *x, double tjd, int3
     return;
   if (jplhora_model == SEMOD_JPLHORA_2)
     return;
+  if (t != t) t = -1;	/* NaN: take the first branch */
   if (t < 0) {
     t = 0;
     dofs = dcor_ra_jpl[0];
@@ -4246,7 +4247,7 @@ char *CALL_CONV swe_cs2lonlatstr(CSEC t, char pchar, char mchar, char *sp)
 char *CALL_CONV swe_cs2degstr(CSEC t, char *a)
   /* does  suppress leading zeros in degrees */
 {
-  /* char a[9];	 must be initialized at each call */
+  /* a needs room for 10 bytes, the degree sign takes two */
   centisec h,m,s,tr;
   /* round to seconds, like swe_cs2timestr() and swe_cs2lonlatstr(); a
    * value below a multiple of 30 degrees is never rounded up to it (to the
@@ -4808,7 +4809,7 @@ void CALL_CONV swe_ctx_get_astro_models(struct swe_data *swed, char *samod, char
 {
   int i, imod;
   int *pmodel = &(swed->astro_models[0]);
-  char s[AS_MAXCH], samod0[AS_MAXCH], stacc[40];
+  char s[AS_MAXCH] = "", samod0[AS_MAXCH], stacc[40];
   AS_BOOL list_all_models = FALSE;
   if (samod != NULL) {
     if (strchr(samod, '+') != NULL)
@@ -4890,7 +4891,7 @@ void CALL_CONV swe_ctx_get_astro_models(struct swe_data *swed, char *samod, char
       if (samod == NULL)
         sprintf(sdet + strlen(sdet), "For list of all available astronomical models, add a '+' to the version string\n(swetest parameter -amod%s+)\n", samod0);
       else
-        sprintf(sdet + strlen(sdet), "For list of all available astronomical models, add a '+' to the version string\n(swetest parameter -amod%s+ or -amod%s+)\n", samod, samod0);
+        sprintf(sdet + strlen(sdet), "For list of all available astronomical models, add a '+' to the version string\n(swetest parameter -amod%.100s+ or -amod%s+)\n", samod, samod0);
     } else {
       strcat(sdet, "DELTA T MODELS (D)\n");
       for (i = 0; i <= SEMOD_NDELTAT; i++) {

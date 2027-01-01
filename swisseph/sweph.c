@@ -273,6 +273,13 @@ static int32 swecalc_1(struct swe_data *swed, double tjd, int ipl, int32 iflag,
   double dt;
   if (serr != NULL) 
     *serr = '\0';
+  /* a NaN date passes the range checks below (both comparisons are false)
+   * and would index the tables of SEFLG_JPLHOR_APPROX with (int) NaN */
+  if (tjd != tjd) {
+    if (serr != NULL)
+      strcpy(serr, "swe_calc: tjd is not a number (NaN)");
+    goto return_error;
+  }
   /* function calls for Pluto with asteroid number 134340
    * are treated as calls for Pluto as main body SE_PLUTO.
    * Reason: Our numerical integrator takes into account Pluto
@@ -1382,6 +1389,12 @@ static void load_dpsi_deps(struct swe_data *swed)
     swed->eop_dpsi_loaded = ERR;
     return;
   }
+  // tables of an earlier load that failed (gap in the days, no data line):
+  // swe_set_jpl_file() loads again
+  free(swed->dpsi);
+  swed->dpsi = NULL;
+  free(swed->deps);
+  swed->deps = NULL;
   if ((swed->dpsi = (double *) calloc((size_t) SWE_DATA_DPSI_DEPS, sizeof(double))) == NULL) {
     swed->eop_dpsi_loaded = ERR;
     return;
@@ -1402,6 +1415,11 @@ static void load_dpsi_deps(struct swe_data *swed)
     if (n >= SWE_DATA_DPSI_DEPS)
       break;
     mjd = atoi(cpos[3]);
+    // the 20 C04 series has an hour column before the MJD
+    if (mjd < 37000)
+      mjd = atoi(cpos[4]);
+    if (mjd < 37000)
+      continue;
     /* is file in one-day steps? */
     if (mjdsv > 0 && mjd - mjdsv != 1) {
       /* we cannot return error but we note it as follows: */
@@ -1417,7 +1435,13 @@ static void load_dpsi_deps(struct swe_data *swed)
     n++;
     mjdsv = mjd;
   }
-  swed->eop_tjd_end = mjd + TJDOFS;
+  // no data line at all: an empty file, an error page, a folder
+  if (n == 0) {
+    swed->eop_dpsi_loaded = -4;
+    fclose(fp);
+    return;
+  }
+  swed->eop_tjd_end = mjdsv + TJDOFS;
   swed->eop_dpsi_loaded = 1;
   fclose(fp);
   /* file finals.all may have some more data, and especially estimations 
@@ -2981,6 +3005,9 @@ int32 swi_plaus_iflag(struct swe_data *swed, int32 iflag, int32 ipl, double tjd,
 	    break;
 	  case -3:
 	    strcpy(serr, "file eop_finals.txt corrupt; default to SEFLG_JPLHOR_APPROX");
+	    break;
+	  case -4:
+	    strcpy(serr, "file eop_1962_today.txt has no data; default to SEFLG_JPLHOR_APPROX");
 	    break;
 	}
       }
