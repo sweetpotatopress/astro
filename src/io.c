@@ -350,7 +350,7 @@ static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
 	{
 		int idx = ui->fb_restore_idx;
 		if ((size_t)idx >= ui->fb_c)
-			idx = ui->fb_c - 1;
+			idx = (int)ui->fb_c - 1;
 			
 		ITEM **items = menu_items(ui->fb_menu);
 		if (items && items[idx])

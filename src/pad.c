@@ -66,6 +66,8 @@ void down_pad(struct ui *ui)
 		ui->tl += ui->inc;
 		ui->bl += ui->inc;
 	}
+	else
+		ui->bl = OLINE;
 }
 
 void up_pad(struct ui *ui)
@@ -115,7 +117,7 @@ static void add_x(int *x, int c)
 
 void center_pad(struct ui *ui, int y)
 {
-	while (y >= ui->bl)
+	while (y >= ui->bl && ui->bl < OLINE)
 		down_pad(ui);
 	while (y <= ui->tl)
 		up_pad(ui);
@@ -303,7 +305,7 @@ size_t pad_write(struct ui *ui)
 	
 	int ts = 4;
 	
-	while(y > ui->bl)
+	while(y > ui->bl && ui->bl < OLINE)
 		down_pad(ui);
 		
 	wmove(ui->pad.pad, y, x);
