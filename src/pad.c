@@ -303,6 +303,9 @@ size_t pad_write(struct ui *ui)
 	
 	int ts = 4;
 	
+	while(y > ui->bl)
+		down_pad(ui);
+		
 	wmove(ui->pad.pad, y, x);
 	pad_refresh(ui);
 	curs_set(1);
