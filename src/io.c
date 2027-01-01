@@ -330,7 +330,13 @@ static void rebuild_menu(struct ui *ui, char *path, const char *ls, bool lp)
 	wnoutrefresh(ui->fb_win);
 	
 	ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
-			
+	if (ui->fb_c == 0)
+	{
+		back_dir(path, ui->fb_cur_dir);
+		ui->fb_restore_idx = ui->fb_saved_idx[--ui->fb_saved_c];
+		ui->fb_c = name_to_item(path, ui->name, ui->fb_item);
+	}
+	
 	ui->fb_height = (int)ui->fb_c + ui->fb_header;
 	if (ui->fb_c > FB_HEIGHT)
 		ui->fb_height = FB_HEIGHT + ui->fb_header;
@@ -383,6 +389,10 @@ static int save_options(struct ui *ui, char *path, const char *head, const char 
 				snprintf(ui->fb_newpath, MAXPATH, "%s/%s", path, selected);
 				if (stat(ui->fb_newpath, &st) == 0 && S_ISDIR(st.st_mode))
 				{
+					if (ui->fb_saved_c >= FB_MAX_DIR)
+						break;
+	
+					ui->fb_saved_idx[ui->fb_saved_c++] = item_index(cur);
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
 					snprintf(ui->fb_cur_dir, MAXPATH, "/%s", selected);
 				}
@@ -407,8 +417,7 @@ static int save_options(struct ui *ui, char *path, const char *head, const char 
 				if (strcmp(path, ui->fb_base_dir) == 0)
 					break;
 				back_dir(path, ui->fb_cur_dir);
-				if (ui->fb_saved_c > 0)
-					ui->fb_restore_idx = ui->fb_saved_idx[--ui->fb_saved_c];
+				ui->fb_restore_idx = ui->fb_saved_idx[--ui->fb_saved_c];
 				break;
 			case 'm':
 			{
@@ -652,6 +661,7 @@ char *path, const char *head, const char *ls, bool lp)
 					if (ui->fb_saved_c >= FB_MAX_DIR)
 						break;
 					ui->fb_saved_idx[ui->fb_saved_c++] = item_index(cur);
+	
 					memcpy(path, ui->fb_newpath, strlen(ui->fb_newpath) + 1);
 					snprintf(ui->fb_cur_dir, MAXPATH, " /%s", selected);
 					break;
@@ -666,8 +676,7 @@ char *path, const char *head, const char *ls, bool lp)
 				if (strcmp(path, ui->fb_base_dir) == 0)
 					break;
 				back_dir(path, ui->fb_cur_dir);
-				if (ui->fb_saved_c > 0)
-					ui->fb_restore_idx = ui->fb_saved_idx[--ui->fb_saved_c];
+				ui->fb_restore_idx = ui->fb_saved_idx[--ui->fb_saved_c];
 				break;
 			case 'd':
 			{
