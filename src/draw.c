@@ -101,7 +101,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	const int iter_count = 32;
 	const int max_distance = 11;
 	const double convergence_thresh = 0.1;
-	const double str_base = 3.5;
+	const double str_base = 4.0;
 	const double min_gap = 0.01;
 
 	int max_count[5] = {0};
@@ -209,6 +209,31 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 				p -= 360.0;
 			while (p - old_pos[k] < -180.0)
 				p += 360.0;
+				
+			double original = planet[order[k]][ld];
+			while (original - old_pos[k] > 180.0)
+				original -= 360.0;
+			while (original - old_pos[k] < -180.0)
+				original += 360.0;
+			
+			double sign_start = floor(original / 30.0) * 30.0;
+			double sign_end = sign_start + 30.0;
+			const double edge_buffer = 2.5;
+			
+			if (original - sign_start <= edge_buffer)
+			{
+				double target = sign_start + edge_buffer;
+				
+				if (p < target && target >= lower && target <= upper)
+					p = target;
+			}
+			else if (sign_end - original <= edge_buffer)
+			{
+				double target = sign_end - edge_buffer;
+				
+				if (p > target && target >= lower && target <= upper)
+					p = target;
+			}
 
 			if (lower > upper)
 				p = old_pos[k];
@@ -273,7 +298,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 		{
 			int yo = (y < ui->cy) ? 1 : -1;
 
-			degree_color(win, cdata, ui, y+yo, deg_x - 2, i, planet);
+			degree_color(win, cdata, ui, y+yo, deg_x-2, i, planet);
 			mvwaddstr(win, y, pl_x, symbol[i]);
 
 			if (cdata->owf <= SYNASTRY)
