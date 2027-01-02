@@ -261,6 +261,7 @@ static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct
 	}
 	else if (sign < 0)
 	{
+		*y = ct[*c]->y;	
 		dif = LINES / 4;
 		if (f == TRUE)
 			dif = LINES * 3/4;
@@ -281,7 +282,6 @@ static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct
 			while(tmp < ui->tl)
 				up_pad(ui, y);
 		}
-		*y = ct[*c]->y;	
 	}
 	cdata->hour = ct[*c]->hour;
 	cdata->min = ct[*c]->min;
