@@ -242,7 +242,7 @@ void outer_wheel(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double *
 	}
 }
 
-static int daycount(int month, int year)
+int daycount(int month, int year)
 {
 	const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 	
