@@ -58,6 +58,7 @@
 #define WATER 5
 
 #define CTRLA 1
+#define CTRLD 4
 #define CTRLE 5
 #define CTRLU 21
 #define CTRLW 23

@@ -347,10 +347,10 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	
 		switch(ch)
 		{
-			case CTRLE:
+			case CTRLD:
 				down_pad(ui, &y);
 				break;
-			case CTRLY:
+			case CTRLU:
 				up_pad(ui, &y);
 				break;
 			case 'l':

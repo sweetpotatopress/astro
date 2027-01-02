@@ -351,10 +351,10 @@ size_t pad_write(struct ui *ui)
 		{
 			switch(ch)
 			{
-				case CTRLE:
+				case CTRLD:
 					down_pad(ui, &y);
 				break;
-				case CTRLY:
+				case CTRLU:
 					up_pad(ui, &y);
 					break;
 				case KEY_DOWN:
@@ -481,10 +481,10 @@ void pad_read(struct ui *ui)
 	
 		switch(ch)
 		{
-			case CTRLE:
+			case CTRLD:
 				down_pad(ui, &y);
 				break;
-			case CTRLY:
+			case CTRLU:
 				up_pad(ui, &y);
 				break;
 			case KEY_DOWN: case 'j':
