@@ -109,6 +109,20 @@ void lots(struct pxx *pxx)
 	pxx->dnem[LONG] = calc_lot(chart_sect, pxx->dasc[LONG], pxx->dfor[LONG], pxx->dsat[LONG]);
 }
 
+static intmax_t cal_sec(const struct tm *tm)
+{
+	intmax_t year = (intmax_t)tm->tm_year + 1900;
+	intmax_t prev = year - 1;
+	intmax_t days = 365 * prev + prev / 4 - prev / 100 + prev / 400;
+	
+	for (int month = 0; month < tm->tm_mon; ++month)
+		days += daycount(month, tm->tm_year);
+		
+	days += tm->tm_mday - 1;
+	
+	return days * 86400 + (intmax_t)tm->tm_hour * 3600 + (intmax_t)tm->tm_min * 60 + tm->tm_sec;
+}
+
 static int lmt_check(const struct cdata *cdata, const struct lmt *rule)
 {
     if (cdata->year != rule->year)
@@ -162,34 +176,32 @@ void calculate_utc(struct cdata *cdata)
 	cdata->lt = FALSE;
 	if (is_lmt_date(cdata))
 	{
+		struct tm tm_utc;
+		gmtime_r(&t, &tm_utc);
+		
+		intmax_t gmtoff = cal_sec(&tm_in) - cal_sec(&tm_utc);
+			
+		// 240 seconds per degree of longitude
 		int offset = (int)lround(cdata->dlon * 240.0);
-		t += (int)tm_in.tm_gmtoff - offset;
+		t += (time_t)(gmtoff - offset);
 		cdata->lt = TRUE;
 	}
 	
-	struct tm *tm_utc = gmtime(&t);
+	struct tm tm_utc;
+	gmtime_r(&t, &tm_utc);
 	
-	cdata->utc_hour = tm_utc->tm_hour + tm_utc->tm_min / 60.0 + tm_utc->tm_sec / 3600.0;
+	cdata->utc_hour = tm_utc.tm_hour + tm_utc.tm_min / 60.0 + tm_utc.tm_sec / 3600.0;
 	
-	cdata->utc_year = tm_utc->tm_year + 1900;
-	cdata->utc_mon = tm_utc->tm_mon + 1;
-	cdata->utc_mday = tm_utc->tm_mday;
+	cdata->utc_year = tm_utc.tm_year + 1900;
+	cdata->utc_mon = tm_utc.tm_mon + 1;
+	cdata->utc_mday = tm_utc.tm_mday;
 	
-	int local_min = cdata->hour * 60 + cdata->min + (int)lround(cdata->sec / 60.0);
-	int utc_min = (int)lround(cdata->utc_hour * 60.0);
-	int off_min = local_min - utc_min;
-	if (off_min < -12 * 60)
-		off_min += 24 * 60;
-	else if (off_min > 14 * 60)
-		off_min -= 24 * 60;
-	int abs_min = abs(off_min);
-	int off_hour = (abs_min / 60);
-	if (off_hour < 0)
-		off_hour = 0;
-	int rem_min = abs_min % 60;
+	intmax_t offset_sec = cal_sec(&tm_in) - cal_sec(&tm_utc);
+	int offset_min = (int)lround((double)offset_sec / 60.0);
+	int magnitude = offset_min < 0 ? -offset_min : offset_min;
 	
-	cdata->utc_hour_offset = off_hour;
-	cdata->utc_min_offset = rem_min;
+	cdata->utc_hour_offset = magnitude / 60;
+	cdata->utc_min_offset = magnitude % 60;
 }
 
 void gregjul(struct cdata *cdata, int flag)
