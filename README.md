@@ -13,7 +13,6 @@ build `make`
 install `doas make install`  
 
 recommended terminal size: 48x145+  
-
 ##### KEYBINDS  
 ```
 <S-x> denotes shift+x  
@@ -77,15 +76,16 @@ h (house system menu)
 			koch
 			aries
 
-c			open chart comments
-
 <S-c>		default config
 	tab		fill current chart info
 	enter	set default
 	space	toggle buttons
 	esc		cancel
 
+c			write chart comment
 j			write diary
+	<C-a>	start of line
+	<C-e>	end of line
 	esc		save entry
 	
 <S-j>		read diary
