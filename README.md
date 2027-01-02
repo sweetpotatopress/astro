@@ -91,8 +91,8 @@ j			write diary
 <S-j>		read diary
 	j/k		down/up line
 	h/l		prev/next entry
-	<C-e>	scroll down
-	<C-y>	scroll up
+	<C-d>	scroll down
+	<C-u>	scroll up
 	
 r			redraw chart  
 <S-r>		redraw config chart
