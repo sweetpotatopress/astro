@@ -44,42 +44,44 @@
 #define ARR_COUNT(arr) (int)(sizeof(arr)/sizeof(arr[0]))
 		
 // planet data
-#define LONG 0
-#define LAT 1
-#define DIST 2
-#define LONG_S 3
-#define LAT_S 4
-#define DIST_S 5
-#define RETRO 6
-#define STATION 7
-#define DEGREE 8
-#define MIN 9
-#define DEGREE_S 10
-#define SIGN 11
-#define MIN_S 12
-#define NEXT_S 13
-#define NEXT_Z 14
-#define NEXT_JUL 15
-#define PREV_S 16
-#define PREV_Z 17
-#define PREV_JUL 18
-#define RET_INIT 19
-#define PL_X 20
-#define PL_Y 21
-#define DOD 22
-#define DOD_SIGN 23
-#define DOD_DEGREE 24
-#define DOD_MIN 25
-#define ANT 26
-#define ANT_SIGN 27
-#define ANT_DEGREE 28
-#define ANT_MIN 29
-#define CANT 30
-#define CANT_SIGN 31
-#define CANT_DEGREE 32
-#define CANT_MIN 33
-#define DRAWF 34
-#define MAXPXX 35
+enum {
+	LONG,
+	LAT,
+	DIST,
+	LONG_S,
+	LAT_S,
+	DIST_S,
+	RETRO,
+	STATION,
+	DEGREE,
+	MIN,
+	DEGREE_S,
+	SIGN,
+	MIN_S,
+	NEXT_S,
+	NEXT_Z,
+	NEXT_JUL,
+	PREV_S,
+	PREV_Z,
+	PREV_JUL,
+	RET_INIT,
+	PL_X,
+	PL_Y,
+	DOD,
+	DOD_SIGN,
+	DOD_DEGREE,
+	DOD_MIN,
+	ANT,
+	ANT_SIGN,
+	ANT_DEGREE,
+	ANT_MIN,
+	CANT,
+	CANT_SIGN,
+	CANT_DEGREE,
+	CANT_MIN,
+	DRAWF,
+	MAXPXX 
+};
 
 #define SPXXMAX 24 // struct member count
 #define MAX_OW 17
@@ -115,16 +117,18 @@ struct pxx {
 	double dfix[MAX_STAR][MAXPXX];
 };
 
-#define E_INIT 0
-#define EN_JUL 1
-#define EN_FJUL 2
-#define EN_OBS 3
-#define EN_SIGN 4
-#define EP_JUL 5
-#define EP_FJUL 6
-#define EP_OBS 7
-#define EP_SIGN 8
-#define EMAX 9
+enum {
+	E_INIT,
+	EN_JUL,
+	EN_FJUL,
+	EN_OBS,
+	EN_SIGN,
+	EP_JUL,
+	EP_FJUL,
+	EP_OBS,
+	EP_SIGN,
+	EMAX
+};
 
 struct cdata {
 	char *city;
@@ -178,37 +182,41 @@ struct cdata {
 
 struct ui;
 
-#define CITY 0
-#define YEAR 1
-#define MONTH 2
-#define DAY 3
-#define HOUR 4
-#define MINUTE 5
-#define SECOND 6
-#define AMPM 7
-#define DRAW 8
-#define TIMEZONE 9
-#define LATITUDE 10
-#define LONGITUDE 11
-#define HOUSESYS 12
-#define CALENDAR 13
-#define FIELDMAX 14
+enum {
+	CITY,
+	YEAR,
+	MONTH,
+	DAY,
+	HOUR,
+	MINUTE,
+	SECOND,
+	AMPM,
+	DRAW,
+	TIMEZONE,
+	LATITUDE,
+	LONGITUDE,
+	HOUSESYS,
+	CALENDAR,
+	FIELDMAX
+};
 
-#define FCITY 0
-#define FSTATE 1
-#define FCOUNTRY 2
-#define FYEAR 3
-#define FMONTH 4
-#define FDAY 5
-#define FHOUR 6
-#define FMIN 7
-#define FSEC 8
-#define FTZ 9
-#define FLAT 10
-#define FLON 11
-#define FHSYS 12
-#define FCALENDAR 13
-#define FMAX 14
+enum {
+	FCITY,
+	FSTATE,
+	FCOUNTRY,
+	FYEAR,
+	FMONTH,
+	FDAY,
+	FHOUR,
+	FMIN,
+	FSEC,
+	FTZ,
+	FLAT,
+	FLON,
+	FHSYS,
+	FCALENDAR,
+	FMAX
+};
 
 #define SAVE 1
 #define LOAD 0

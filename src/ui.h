@@ -20,19 +20,81 @@
 #define SMALL 27
 #define LARGE 48
 
-#define SINGLE 1
-#define TRANSIT 2
-#define SYNASTRY 3
-#define FIXED 4
-#define TWELFTH 5
-#define ANTISCIA 6
-#define CANTISCIA 7
+enum {
+	SINGLE,
+	TRANSIT,
+	SYNASTRY,
+	FIXED,
+	TWELFTH,
+	ANTISCIA,
+	CANTISCIA
+};
 
-#define RELEASE 0
-#define FIRDAR 1
+enum {
+	RELEASE,
+	FIRDAR
+};
 
-#define FIND_ASPECT 0
-#define FIND_INGRESS 1
+enum { 
+	FIND_ASPECT,
+	FIND_INGRESS
+};
+
+enum {
+	M_COLOR,
+	FIRE,
+	EARTH,
+	AIR,
+	WATER
+};
+
+enum {
+	ELEMENT,
+	RULER,
+	EXALT,
+	TRIPLD,
+	TRIPLN,
+	TRIPLC,
+	BOUND0,
+	BOUND1,
+	BOUND2,
+	BOUND3,
+	BOUND4,
+	DECAN0,
+	DECAN1,
+	DECAN2,
+	DETRI,
+	FALL, 
+	EMPTY,
+	MAXZXX
+};
+
+enum {
+	CRULER,
+	CEXALT,
+	CTRIPL,
+	CBOUND,
+	CDECAN,
+	CDETRI,
+	CFALL,
+	CALMAX
+};
+
+enum {
+	ARI,
+	TAU,
+	GEM,
+	CAN,
+	LEO,
+	VIR,
+	LIB,
+	SCO,
+	SAG,
+	CAP,
+	AQU,
+	PIS,
+	ZMAX
+};
 
 #define LWINY 40
 #define LWINX 33
@@ -54,12 +116,6 @@
 #define CWIN_Y ((LINES - CWINY) / 2)
 #define CWIN_X ((COLS - CWINX) / 2)
 
-#define M_COLOR 1
-#define FIRE 2
-#define EARTH 3
-#define AIR 4
-#define WATER 5
-
 #define CTRLA 1
 #define CTRLD 4
 #define CTRLE 5
@@ -67,49 +123,7 @@
 #define CTRLW 23
 #define CTRLY 25
 
-#define ELEMENT 0
-#define RULER 1
-#define EXALT 2
-#define TRIPLD 3
-#define TRIPLN 4
-#define TRIPLC 5
-#define BOUND0 6
-#define BOUND1 7
-#define BOUND2 8
-#define BOUND3 9
-#define BOUND4 10
-#define DECAN0 11
-#define DECAN1 12
-#define DECAN2 13
-#define DETRI 14
-#define FALL 15
-#define EMPTY 16
-#define MAXZXX 17
-
-#define CRULER 0
-#define CEXALT 1
-#define CTRIPL 2
-#define CBOUND 3
-#define CDECAN 4
-#define CDETRI 5
-#define CFALL 6
-#define CALMAX 7
-
 #define MAX_IPL 16
-
-#define ARI 0
-#define TAU 1
-#define GEM 2
-#define CAN 3
-#define LEO 4
-#define VIR 5
-#define LIB 6
-#define SCO 7
-#define SAG 8
-#define CAP 9
-#define AQU 10
-#define PIS 11
-#define ZMAX 12
 
 struct zxx {
 	int iari[MAXZXX];
