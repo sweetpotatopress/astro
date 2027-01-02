@@ -252,37 +252,27 @@ static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct
 		f = next_page(cdata, ui, path, ct, c, cm, y, sign);
 	}
 	
+	*y = ct[*c]->y;	
 	if (sign > 0)
 	{
-		dif = LINES * 3/4;
+		dif = ui->scr_h * 3/4;
 		while(*y+dif > ui->bl)
 			down_pad(ui, y);
-		*y = ct[*c]->y;
 	}
 	else if (sign < 0)
 	{
-		*y = ct[*c]->y;	
-		dif = LINES / 4;
-		if (f == TRUE)
-			dif = LINES * 3/4;
-		int tmp = *y;
-		if (f == TRUE)
-			tmp += dif;
-		else
-			tmp -= dif;
-		if (tmp < 0)
-			tmp = 0;
-		if (f == TRUE)
-		{
+		dif = f ? ui->scr_h * 3/4 : ui->scr_h / 4;
+		int target = *y + (f ? dif : -dif);
+		if (target < 0)
+			target = 0;
+		if (f)
 			while(*y+dif > ui->bl)
 				down_pad(ui, y);
-		}
 		else
-		{
-			while(tmp < ui->tl)
+			while(target < ui->tl)
 				up_pad(ui, y);
-		}
 	}
+	center_pad(ui, y);
 	cdata->hour = ct[*c]->hour;
 	cdata->min = ct[*c]->min;
 	cdata->sec = ct[*c]->sec;
