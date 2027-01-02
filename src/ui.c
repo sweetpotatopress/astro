@@ -17,9 +17,6 @@
 #include "astro.h"
 #include "ui.h"
 
-#define SMALL 27
-#define LARGE 48
-
 void bracketed_paste(bool x)
 {
 	if (x)
@@ -258,7 +255,7 @@ int keybinds(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pla
 			if (strlen(cdata[ui->cc]->chart_path) > 0 && access(cdata[ui->cc]->chart_path, F_OK) == 0)
 			{
 				ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
-				init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
+				init_pad(ui, LARGE);
 				pad_fill(ui, cdata[ui->cc]->chart_path);
 				pad_refresh(ui);
 				doupdate();

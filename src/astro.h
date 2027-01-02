@@ -261,17 +261,17 @@ FIELD *make_field(const struct field_spec *spec);
 // diary.c
 void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, int ch);
 // pad.c
-void init_pad(struct ui *ui, int y, int scr_h);
+void init_pad(struct ui *ui, int size);
 void pad_clear(struct ui *ui);
 void pad_fill(struct ui *ui, char *path);
 size_t pad_write(struct ui *ui);
-void up_line(int *y);
-void down_line(int *y);
+void up_line(struct ui *ui, int *y);
+void down_line(struct ui *ui, int *y);
 void down_pad(struct ui *ui, int *y);
 void up_pad(struct ui *ui, int *y);
 void center_pad(struct ui *ui, int *y);
 void pad_refresh(struct ui *ui);
-void pad_read(struct ui *ui);
+int pad_read(struct ui *ui, int ch);
 // io.c
 void path_check(char *path, const char *s);
 void io_chart(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **planet, int **zodiac, const char *ls, bool sl, bool lp);

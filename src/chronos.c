@@ -447,7 +447,7 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	int n = 14;
 	int y = 0;
 	
-	init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
+	init_pad(ui, LARGE);
 	ui_resize(cdata, pxx, ui, planet, zodiac, TRUE);
 	
 	cp_period(major, cdata[ui->cc], 0);
@@ -523,7 +523,18 @@ void firdaria(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **pl
 	}
 	
 	cp_struct(cdata[ui->cc], cdata[CPWHEEL]);
-	pad_read(ui);
+	int ch = 0;
+	pad_refresh(ui);
+	doupdate();
+	curs_set(1);
+	while ((ch = wgetch(ui->pad.pad)) != ERR)
+	{
+		if (paste(ui->pad.pad, ch))
+			continue;
+		if (pad_read(ui, ch) == TRUE)
+			break;
+	}
+	curs_set(0);
 	ui_resize(cdata, pxx, ui, planet, zodiac, FALSE);
 	delwin(ui->pad.pad);
 }

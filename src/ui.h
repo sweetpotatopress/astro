@@ -17,6 +17,9 @@
 #define CPWHEEL 12
 #define DATAMAX 13
 
+#define SMALL 27
+#define LARGE 48
+
 #define SINGLE 1
 #define TRANSIT 2
 #define SYNASTRY 3
@@ -149,9 +152,9 @@ struct ui_sym {
 	const char *find_name[FIND_MAX];
 };
 
-#define LARGE_PAD_Y 2
+#define LARGE_PAD_SCR_Y 2
 #define LARGE_PAD_SCR_H (LINES - 4)
-#define SMALL_PAD_Y 20
+#define SMALL_PAD_SCR_Y 20
 #define SMALL_PAD_SCR_H (LINES - 22)
 
 #define FB_HEIGHT 16
@@ -167,6 +170,8 @@ struct pad {
 	char buf[PLINE][PCOL];
 	char buf1[PMAX];
 	int len[PLINE];
+	int x;
+	int y;
 	int my;
 };
 

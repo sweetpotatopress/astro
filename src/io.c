@@ -785,7 +785,7 @@ char *path, const char *head, const char *ls, bool sl, bool lp)
 	
 	if (lp == TRUE)
 	{
-		init_pad(ui, SMALL_PAD_Y, SMALL_PAD_SCR_H);
+		init_pad(ui, SMALL);
 		pad_refresh(ui);
 		doupdate();
 	}

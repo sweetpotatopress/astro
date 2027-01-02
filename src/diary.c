@@ -321,15 +321,16 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 		free_ct(ct, ent_max);
 		return;
 	}
-	init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
+	init_pad(ui, LARGE);
 	diary_set_name(cdata[ui->cc], path);
 
 	int cm = diary_to_pad(ui, ct, path);	
 	
 	int c = 0;
-	int y = ct[0]->y;
+	int *y = &ui->pad.y;
+	*y = ct[0]->y;
 	
-	wmove(ui->pad.pad, y, 0);
+	wmove(ui->pad.pad, *y, 0);
 	
 	wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 	wnoutrefresh(ui->main_win);
@@ -343,29 +344,18 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	{
 		if (paste(ui->pad.pad, ch))
 			continue;
-		center_pad(ui, &y);
+		center_pad(ui, y);
 	
+		done = pad_read(ui, ch);
 		switch(ch)
 		{
-			case CTRLD:
-				down_pad(ui, &y);
-				break;
-			case CTRLU:
-				up_pad(ui, &y);
-				break;
 			case 'l':
-				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, 1);
+				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, y, 1);
 				wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 				break;
 			case 'h':
-				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, -1);
+				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, y, -1);
 				wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
-				break;
-			case KEY_DOWN: case 'j':
-				down_line(&y);
-				break;
-			case KEY_UP: case 'k':
-				up_line(&y);
 				break;
 			case 'J':
 			{
@@ -387,24 +377,16 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 				}
 				delwin(ui->pad.pad);
 				ui->pad.pad = NULL;
-				init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
+				init_pad(ui, LARGE);
 				diary_set_name(cdata[ui->cc], path);
 				cm = diary_to_pad(ui, ct, path);
 				break;
 			}	
-			case '\n':
-				down_line(&y);
-				break;
-			case 'q':
-				done = TRUE;
-				break;
-			case 27:
-				if (esc_case(ui->pad.pad) == TRUE)
-					done = TRUE;
+			default:
 				break;
 		}
 
-		wmove(ui->pad.pad, y, 0);
+		wmove(ui->pad.pad, *y, 0);
 		wheel_arrange(cdata, pxx, ui, planet, zodiac, WATER, "diary");
 		curs_set(1);
 		pad_refresh(ui);
@@ -413,6 +395,7 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 		flushinp();
 	}
 	curs_set(0);
+	pad_clear(ui);
 	
 	for (size_t i = 0; i < ent_max; ++i)
 		free(ct[i]);
@@ -432,7 +415,7 @@ void diary(struct cdata **cdata, struct pxx **pxx, struct ui *ui, double **plane
 
 	if (ch == 'j')
 	{		
-		init_pad(ui, LARGE_PAD_Y, LARGE_PAD_SCR_H);
+		init_pad(ui, LARGE);
 		pad_clear(ui);
 		size_t n = pad_write(ui);
 		save_diary(cdata[ui->cc], ui, n);

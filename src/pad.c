@@ -18,7 +18,7 @@
 #include "astro.h"
 #include "ui.h"
 
-void init_pad(struct ui *ui, int y, int scr_h)
+void init_pad(struct ui *ui, int size)
 {
 	ui->pad.pad = newpad(PLINE, PCOL);
 	wbkgdset(ui->pad.pad,COLOR_PAIR(M_COLOR));
@@ -29,16 +29,19 @@ void init_pad(struct ui *ui, int y, int scr_h)
 	ui->pad_x = 0;
 	
 	// where on screen to start drawing
-	ui->scr_y = y; 
+	ui->scr_y = (size == LARGE) ? LARGE_PAD_SCR_Y : SMALL_PAD_SCR_Y;
 	ui->scr_x = COLS - PCOL;
 	
 	// height of displayed region
-	ui->scr_h = scr_h;
+	ui->scr_h = (size == LARGE) ? LARGE_PAD_SCR_H : SMALL_PAD_SCR_H;
 	ui->scr_w = PCOL; // width
 
 	ui->inc = 4;
 	ui->tl = 0;
 	ui->bl = ui->scr_h;
+	
+	ui->pad.y = 0;
+	ui->pad.x = 0;
 }
 
 void pad_refresh(struct ui *ui)
@@ -46,16 +49,20 @@ void pad_refresh(struct ui *ui)
 	pnoutrefresh(ui->pad.pad, ui->pad_y, ui->pad_x, ui->scr_y, ui->scr_x, ui->scr_y + ui->scr_h, ui->scr_x + ui->scr_w);
 }
 
-void up_line(int *y)
+void up_line(struct ui *ui, int *y)
 {
 	if (*y > 0)
 		(*y)--;
+	if (*y <= ui->tl)
+		up_pad(ui, y);
 }
 
-void down_line(int *y)
+void down_line(struct ui *ui, int *y)
 {
 	if (*y < OLINE)
 		(*y)++;
+	if (*y >= ui->bl)
+		down_pad(ui, y);
 }
 
 void down_pad(struct ui *ui, int *y)
@@ -187,7 +194,7 @@ static bool move_line_seg_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *
 	return TRUE;
 }
 
-static void move_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int x)
+static void move_line_seg_down(struct ui *ui, char buf[PLINE][PCOL], int len[PLINE], int *y, int x)
 {
 	memcpy(buf[*y+1], buf[*y]+x, (size_t)(len[*y]-x));
 	add_len(len, *y+1, len[*y]-x);
@@ -195,10 +202,10 @@ static void move_line_seg_down(char buf[PLINE][PCOL], int len[PLINE], int *y, in
 	end_line(buf, *y, len[*y]);
 	end_line(buf, *y+1, len[*y+1]);
 	
-	down_line(y);
+	down_line(ui, y);
 }
 
-static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x, int *my)
+static void move_word_down(struct ui *ui, char buf[PLINE][PCOL], int len[PLINE], int *y, int *x, int *my)
 {
 	if (*y < 0 || *y + 1 >= PLINE)
 		return;
@@ -233,7 +240,7 @@ static void move_word_down(char buf[PLINE][PCOL], int len[PLINE], int *y, int *x
 	if (*x == CCOL || *x >= word_start)
 	{
 		end_line(buf, *y, len[*y]);
-		down_line(y);
+		down_line(ui, y);
 		add_len(len, *y, shift);
 		if (*x >= word_start)
 			*x = (*x - word_start);
@@ -253,6 +260,8 @@ void pad_clear(struct ui *ui)
 	memset(ui->pad.buf1, 0, sizeof ui->pad.buf1);
 	memset(ui->pad.len, 0, sizeof ui->pad.len);
 	ui->pad.my = 0;
+	ui->pad.y = 0;
+	ui->pad.x = 0;
 	werase(ui->pad.pad);
 }
 
@@ -308,8 +317,8 @@ void pad_fill(struct ui *ui, char *path)
 size_t pad_write(struct ui *ui)
 {
 	bracketed_paste(FALSE);
-	int y = ui->pad.my;
-	int x = ui->pad.len[ui->pad.my];
+	int y = ui->pad.y;
+	int x = ui->pad.x;
 	
 	int ts = 4;
 	
@@ -341,11 +350,11 @@ size_t pad_write(struct ui *ui)
 			if (x == CCOL && ch == 32)
 			{
 				end_line(ui->pad.buf, y, ui->pad.len[y]);
-				down_line(&y);
+				down_line(ui, &y);
 				x = 0;
 			}
 			else if (ui->pad.len[y] == CCOL)
-				move_word_down(ui->pad.buf, ui->pad.len, &y, &x, &ui->pad.my);
+				move_word_down(ui, ui->pad.buf, ui->pad.len, &y, &x, &ui->pad.my);
 		}
 		else
 		{
@@ -359,7 +368,7 @@ size_t pad_write(struct ui *ui)
 					break;
 				case KEY_DOWN:
 					end_line(ui->pad.buf, y, ui->pad.len[y]);
-					down_line(&y);
+					down_line(ui, &y);
 					if (x > ui->pad.len[y])
 						x = ui->pad.len[y];
 					break;
@@ -367,7 +376,7 @@ size_t pad_write(struct ui *ui)
 					if (y > 0 && y == ui->pad.my && ui->pad.len[y] == 0)
 						ui->pad.my--;
 					end_line(ui->pad.buf, y, ui->pad.len[y]);
-					up_line(&y);
+					up_line(ui, &y);
 					if (x > ui->pad.len[y])
 						x = ui->pad.len[y];
 					break;
@@ -381,7 +390,7 @@ size_t pad_write(struct ui *ui)
 					break;
 				case '\n':
 					copy_line_down(ui->pad.buf, ui->pad.len, y, &ui->pad.my);
-					move_line_seg_down(ui->pad.buf, ui->pad.len, &y, x);
+					move_line_seg_down(ui, ui->pad.buf, ui->pad.len, &y, x);
 					x = 0;
 					break;
 				case '\t':
@@ -405,14 +414,14 @@ size_t pad_write(struct ui *ui)
 					{
 						copy_line_up(ui->pad.buf, ui->pad.len, y, &ui->pad.my);
 						end_line(ui->pad.buf, y, ui->pad.len[y]);
-						up_line(&y);
+						up_line(ui, &y);
 						x = ui->pad.len[y];
 						break;
 					}
 					else if (x == 0 && y > 0)
 					{
 						bool f = move_line_seg_up(ui->pad.buf, ui->pad.len, y, &x);
-						up_line(&y);
+						up_line(ui, &y);
 						if (f == FALSE)
 							x = ui->pad.len[y];
 						break;
@@ -459,53 +468,35 @@ size_t pad_write(struct ui *ui)
 	return n;
 }
 
-void pad_read(struct ui *ui)
+int pad_read(struct ui *ui, int ch)
 {
-	int y = 0;
-	
-	wmove(ui->pad.pad, y, 0);
-	
-	pad_refresh(ui);
-	curs_set(1);
-
-	int ch;
+	int *y = &ui->pad.y;
 	bool done = FALSE;
-	while (!done && (ch = wgetch(ui->pad.pad)) != ERR)
+	
+	switch(ch)
 	{
-		if (paste(ui->pad.pad, ch))
-			continue;
-		if (y >= ui->bl)
-			down_pad(ui, &y);
-		else if (y <= ui->tl)
-			up_pad(ui, &y);
-	
-		switch(ch)
-		{
-			case CTRLD:
-				down_pad(ui, &y);
-				break;
-			case CTRLU:
-				up_pad(ui, &y);
-				break;
-			case KEY_DOWN: case 'j':
-				down_line(&y);
-				break;
-			case KEY_UP: case 'k':
-				up_line(&y);
-				break;
-			case '\n':
-				down_line(&y);
-				break;
-			case 'q': case 27:
-				if (ch == 'q' || esc_case(ui->pad.pad) == TRUE)
-					done = TRUE;
-				break;
-		}
-		curs_set(1);
-	
-		wmove(ui->pad.pad, y, 0);
-		pad_refresh(ui);
-		doupdate();
+		case CTRLD:
+			down_pad(ui, y);
+			break;
+		case CTRLU:
+			up_pad(ui, y);
+			break;
+		case KEY_DOWN: case 'j':
+			down_line(ui, y);
+			break;
+		case KEY_UP: case 'k':
+			up_line(ui, y);
+			break;
+		case 'q': case 27:
+			if (ch == 'q' || esc_case(ui->pad.pad) == TRUE)
+				done = TRUE;
+			break;
+		default:
+			break;
 	}
-	curs_set(0);
+
+	wmove(ui->pad.pad, *y, 0);
+	pad_refresh(ui);
+	doupdate();
+	return done;
 }
