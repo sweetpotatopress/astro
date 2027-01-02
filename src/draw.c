@@ -101,7 +101,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 	const int iter_count = 32;
 	const int max_distance = 11;
 	const double convergence_thresh = 0.1;
-	const double str_base = 4.0;
+	const double str_base = 3.0;
 	const double min_gap = 0.01;
 	const double front_edge_buffer = 2.5;
 	const double back_edge_buffer = 3.0;
@@ -142,6 +142,23 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 			--j;
 		}
 		order[j + 1] = key;
+	}
+	
+	int hf[12] = {0};
+	int hb[12] = {0};
+	
+	for (int k = 0; k < n; ++k)
+	{ // detect if planets are in both buffers
+		int i = order[k];
+		double pos = fmod(planet[i][ld], 360.0);
+		if (pos < 0.0)
+			pos += 360.0;
+		int sign = (int)(pos / 30.0);
+		double in_sign = pos - sign * 30.0;
+		if (in_sign <= front_edge_buffer)
+			hf[sign] = 1;
+		if (30.0 - in_sign <= back_edge_buffer)
+			hb[sign] = 1;
 	}
 
 	double old_pos[MAX_PL];
@@ -220,7 +237,11 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 			
 			double sign_start = floor(original / 30.0) * 30.0;
 			double sign_end = sign_start + 30.0;
+			int sign = (int)(floor(original / 30.0)) % 12;
+			if (sign < 0)
+				sign += 12;
 			
+			int both_edges = hf[sign] && hb[sign];
 			if (original - sign_start <= front_edge_buffer)
 			{
 				double target = sign_start + front_edge_buffer;
@@ -228,7 +249,7 @@ void planet_pos(WINDOW *win, struct cdata *cdata, struct pxx *pxx, struct ui *ui
 				if (p < target && target >= lower && target <= upper)
 					p = target;
 			}
-			else if (sign_end - original <= back_edge_buffer)
+			else if (!both_edges && sign_end - original <= back_edge_buffer)
 			{
 				double target = sign_end - back_edge_buffer;
 				
