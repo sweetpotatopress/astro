@@ -267,9 +267,9 @@ void pad_fill(struct ui *ui, char *path);
 size_t pad_write(struct ui *ui);
 void up_line(int *y);
 void down_line(int *y);
-void down_pad(struct ui *ui);
-void up_pad(struct ui *ui);
-void center_pad(struct ui *ui, int y);
+void down_pad(struct ui *ui, int *y);
+void up_pad(struct ui *ui, int *y);
+void center_pad(struct ui *ui, int *y);
 void pad_refresh(struct ui *ui);
 void pad_read(struct ui *ui);
 // io.c

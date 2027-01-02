@@ -38,9 +38,7 @@ void ui_init(struct ui *ui)
 	init_pair(EARTH,   COLOR_GREEN,  COLOR_BLACK);
 	init_pair(AIR,     COLOR_YELLOW, COLOR_BLACK);
 	init_pair(WATER,   COLOR_BLUE,   COLOR_BLACK);
-	
-	define_key("\031", CTRLY);
-	define_key("\005", CTRLE);
+
 	bracketed_paste(TRUE);
 	
 	ui->sym = (struct ui_sym) {

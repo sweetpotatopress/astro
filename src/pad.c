@@ -58,7 +58,7 @@ void down_line(int *y)
 		(*y)++;
 }
 
-void down_pad(struct ui *ui)
+void down_pad(struct ui *ui, int *y)
 {
 	if (ui->pad_y < OLINE - ui->scr_h - 1)
 	{
@@ -68,9 +68,11 @@ void down_pad(struct ui *ui)
 	}
 	else
 		ui->bl = OLINE;
+	if (*y < ui->tl)
+		*y = ui->tl;
 }
 
-void up_pad(struct ui *ui)
+void up_pad(struct ui *ui, int *y)
 {
 	if (ui->pad_y >= 0) 
 	{
@@ -80,6 +82,12 @@ void up_pad(struct ui *ui)
 	}
 	if (ui->pad_y < 0)
 		ui->pad_y = 0;
+	if (ui->tl < 0)
+		ui->tl = 0;
+	if (ui->bl < ui->scr_h)
+		ui->bl = ui->scr_h;
+	if (*y >= ui->bl)
+		*y = ui->bl-1;
 }
 
 static void end_line(char buf[PLINE][PCOL], int y, int len)
@@ -115,12 +123,12 @@ static void add_x(int *x, int c)
 		*x = CCOL;
 }
 
-void center_pad(struct ui *ui, int y)
+void center_pad(struct ui *ui, int *y)
 {
-	while (y >= ui->bl && ui->bl < OLINE)
-		down_pad(ui);
-	while (y <= ui->tl)
-		up_pad(ui);
+	while (*y > ui->bl && ui->bl < OLINE)
+		down_pad(ui, y);
+	while (*y < ui->tl)
+		up_pad(ui, y);
 }
 
 static void copy_line_up(char buf[PLINE][PCOL], int len[PLINE], int y, int *my)
@@ -306,7 +314,7 @@ size_t pad_write(struct ui *ui)
 	int ts = 4;
 	
 	while(y > ui->bl && ui->bl < OLINE)
-		down_pad(ui);
+		down_pad(ui, &y);
 		
 	wmove(ui->pad.pad, y, x);
 	pad_refresh(ui);
@@ -316,7 +324,7 @@ size_t pad_write(struct ui *ui)
 	bool done = FALSE;
 	while (!done && (ch = wgetch(ui->pad.pad)) != ERR)
 	{
-		center_pad(ui, y);
+		center_pad(ui, &y);
 		if (x < 0)
 			x = 0;
 		if (x > ui->pad.len[y])
@@ -344,10 +352,10 @@ size_t pad_write(struct ui *ui)
 			switch(ch)
 			{
 				case CTRLE:
-					down_pad(ui);
-					break;
+					down_pad(ui, &y);
+				break;
 				case CTRLY:
-					up_pad(ui);
+					up_pad(ui, &y);
 					break;
 				case KEY_DOWN:
 					end_line(ui->pad.buf, y, ui->pad.len[y]);
@@ -467,19 +475,17 @@ void pad_read(struct ui *ui)
 		if (paste(ui->pad.pad, ch))
 			continue;
 		if (y >= ui->bl)
-			down_pad(ui);
+			down_pad(ui, &y);
 		else if (y <= ui->tl)
-			up_pad(ui);
+			up_pad(ui, &y);
 	
 		switch(ch)
 		{
 			case CTRLE:
-				down_pad(ui);
-				y+= ui->inc;
+				down_pad(ui, &y);
 				break;
 			case CTRLY:
-				up_pad(ui);
-				y-= ui->inc;
+				up_pad(ui, &y);
 				break;
 			case KEY_DOWN: case 'j':
 				down_line(&y);

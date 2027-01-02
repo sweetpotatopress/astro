@@ -228,7 +228,7 @@ static bool next_page(struct cdata *cdata, struct ui *ui, char *path, struct ct 
 			*y = ct[*cm]->y;
 		}
 		
-		center_pad(ui, *y);
+		center_pad(ui, y);
 	
 		load_chart_data(cdata, path);
 		return TRUE;
@@ -255,16 +255,15 @@ static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct
 	if (sign > 0)
 	{
 		dif = LINES * 3/4;
-		*y = ct[*c]->y;
 		while(*y+dif > ui->bl)
-			down_pad(ui);
+			down_pad(ui, y);
+		*y = ct[*c]->y;
 	}
 	else if (sign < 0)
 	{
 		dif = LINES / 4;
 		if (f == TRUE)
 			dif = LINES * 3/4;
-		*y = ct[*c]->y;	
 		int tmp = *y;
 		if (f == TRUE)
 			tmp += dif;
@@ -275,13 +274,14 @@ static void next_entry(struct cdata *cdata, struct ui *ui, char *path, struct ct
 		if (f == TRUE)
 		{
 			while(*y+dif > ui->bl)
-				down_pad(ui);
+				down_pad(ui, y);
 		}
 		else
 		{
 			while(tmp < ui->tl)
-				up_pad(ui);
+				up_pad(ui, y);
 		}
+		*y = ct[*c]->y;	
 	}
 	cdata->hour = ct[*c]->hour;
 	cdata->min = ct[*c]->min;
@@ -343,17 +343,15 @@ static void diary_read(struct cdata **cdata, struct pxx **pxx, struct ui *ui, do
 	{
 		if (paste(ui->pad.pad, ch))
 			continue;
-		center_pad(ui, y);
+		center_pad(ui, &y);
 	
 		switch(ch)
 		{
 			case CTRLE:
-				down_pad(ui);
-				y+= ui->inc;
+				down_pad(ui, &y);
 				break;
 			case CTRLY:
-				up_pad(ui);
-				y-= ui->inc;
+				up_pad(ui, &y);
 				break;
 			case 'l':
 				next_entry(cdata[ui->cc], ui, path, ct, &c, &cm, &y, 1);

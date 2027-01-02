@@ -57,8 +57,11 @@
 #define AIR 4
 #define WATER 5
 
-#define CTRLY 25
+#define CTRLA 1
 #define CTRLE 5
+#define CTRLU 21
+#define CTRLW 23
+#define CTRLY 25
 
 #define ELEMENT 0
 #define RULER 1
